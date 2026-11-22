@@ -48,22 +48,23 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.2;
+renderer.toneMappingExposure = 1.15;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-// dusk battlefield: low smoky sun, dark haze
-const FOG_COLOR = new THREE.Color(0x6e737c);
-scene.fog = new THREE.FogExp2(FOG_COLOR, 0.0014);
+// night: Kestrel Ridge at 0217 hrs. A cold moon, navy haze, stars; the compounds make their own light.
+const FOG_COLOR = new THREE.Color(0x0c121c);
+scene.fog = new THREE.FogExp2(FOG_COLOR, 0.0019);
 scene.background = FOG_COLOR.clone();
 
-{ const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; }
+{ const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.22; }
 const camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, 2, 2500);
 
-const hemi = new THREE.HemisphereLight(0xb6c3d8, 0x3a3a3e, 0.85);
+const hemi = new THREE.HemisphereLight(0x5d6f8e, 0x14170f, 1.0);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff0dc, 2.9);
-const SUN_DIR = new THREE.Vector3(-0.7, 0.85, 0.45).normalize();
+// moonlight: cool, high and to the west, still strong enough to cast soft shadows
+const sun = new THREE.DirectionalLight(0xa9c0ff, 1.55);
+const SUN_DIR = new THREE.Vector3(-0.55, 0.9, 0.35).normalize();
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.bias = -0.0004;
@@ -71,21 +72,23 @@ sun.shadow.normalBias = 0.3;
 sun.shadow.camera.near = 10;
 sun.shadow.camera.far = 800;
 scene.add(sun, sun.target);
-// cool rim light from the opposite side so dark armor still reads against dark ground
-const rim = new THREE.DirectionalLight(0x6f8fb8, 0.75);
-rim.position.set(0.7, 0.5, -0.6);
+// warm rim from the opposite side (the compound's sodium lights) so dark kit still separates from dark ground
+const rim = new THREE.DirectionalLight(0xffb070, 0.32);
+rim.position.set(0.7, 0.45, -0.6);
 scene.add(rim);
 
-// sky dome: overcast dusk with a hazy sun glow
+// sky dome: deep navy to black, a hazy band near the horizon, stars and a cold moon
 {
   const geo = new THREE.SphereGeometry(1800, 32, 16);
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color(0x1f2a3e) }, mid: { value: new THREE.Color(0x7c8290) }, bot: { value: FOG_COLOR }, sunDir: { value: SUN_DIR }, sunCol: { value: new THREE.Color(0xffe2b8) } },
+    uniforms: { top: { value: new THREE.Color(0x02040a) }, mid: { value: new THREE.Color(0x0d1626) }, bot: { value: FOG_COLOR }, sunDir: { value: SUN_DIR }, sunCol: { value: new THREE.Color(0xcfdcff) } },
     vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: `uniform vec3 top, mid, bot, sunDir, sunCol; varying vec3 vP;
-      void main(){ float h = vP.y; vec3 c = h>0. ? mix(mid, top, pow(clamp(h*1.8,0.,1.),.6)) : bot;
-        float sd = max(dot(normalize(vP), normalize(sunDir)), 0.); c += sunCol * (pow(sd, 8.)*.35 + pow(sd, 90.)*1.2);
+      float sh(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7)))*43758.5453); }
+      void main(){ float h = vP.y; vec3 c = h>0. ? mix(mid, top, pow(clamp(h*1.6,0.,1.),.55)) : bot;
+        vec3 q = floor(normalize(vP) * 420.); float s = sh(q); c += vec3(.75,.8,1.) * step(.9975, s) * smoothstep(.04,.3,h) * (.5 + .5*sh(q+1.));
+        float sd = max(dot(normalize(vP), normalize(sunDir)), 0.); c += sunCol * (pow(sd, 14.)*.12 + smoothstep(.9994,.9997,sd)*1.4);
         gl_FragColor = vec4(c,1.); }`
   });
   const sky = new THREE.Mesh(geo, mat);
@@ -102,16 +105,27 @@ const FOW_EXTENT = MAP_HALF_PRE + 80;
 class FogOfWarPass extends Pass {
   constructor() {
     super();
-    this.uniforms = { tDiffuse: { value: null }, tDepth: { value: null }, tFow: { value: null }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uExtent: { value: FOW_EXTENT }, uTime: { value: 0 }, uOn: { value: 1 } };
+    this.uniforms = { tDiffuse: { value: null }, tDepth: { value: null }, tFow: { value: null }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uExtent: { value: FOW_EXTENT }, uTime: { value: 0 }, uOn: { value: 1 }, uInk: { value: 1 }, uNear: { value: 2 }, uFar: { value: 2500 }, uRes: { value: new THREE.Vector2(1, 1) } };
     this.quad = new FullScreenQuad(new THREE.ShaderMaterial({
       uniforms: this.uniforms,
       vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
-      fragmentShader: `uniform sampler2D tDiffuse, tDepth, tFow; uniform mat4 uInvProj, uCamWorld; uniform float uExtent, uTime, uOn; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tDiffuse, tDepth, tFow; uniform mat4 uInvProj, uCamWorld; uniform float uExtent, uTime, uOn, uInk, uNear, uFar; uniform vec2 uRes; varying vec2 vUv;
         float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
         float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
+        float lin(float z){ z = z*2.-1.; return 2.*uNear*uFar/(uFar+uNear-z*(uFar-uNear)); }
         void main(){
           vec4 c = texture2D(tDiffuse, vUv);
           float d = texture2D(tDepth, vUv).x;
+          // NightWatch's Inked look: ink wherever 1/z bends (silhouettes and creases), from the depth buffer
+          if (uInk > .5 && d < .99999) {
+            vec2 o = 1.4 / uRes;
+            float wc = 1./lin(d), wl = 1./lin(texture2D(tDepth, vUv - vec2(o.x,0.)).x), wr = 1./lin(texture2D(tDepth, vUv + vec2(o.x,0.)).x);
+            float wu = 1./lin(texture2D(tDepth, vUv + vec2(0.,o.y)).x), wd = 1./lin(texture2D(tDepth, vUv - vec2(0.,o.y)).x);
+            float lap = abs(wl + wr - 2.*wc) + abs(wu + wd - 2.*wc);
+            float ref = max(wc, max(max(wl, wr), max(wu, wd)));
+            float ink = smoothstep(.02, .05, lap / ref) * (1. - .75 * smoothstep(380., 1100., lin(d)));
+            c.rgb = mix(c.rgb, vec3(.004,.005,.008), ink * .9);
+          }
           if (uOn < .5 || d >= .99999) { gl_FragColor = c; return; }
           vec4 v = uInvProj * vec4(vUv*2.-1., d*2.-1., 1.); v /= v.w;
           vec3 w = (uCamWorld * v).xyz;
@@ -119,8 +133,8 @@ class FogOfWarPass extends Pass {
           float n = vn(w.xz*.035 + vec2(uTime*.04, uTime*.02))*.6 + vn(w.xz*.09 - uTime*.06)*.4;
           float lum = dot(c.rgb, vec3(.299,.587,.114));
           vec3 grey = mix(vec3(lum), c.rgb, .55);
-          vec3 seen = grey * .62;                       // explored, not in vision: light dim
-          vec3 never = grey * .40 + n * .015;           // never explored: darker but still readable
+          vec3 seen = grey * .55 + vec3(.0,.004,.01);   // explored, not in vision: dim, cold
+          vec3 never = grey * .3 + n * .012 + vec3(.004,.006,.012); // never explored: darker but still readable
           vec3 hidden = mix(never, seen, smoothstep(.05,.6,f.g));
           hidden = mix(hidden, hidden * .85 + vec3(.012,.014,.018), n * .5);
           gl_FragColor = vec4(mix(hidden, c.rgb, smoothstep(.05,.95,f.r)), c.a);
@@ -134,6 +148,8 @@ class FogOfWarPass extends Pass {
     this.uniforms.uInvProj.value.copy(camera.projectionMatrixInverse);
     this.uniforms.uCamWorld.value.copy(camera.matrixWorld);
     this.uniforms.uTime.value = performance.now() / 1000;
+    this.uniforms.uRes.value.set(readBuffer.width, readBuffer.height);
+    this.uniforms.uNear.value = camera.near; this.uniforms.uFar.value = camera.far;
     r.setRenderTarget(this.renderToScreen ? null : writeBuffer);
     this.quad.render(r);
   }
@@ -151,9 +167,9 @@ const gradePass = new ShaderPass({
     void main(){
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       float l = dot(c, vec3(.299,.587,.114));
-      c = mix(vec3(l), c, .94);                                   // desaturate
-      c = (c - .5) * 1.06 + .5;                                     // contrast
-      c *= mix(vec3(.95,.98,1.04), vec3(1.02,1.0,.97), smoothstep(.15,.75,l)); // cool shadows, warm highlights
+      c = mix(vec3(l), c, 1.08);                                  // Inked: fuller colour
+      c = (c - .5) * 1.05 + .5;                                     // contrast
+      c *= mix(vec3(.94,.98,1.06), vec3(1.06,1.0,.92), smoothstep(.05,.6,l)); // cool shadows, warm highlights
       vec2 q = vUv - .5; c *= 1. - uVig * dot(q, q) * 2.2;          // vignette
       c += (h(vUv*vec2(1733.,977.) + fract(uTime)*91.) - .5) * uGrain; // film grain
       gl_FragColor = vec4(clamp(c, 0., 1.), 1.);

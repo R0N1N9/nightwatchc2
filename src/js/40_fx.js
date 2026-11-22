@@ -164,7 +164,8 @@ function updateRingsDecals(dt) {
 let FX, TR;
 const C = (h) => new THREE.Color(h);
 const COL = { fire: C(0xffb04a), fire2: C(0xff4a10), smoke: C(0x4d4945), smokeD: C(0x25221f), dust: C(0x77777a), dust2: C(0x505054), flash: C(0xfff0c0),
-  plasma: C(0x63ffd8), plasma2: C(0x1a7a8a), bio: C(0xb7ff4a), bio2: C(0x3a7a10), purple: C(0xd46bff), purple2: C(0x5a1a8a), blood: C(0x6a2a7a), white: C(0xffffff), cyan: C(0x46d3ff) };
+  plasma: C(0x63ffd8), plasma2: C(0x1a7a8a), bio: C(0xb7ff4a), bio2: C(0x3a7a10), purple: C(0xd46bff), purple2: C(0x5a1a8a), blood: C(0x3a0a10), white: C(0xffffff), cyan: C(0x46d3ff),
+  firefly: C(0xd8ff70), firefly2: C(0x6a8a20), mist: C(0x2a3442), mist2: C(0x161c26), vapor: C(0xe8f0ff), vapor2: C(0x8aa0c0) };
 let SMOKE;
 function initFX() {
   FX = new Particles(4000, true);

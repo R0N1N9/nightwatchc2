@@ -1,20 +1,23 @@
-// ---------- firebase models ----------
+// ---------- command post models (NightWatch: dark concrete, gunmetal, cyan screens, amber sodium, red beacons) ----------
 const SMAT = {};
+// cel-shaded (three-tone) like the units, so the whole scene reads Inked
+const celMat = (color) => new THREE.MeshToonMaterial({ color, gradientMap: NW_RAMP });
 function initStructMats() {
-  SMAT.concrete = stdMat(0x5f5b55, 0.95, 0.02);
-  SMAT.concreteD = stdMat(0x45423e, 0.95, 0.05);
-  SMAT.metal = stdMat(0x5b646e, 0.5, 0.55);
-  SMAT.metalD = stdMat(0x353b42, 0.55, 0.5);
-  SMAT.metalL = stdMat(0x84909b, 0.42, 0.6);
-  SMAT.olive = stdMat(0x56603f, 0.7, 0.2);
-  SMAT.orange = stdMat(0xc2682a, 0.55, 0.2);
-  SMAT.hazard = stdMat(0xd9a13a, 0.6, 0.1);
-  SMAT.glass = new THREE.MeshStandardMaterial({ color: 0x0e1a22, emissive: 0x46d3ff, emissiveIntensity: 0.9, roughness: 0.1, metalness: 0.8 });
-  SMAT.glow = glowMat(0x46d3ff, 2.6);
-  SMAT.red = glowMat(0xff3a2a, 3);
-  SMAT.amber = glowMat(0xffb14a, 2.5);
-  SMAT.ghost = new THREE.MeshStandardMaterial({ color: 0x46d3ff, transparent: true, opacity: 0.18, depthWrite: false, emissive: 0x46d3ff, emissiveIntensity: 0.4 });
-  SMAT.sandbag = stdMat(0x9c8a64, 0.95, 0);
+  SMAT.concrete = celMat(0x707378);
+  SMAT.concreteD = celMat(0x54575c);
+  SMAT.metal = celMat(0x50565e);
+  SMAT.metalD = celMat(0x2c3036);
+  SMAT.metalL = celMat(0x6c727b);
+  SMAT.olive = celMat(0x56604a);
+  SMAT.orange = celMat(0x86755a);       // flat dark earth
+  SMAT.hazard = celMat(0xc8902e);       // NightWatch amber accent
+  SMAT.glass = new THREE.MeshStandardMaterial({ color: 0x061015, emissive: 0x30e0ff, emissiveIntensity: 0.75, roughness: 0.1, metalness: 0.8 });
+  SMAT.glow = glowMat(0x30e0ff, 2.2);
+  SMAT.red = glowMat(0xff2a4a, 3);
+  SMAT.amber = glowMat(0xffb35a, 2.5);
+  SMAT.ghost = new THREE.MeshStandardMaterial({ color: 0x30e0ff, transparent: true, opacity: 0.18, depthWrite: false, emissive: 0x30e0ff, emissiveIntensity: 0.4 });
+  SMAT.sandbag = celMat(0x857a62);
+  SMAT.window = new THREE.MeshBasicMaterial({ color: 0x8fdcff });
 }
 function M(geo, mat, x = 0, y = 0, z = 0, ry = 0) {
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; return m;
@@ -37,41 +40,77 @@ function bakeStatic(group, keep = []) {
   for (const [mat, list] of byMat) { const m = new THREE.Mesh(mergeG(list), mat); m.castShadow = m.receiveShadow = true; group.add(m); }
   return group;
 }
+// a row of lit office windows across a wall face (width w, at height y), facing +z by default
+function windowRow(g, w, y, z, ry, n, mat = SMAT.glass, h = 0.9) {
+  const step = w / n;
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + step * (i + 0.5);
+    const m = M(new THREE.PlaneGeometry(step * 0.7, h), mat, 0, y, 0, ry);
+    m.position.set(Math.cos(ry) * x + Math.sin(ry) * z, y, -Math.sin(ry) * x + Math.cos(ry) * z);
+    m.castShadow = false; g.add(m);
+  }
+}
+// sandbag wall segment (an arc of bags)
+function sandbags(g, r, a0, a1, y = 0.6) {
+  const n = Math.max(2, Math.round((a1 - a0) * r / 1.1));
+  for (let i = 0; i < n; i++) {
+    const a = a0 + (a1 - a0) * (i + 0.5) / n;
+    for (let k = 0; k < 2; k++) g.add(M(rbox(1.15, 0.42, 0.62, 0.15, 1), SMAT.sandbag, Math.sin(a + k * 0.02) * r, y + k * 0.4, Math.cos(a + k * 0.02) * r, a + Math.PI / 2 + (k ? 0.08 : 0)));
+  }
+}
 function buildHQModel() {
   const g = new THREE.Group();
-  // octagonal pad
-  const pad = M(new THREE.CylinderGeometry(31, 33, 1.6, 8), SMAT.concrete, 0, 0.2, 0, Math.PI / 8); g.add(pad);
-  const pad2 = M(new THREE.CylinderGeometry(26, 26.5, 0.3, 8), SMAT.concreteD, 0, 1.1, 0, Math.PI / 8); g.add(pad2);
-  for (let i = 0; i < 8; i++) { // edge hazard stripes
+  // octagonal gravel-and-concrete pad with amber hazard edging
+  g.add(M(new THREE.CylinderGeometry(31, 33, 1.6, 8), SMAT.concreteD, 0, 0.2, 0, Math.PI / 8));
+  g.add(M(new THREE.CylinderGeometry(26, 26.5, 0.3, 8), SMAT.concrete, 0, 1.1, 0, Math.PI / 8));
+  for (let i = 0; i < 8; i++) {
     const a = i * Math.PI / 4;
     g.add(M(new THREE.BoxGeometry(4, 0.35, 0.6), SMAT.hazard, Math.sin(a) * 30.5, 1.05, Math.cos(a) * 30.5, a));
   }
-  // core bunker
-  g.add(M(rbox(17, 6, 17, 1.2, 3), SMAT.metal, 0, 4, 0));
-  g.add(M(rbox(18.5, 1.2, 18.5, 0.5, 2), SMAT.metalD, 0, 1.8, 0));
+  // the ops block: two storeys of dark concrete, cyan-lit ops windows, a roof parapet
+  g.add(M(rbox(17, 7.5, 17, 0.6, 2), SMAT.metal, 0, 4.9, 0));
+  g.add(M(rbox(18.2, 1.0, 18.2, 0.3, 2), SMAT.metalD, 0, 1.7, 0));
+  g.add(M(rbox(17.6, 0.7, 17.6, 0.2, 1), SMAT.concreteD, 0, 8.9, 0));
   for (let i = 0; i < 4; i++) {
     const a = i * Math.PI / 2;
-    const b = M(rbox(4, 5, 6, 0.6, 2), SMAT.metalL, Math.sin(a) * 9.5, 3.4, Math.cos(a) * 9.5, a); b.rotation.x = 0; g.add(b);
-    g.add(M(new THREE.BoxGeometry(5.5, 0.4, 0.15), SMAT.glass, Math.sin(a) * 8.56, 5.6, Math.cos(a) * 8.56, a));
+    windowRow(g, 14, 4.2, 8.52, a, 7);
+    windowRow(g, 14, 6.6, 8.52, a, 7, SMAT.window, 0.5);
+    // armoured door bays with an amber lamp over each
+    g.add(M(rbox(4, 4.2, 1.2, 0.3, 1), SMAT.metalL, Math.sin(a) * 9.1, 3.2, Math.cos(a) * 9.1, a));
+    g.add(M(new THREE.BoxGeometry(1.0, 0.25, 0.3), SMAT.amber, Math.sin(a) * 9.8, 5.6, Math.cos(a) * 9.8, a));
+    // corner pillars
+    const c = a + Math.PI / 4;
+    g.add(M(new THREE.BoxGeometry(1.4, 8.4, 1.4), SMAT.metalD, Math.sin(c) * 12, 4.9, Math.cos(c) * 12));
   }
-  // upper deck + windows
-  g.add(M(new THREE.CylinderGeometry(6, 8, 4.5, 8), SMAT.metalL, 0, 9.2, 0, Math.PI / 8));
-  g.add(M(new THREE.CylinderGeometry(6.4, 6.4, 0.7, 8, 1, true), SMAT.glass, 0, 10, 0, Math.PI / 8));
-  g.add(M(new THREE.CylinderGeometry(6.6, 6, 0.6, 8), SMAT.metalD, 0, 11.6, 0, Math.PI / 8));
-  // comms tower
-  g.add(M(new THREE.CylinderGeometry(1.2, 1.8, 9, 10), SMAT.metal, 2, 16, -1));
-  g.add(M(new THREE.CylinderGeometry(0.15, 0.15, 7, 6), SMAT.metalD, 2, 23.5, -1));
-  const beacon = M(sph(0.35), SMAT.red, 2, 27.1, -1); g.add(beacon);
-  // radar dish
+  // rooftop ops room (cyan glass band) and HVAC
+  g.add(M(new THREE.CylinderGeometry(6, 7.2, 3.4, 8), SMAT.metalL, 0, 10.9, 0, Math.PI / 8));
+  g.add(M(new THREE.CylinderGeometry(6.4, 6.4, 0.9, 8, 1, true), SMAT.glass, 0, 11.3, 0, Math.PI / 8));
+  g.add(M(new THREE.CylinderGeometry(6.6, 6, 0.6, 8), SMAT.metalD, 0, 12.8, 0, Math.PI / 8));
+  for (const [x, z] of [[-6, 5], [5.5, -6], [6, 6]]) { g.add(M(rbox(2.4, 1.2, 2.4, 0.2, 1), SMAT.metalL, x, 9.8, z)); g.add(M(new THREE.CylinderGeometry(0.8, 0.8, 0.2, 12), SMAT.metalD, x, 10.5, z)); }
+  // lattice comms mast with a red aviation beacon
+  g.add(M(new THREE.CylinderGeometry(0.9, 1.4, 2, 6), SMAT.metal, 2, 14, -1));
+  for (const [dx, dz] of [[-0.6, -0.6], [0.6, -0.6], [0, 0.7]]) g.add(M(new THREE.CylinderGeometry(0.09, 0.12, 14, 4), SMAT.metalD, 2 + dx * (1 - 0), 21, -1 + dz));
+  for (let k = 0; k < 6; k++) g.add(M(new THREE.TorusGeometry(0.72 - k * 0.05, 0.05, 3, 3), SMAT.metalD, 2, 15 + k * 2.2, -1)).rotation.x = Math.PI / 2;
+  g.add(M(new THREE.CylinderGeometry(0.06, 0.06, 4, 4), SMAT.metalD, 2, 30, -1));
+  const beacon = M(sph(0.4), SMAT.red, 2, 32.1, -1); g.add(beacon);
+  // satellite dish (turns slowly)
   const dish = new THREE.Group(); dish.position.set(-3, 13, 2);
   const d = M(new THREE.SphereGeometry(3, 20, 10, 0, Math.PI * 2, 0, Math.PI / 3.2), SMAT.metalL, 0, 0, 0);
-  d.material = SMAT.metalL; d.rotation.x = -Math.PI / 2.5; d.position.y = 1.6; dish.add(d);
+  d.rotation.x = -Math.PI / 2.5; d.position.y = 1.6; dish.add(d);
   dish.add(M(new THREE.CylinderGeometry(0.3, 0.5, 2, 8), SMAT.metalD, 0, 0.6, 0));
+  dish.add(M(sph(0.2, 8, 6), SMAT.glow, 0, 2.9, 2.0));
   g.add(dish);
-  // landing lights
+  // sandbagged fighting positions and server cabinets out on the pad, cyan status LEDs
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; sandbags(g, 20, a - 0.28, a + 0.28, 1.4); }
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3 + 0.5;
+    g.add(M(new THREE.BoxGeometry(1.2, 2.2, 0.9), SMAT.metalD, Math.sin(a) * 14.5, 2.35, Math.cos(a) * 14.5, a));
+    g.add(M(new THREE.BoxGeometry(0.9, 0.08, 0.05), SMAT.glow, Math.sin(a) * 14.5 + Math.sin(a) * 0.46, 2.9, Math.cos(a) * 14.5 + Math.cos(a) * 0.46, a));
+  }
+  // pad lights: cyan and amber alternating
   for (let i = 0; i < 16; i++) {
     const a = i * Math.PI / 8;
-    g.add(M(sph(0.22, 8, 6), SMAT.amber, Math.sin(a) * 27.5, 1.35, Math.cos(a) * 27.5));
+    g.add(M(sph(0.22, 8, 6), i % 2 ? SMAT.glow : SMAT.amber, Math.sin(a) * 27.5, 1.35, Math.cos(a) * 27.5));
   }
   g.userData = { dish, beacon };
   return bakeStatic(g, [dish, beacon]);
@@ -81,38 +120,68 @@ function moduleModel(type) {
   const g = new THREE.Group();
   g.add(M(new THREE.CylinderGeometry(5.2, 5.4, 0.5, 6), SMAT.concreteD, 0, 0.25, 0));
   if (type === 'depot') {
+    // stacked shipping containers: olive drab, flat dark earth, black, with an amber work light
     const cols = [SMAT.olive, SMAT.orange, SMAT.metal];
     for (let i = 0; i < 5; i++) {
-      const c = M(rbox(2.2, 2.2, 4.8, 0.15, 2), cols[i % 3], (i % 2 ? 1.3 : -1.3), 1.6 + Math.floor(i / 2) * 2.25, (i > 3 ? 0 : 0), 0);
+      const c = M(rbox(2.2, 2.2, 4.8, 0.08, 1), cols[i % 3], (i % 2 ? 1.3 : -1.3), 1.6 + Math.floor(i / 2) * 2.25, 0, 0);
       if (i === 4) c.position.set(0, 5.95, 0);
       g.add(c);
+      for (const zz of [-2.41, 2.41]) g.add(M(new THREE.BoxGeometry(2.0, 1.9, 0.04), SMAT.metalD, c.position.x, c.position.y, zz));
     }
-    g.add(M(new THREE.BoxGeometry(0.4, 8, 0.4), SMAT.hazard, 3.6, 4.4, -2.5));
-    g.add(M(new THREE.BoxGeometry(5, 0.4, 0.4), SMAT.hazard, 1.6, 8.3, -2.5));
-    g.add(M(sph(0.25), SMAT.amber, 3.6, 8.7, -2.5));
+    g.add(M(new THREE.BoxGeometry(0.3, 8, 0.3), SMAT.metalD, 3.6, 4.4, -2.5));
+    g.add(M(new THREE.BoxGeometry(1.4, 0.3, 0.6), SMAT.amber, 3.0, 8.3, -2.5));
   } else if (type === 'dropbay') {
-    g.add(M(rbox(8, 1.2, 6, 0.3, 2), SMAT.metalD, 0, 1.1, 0));
+    // staging area: pod cradles under a gantry, kit crates, cyan cradle rings
+    g.add(M(rbox(8, 1.0, 6, 0.2, 1), SMAT.metalD, 0, 1.0, 0));
     for (let i = -1; i <= 1; i++) {
-      g.add(M(new THREE.CylinderGeometry(0.95, 0.95, 7, 14, 1, true), SMAT.metal, i * 2.4, 5, 0));
-      g.add(M(new THREE.TorusGeometry(1, 0.12, 6, 16), SMAT.glow, i * 2.4, 8.4, 0)).rotation.x = Math.PI / 2;
-      const pod = M(new THREE.LatheGeometry([[0, 0], [0.32, 0.18], [0.62, 0.55], [0.74, 1.0], [0.76, 2.2], [0.42, 2.85], [0, 2.97]].map(p => new THREE.Vector2(p[0], p[1])), 14), SMAT.metalL, i * 2.4, 2, 0);
-      g.add(pod);
+      g.add(M(new THREE.CylinderGeometry(0.62, 0.95, 2.6, 6), SMAT.metal, i * 2.4, 2.8, 0));
+      g.add(M(new THREE.ConeGeometry(0.62, 0.8, 6), SMAT.metalD, i * 2.4, 4.5, 0));
+      g.add(M(new THREE.TorusGeometry(1.05, 0.08, 4, 6), SMAT.glow, i * 2.4, 1.7, 0)).rotation.x = Math.PI / 2;
     }
-    g.add(M(new THREE.BoxGeometry(8.4, 0.5, 0.5), SMAT.hazard, 0, 8.7, 1.1));
+    for (const sx of [-4.2, 4.2]) g.add(M(new THREE.BoxGeometry(0.35, 7, 0.35), SMAT.metalD, sx, 4.5, 1.2));
+    g.add(M(new THREE.BoxGeometry(8.8, 0.45, 0.45), SMAT.hazard, 0, 8.0, 1.2));
+    for (let i = 0; i < 3; i++) g.add(M(rbox(1.2, 0.7, 0.8, 0.08, 1), SMAT.olive, -2.4 + i * 2.4, 1.85, -2.4));
   } else if (type === 'reactor') {
-    g.add(M(new THREE.CylinderGeometry(3.6, 4.2, 2.2, 12), SMAT.metal, 0, 1.5, 0));
-    const core = M(new THREE.CylinderGeometry(1.4, 1.4, 6, 16), SMAT.glow, 0, 5, 0); g.add(core);
-    const r1 = M(new THREE.TorusGeometry(2.4, 0.3, 8, 24), SMAT.metalL, 0, 4, 0); r1.rotation.x = Math.PI / 2; g.add(r1);
-    const r2 = M(new THREE.TorusGeometry(2.4, 0.3, 8, 24), SMAT.metalL, 0, 6.5, 0); r2.rotation.x = Math.PI / 2; g.add(r2);
-    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; g.add(M(new THREE.BoxGeometry(0.5, 7, 0.5), SMAT.metalD, Math.sin(a) * 2.9, 4.8, Math.cos(a) * 2.9)); }
-    g.add(M(new THREE.CylinderGeometry(2, 1.5, 0.8, 12), SMAT.metalD, 0, 8.3, 0));
-    g.userData.spin = [r1, r2];
+    // uplink array: equipment shelter, a mast with two dishes, a radar bar sweeping on top
+    g.add(M(rbox(5, 2.6, 3.6, 0.15, 1), SMAT.metal, 0, 1.8, 1.0));
+    windowRow(g, 4, 2.2, 2.83, 0, 4, SMAT.glow, 0.15);
+    g.add(M(new THREE.CylinderGeometry(0.25, 0.35, 9, 6), SMAT.metalD, -1.2, 5, -2.2));
+    for (const [y, ry] of [[5.5, 0.7], [7.8, -2.2]]) {
+      const dsh = M(new THREE.SphereGeometry(1.4, 14, 6, 0, Math.PI * 2, 0, Math.PI / 3), SMAT.metalL, -1.2 + Math.sin(ry) * 0.6, y, -2.2 + Math.cos(ry) * 0.6);
+      dsh.rotation.set(-Math.PI / 2 + 0.3, ry, 0); g.add(dsh);
+    }
+    const r1 = new THREE.Group(); r1.position.set(-1.2, 9.6, -2.2); r1.rotation.x = Math.PI / 2;
+    r1.add(M(new THREE.BoxGeometry(4.2, 0.3, 0.5), SMAT.metalL, 0, 0, 0)); r1.add(M(new THREE.BoxGeometry(0.4, 0.32, 0.52), SMAT.red, 2.0, 0, 0));
+    g.add(r1);
+    g.add(M(sph(0.22, 8, 6), SMAT.red, -1.2, 10.0, -2.2));
+    g.userData.spin = [r1];
   } else if (type === 'armory') {
-    const hang = M(new THREE.CylinderGeometry(3.6, 3.6, 8, 16, 1, false, 0, Math.PI), SMAT.metal, 0, 0.5, 0);
+    const hang = M(new THREE.CylinderGeometry(3.6, 3.6, 8, 16, 1, false, 0, Math.PI), SMAT.olive, 0, 0.5, 0);
     hang.rotation.z = Math.PI / 2; hang.rotation.y = Math.PI / 2; hang.position.y = 0.5; g.add(hang);
     g.add(M(new THREE.BoxGeometry(5, 3.4, 0.3), SMAT.metalD, 0, 2.2, 4.0));
     g.add(M(new THREE.BoxGeometry(5.2, 0.3, 0.4), SMAT.hazard, 0, 4.0, 4.1));
-    for (let i = 0; i < 3; i++) g.add(M(rbox(1.2, 1, 1.6, 0.1), SMAT.olive, -2.5 + i * 1.3, 1, -4.6 + (i % 2) * 0.4));
+    g.add(M(new THREE.BoxGeometry(1.2, 0.2, 0.2), SMAT.amber, 0, 4.4, 4.1));
+    for (let i = 0; i < 3; i++) g.add(M(rbox(1.2, 1, 1.6, 0.1), SMAT.orange, -2.5 + i * 1.3, 1, -4.6 + (i % 2) * 0.4));
+  } else if (type === 'airpad') {
+    // drone bay: launch pad with an amber H, a parked hexacopter, cyan edge lights
+    g.add(M(new THREE.CylinderGeometry(4.6, 4.6, 0.12, 6), SMAT.metalD, 0, 0.56, 0));
+    g.add(M(new THREE.BoxGeometry(0.4, 0.05, 3.0), SMAT.hazard, -1.0, 0.65, 0)); g.add(M(new THREE.BoxGeometry(0.4, 0.05, 3.0), SMAT.hazard, 1.0, 0.65, 0)); g.add(M(new THREE.BoxGeometry(2.0, 0.05, 0.4), SMAT.hazard, 0, 0.65, 0));
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.add(M(sph(0.16, 6, 4), SMAT.glow, Math.sin(a) * 4.4, 0.7, Math.cos(a) * 4.4)); }
+    const drone = new THREE.Group(); drone.position.set(2.4, 2.4, -2.2);
+    drone.add(M(new THREE.BoxGeometry(1.4, 0.4, 1.4), SMAT.metal, 0, 0, 0));
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; drone.add(M(new THREE.BoxGeometry(0.12, 0.08, 1.5), SMAT.metalD, Math.sin(a) * 0.75, 0.1, Math.cos(a) * 0.75, a)); drone.add(M(new THREE.CylinderGeometry(0.5, 0.5, 0.03, 10), SMAT.metalD, Math.sin(a) * 1.5, 0.22, Math.cos(a) * 1.5)); }
+    g.add(drone);
+    g.add(M(rbox(2.4, 2.2, 1.8, 0.1, 1), SMAT.metal, -2.6, 1.6, -2.8)); g.add(M(new THREE.BoxGeometry(1.6, 0.12, 0.05), SMAT.glow, -2.6, 2.0, -1.88));
+  } else if (type === 'vehbay') {
+    // motor pool: an open vehicle shed with a Blackout van nosed in
+    g.add(M(new THREE.BoxGeometry(0.3, 3.4, 7), SMAT.metal, -4, 2.2, 0)); g.add(M(new THREE.BoxGeometry(0.3, 3.4, 7), SMAT.metal, 4, 2.2, 0));
+    g.add(M(new THREE.BoxGeometry(8.3, 3.4, 0.3), SMAT.metal, 0, 2.2, -3.5));
+    g.add(M(new THREE.BoxGeometry(8.8, 0.3, 7.6), SMAT.metalD, 0, 4.05, 0));
+    g.add(M(new THREE.BoxGeometry(2.0, 0.15, 0.3), SMAT.amber, 0, 3.75, 3.4));
+    const van = nwBuildVan(); van.scale.setScalar(0.95); van.position.set(0, 0.5, 0.3); van.rotation.y = Math.PI;
+    van.traverse(o => { if (o.isMesh && o.material && (o.material.isShaderMaterial || o.material.transparent)) o.visible = false; });
+    const hidden = []; van.traverse(o => { if (!o.visible) hidden.push(o); }); for (const o of hidden) o.parent && o.parent.remove(o);
+    g.add(van);
   } else if (type === 'scaffold') {
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; g.add(M(new THREE.BoxGeometry(0.3, 6, 0.3), SMAT.hazard, Math.sin(a) * 3.5, 3, Math.cos(a) * 3.5)); }
     g.add(M(new THREE.BoxGeometry(7, 0.3, 0.3), SMAT.hazard, 0, 6, 2.5)); g.add(M(new THREE.BoxGeometry(7, 0.3, 0.3), SMAT.hazard, 0, 6, -2.5));
@@ -151,6 +220,7 @@ function turretModel(type) {
     muzzles.push(new THREE.Vector3(-1.05, 3.6, 1.2), new THREE.Vector3(1.05, 3.6, 1.2));
   }
   g.add(M(sph(0.18, 8, 6), SMAT.amber, 0, 1.2, 3.4));
+  if (type !== 'skyguard') { const las = M(new THREE.BoxGeometry(0.03, 0.03, 26), new THREE.MeshBasicMaterial({ color: 0xff2a4a, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }), 0.5, 0.25, 14); las.castShadow = false; head.add(las); }
   g.userData = { head, muzzles };
   bakeStatic(head);
   return bakeStatic(g, [head]);
@@ -182,6 +252,8 @@ function makeStructure(kind, x, z, hp, radius, team = TEAM_P) {
 function initBase() {
   const y = heightAt(HQ_POS.x, HQ_POS.z);
   const model = buildHQModel(); model.position.set(HQ_POS.x, y - 0.4, HQ_POS.z); model.rotation.y = BASE_ROT; scene.add(model);
+  // the compound's own sodium light: warm against the cold moon, so the post reads as the one lit place in the valley
+  const sodium = new THREE.PointLight(0xffa258, 420, 110, 1.6); sodium.position.set(HQ_POS.x + 8, y + 34, HQ_POS.z + 10); scene.add(sodium);
   BASE = makeStructure('hq', HQ_POS.x, HQ_POS.z, TIERS[0].hp, 16);
   BASE.members[0].y = 6;
   BASE.model = model; BASE.tier = 0; BASE.tierBuild = null;

@@ -1,14 +1,17 @@
-// ---------- Skirmish: alien hive base (models, structures, AI opponent) ----------
+// ---------- Skirmish: the SENTINEL compound (models, structures, AI opponent) ----------
+// Garrison: a fenced night compound round a data-center tower (Kestrel Ridge style): substations,
+// barracks, a titan armory, a helipad, watchtowers with searchlights and flak nests.
+// Augments: the hard-light variant: gunmetal, amber trim, cyan energy and red hard-light crystals.
 const HM = {};
 function initHiveMats() {
   if (HM.chitin) return;
-  HM.chitin = stdMat(0x2e1d38, 0.35, 0.25);
-  HM.chitinL = stdMat(0x4a2e58, 0.32, 0.25);
-  HM.flesh = stdMat(0x5a2a4a, 0.6, 0.05);
-  HM.bone = stdMat(0xb8ab92, 0.55, 0.05);
-  HM.glow = glowMat(0xb44bff, 1.6);
-  HM.glowG = glowMat(0x9cff4a, 1.4);
-  HM.liquid = new THREE.MeshStandardMaterial({ color: 0x1a0a22, emissive: 0x7a2cff, emissiveIntensity: 1.2, roughness: 0.1, metalness: 0.2 });
+  HM.chitin = celMat(0x464a52);        // gunmetal walls
+  HM.chitinL = celMat(0x60656e);       // lighter panels
+  HM.flesh = celMat(0x6a6d72);         // concrete
+  HM.bone = celMat(0x857a62);          // sandbags / FDE
+  HM.glow = glowMat(0xff2a4a, 1.8);    // SENTINEL red
+  HM.glowG = glowMat(0xffb35a, 1.6);   // sodium amber
+  HM.liquid = new THREE.MeshBasicMaterial({ color: 0xd8ecff });   // lit office windows
 }
 const hM = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => {
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.set(sx, sy, sz); m.castShadow = m.receiveShadow = true; return m;
@@ -23,12 +26,12 @@ function hornGeo(r, h, bend, seg = 7) {
 // ---------- Ascendancy (tech) structures: gold-trimmed violet metal, floating crystals, energy light ----------
 function initAscMats() {
   if (HM.metal) return;
-  HM.metal = stdMat(0x3b345c, 0.32, 0.75);
-  HM.metalD = stdMat(0x24203a, 0.4, 0.7);
-  HM.gold = stdMat(0xc29a48, 0.3, 0.85);
-  HM.energy = glowMat(0x5fd8ff, 1.8);
-  HM.portal = new THREE.MeshStandardMaterial({ color: 0x0a1a24, emissive: 0x3fb8ff, emissiveIntensity: 1.6, transparent: true, opacity: 0.8, side: THREE.DoubleSide });
-  HM.crystal = new THREE.MeshStandardMaterial({ color: 0x9fe4ff, emissive: 0x3fa8e8, emissiveIntensity: 1.3, roughness: 0.15, metalness: 0.3, flatShading: true });
+  HM.metal = celMat(0x4c515b);
+  HM.metalD = celMat(0x2c2f35);
+  HM.gold = celMat(0xc8902e);
+  HM.energy = glowMat(0x30e0ff, 1.8);
+  HM.portal = new THREE.MeshStandardMaterial({ color: 0x061418, emissive: 0x30e0ff, emissiveIntensity: 1.5, transparent: true, opacity: 0.75, side: THREE.DoubleSide });
+  HM.crystal = new THREE.MeshStandardMaterial({ color: 0x3a0810, emissive: 0xff2a4a, emissiveIntensity: 1.5, roughness: 0.15, metalness: 0.3, flatShading: true });
 }
 function ascCoreModel() {
   const g = new THREE.Group();
@@ -92,64 +95,90 @@ function ascTowerModel(type) {
   g.userData = { head, muzzles };
   return bakeStatic(g, [head]);
 }
+// the SENTINEL core: a data-center tower, dark office glass storeys with lit windows, a rooftop plant deck,
+// red aviation lights. `orb` is the rooftop beacon (it pulses).
 function hiveCoreModel() {
   const g = new THREE.Group();
-  g.add(hM(new THREE.SphereGeometry(16, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), HM.chitin, 0, -1, 0, 0, 0, 0, 1, 0.32, 1));
-  g.add(hM(new THREE.SphereGeometry(9, 20, 14), HM.chitinL, 0, 7, 0, 0, 0, 0, 1, 1.15, 1));
-  for (let i = 0; i < 6; i++) {
-    const a = i / 6 * Math.PI * 2;
-    g.add(hM(new THREE.TorusGeometry(9.2, 0.55, 6, 24, Math.PI), HM.chitin, 0, 7, 0, 0, a, Math.PI / 2, 1, 1.15, 1));
-    g.add(hM(hornGeo(1.6, 14, 5), HM.bone, Math.sin(a) * 11, 1, Math.cos(a) * 11, 0, a + Math.PI, 0));
+  g.add(hM(new THREE.CylinderGeometry(17, 18, 1.2, 8), HM.flesh, 0, 0, 0, 0, Math.PI / 8, 0));
+  g.add(hM(new THREE.BoxGeometry(16, 4.5, 14), HM.chitinL, 0, 2.6, 0));                 // lobby
+  g.add(hM(new THREE.BoxGeometry(5, 0.4, 3), HM.glowG, 0, 4.2, 7.3));                   // lit entrance canopy
+  g.add(hM(new THREE.BoxGeometry(12, 22, 11), HM.chitin, 0, 15.5, 0));                  // the tower
+  const W = [];
+  for (let f = 0; f < 6; f++) for (let i = 0; i < 6; i++) for (const side of [0, 1, 2, 3]) {
+    if ((f * 7 + i * 3 + side) % 5 === 0) continue;   // a few dark offices
+    const along = -4.6 + i * 1.84, y = 7.2 + f * 3.3;
+    const ry = side * Math.PI / 2, half = side % 2 ? 6.01 : 5.51;
+    const x = side % 2 ? (side === 1 ? half : -half) : along, z = side % 2 ? along * 0.9 : (side === 0 ? half : -half);
+    W.push(hM(new THREE.PlaneGeometry(1.3, 1.5), HM.liquid, x, y, z, 0, ry, 0));
   }
-  for (let i = 0; i < 3; i++) g.add(hM(new THREE.TorusGeometry(9.4, 0.18, 6, 32), HM.glow, 0, 3.5 + i * 3.2, 0, Math.PI / 2, 0, 0, 1 - i * 0.12, 1 - i * 0.12, 1));
-  const orb = hM(new THREE.SphereGeometry(2.4, 16, 12), HM.glow, 0, 18.5, 0); g.add(orb);
-  g.add(hM(new THREE.CylinderGeometry(1.2, 2.2, 5, 8), HM.chitin, 0, 15.5, 0));
+  for (const w of W) { w.castShadow = false; g.add(w); }
+  g.add(hM(new THREE.BoxGeometry(12.6, 0.6, 11.6), HM.chitinL, 0, 26.7, 0));
+  for (const [x, z] of [[-3, -2], [2.5, 2], [3, -3]]) g.add(hM(new THREE.BoxGeometry(2.4, 1.6, 2.4), HM.chitinL, x, 27.8, z));
+  g.add(hM(new THREE.CylinderGeometry(0.08, 0.1, 6, 4), HM.chitin, -4, 30, 3));
+  for (const [x, z] of [[-5.8, -5.3], [5.8, -5.3], [-5.8, 5.3], [5.8, 5.3]]) g.add(hM(new THREE.SphereGeometry(0.28, 8, 6), HM.glow, x, 27.2, z));
+  // perimeter fence with red-lit posts
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; g.add(hM(new THREE.BoxGeometry(5.9, 2.4, 0.06), HM.chitinL, Math.sin(a) * 16.5, 1.8, Math.cos(a) * 16.5, 0, a + Math.PI / 2, 0)); }
+  const orb = hM(new THREE.SphereGeometry(0.7, 12, 8), HM.glow, -4, 33.4, 3); g.add(orb);
   g.userData = { orb };
   return bakeStatic(g, [orb]);
 }
 function hiveModuleModel(type) {
   const g = new THREE.Group();
-  g.add(hM(new THREE.SphereGeometry(6, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), HM.chitin, 0, -0.5, 0, 0, 0, 0, 1, 0.25, 1));
+  g.add(hM(new THREE.CylinderGeometry(6, 6.3, 0.5, 8), HM.flesh, 0, 0.1, 0, 0, Math.PI / 8, 0));
   if (type === 'well') {
-    g.add(hM(new THREE.TorusGeometry(4, 1, 8, 20), HM.chitinL, 0, 1.2, 0, Math.PI / 2));
-    g.add(hM(new THREE.CircleGeometry(3.6, 20), HM.liquid, 0, 1.5, 0, -Math.PI / 2));
-    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; g.add(hM(hornGeo(0.5, 4.5, -1.2), HM.bone, Math.sin(a) * 4.6, 1, Math.cos(a) * 4.6, 0, a, 0)); }
+    // power substation: transformers, insulators, a hazard fence
+    for (const x of [-2.4, 0, 2.4]) { g.add(hM(new THREE.BoxGeometry(1.8, 2.6, 2.2), HM.chitinL, x, 1.6, 0)); for (const dz of [-0.6, 0.6]) g.add(hM(new THREE.CylinderGeometry(0.12, 0.2, 1.2, 6), HM.bone, x, 3.4, dz)); }
+    g.add(hM(new THREE.BoxGeometry(8.4, 0.2, 0.2), HM.chitin, 0, 4.6, 0));
+    for (let i = 0; i < 4; i++) g.add(hM(new THREE.BoxGeometry(0.8, 0.5, 0.05), HM.glowG, -3 + i * 2, 1.2, 1.12));
+    g.add(hM(new THREE.SphereGeometry(0.22, 8, 6), HM.glow, 3.6, 3.0, -1.5));
   } else if (type === 'brood') {
-    for (let i = 0; i < 7; i++) {
-      const a = i / 7 * Math.PI * 2, r = i ? 2.8 : 0;
-      g.add(hM(new THREE.SphereGeometry(1.5, 12, 10), HM.flesh, Math.sin(a) * r, 2.2 + (i ? 0 : 1.2), Math.cos(a) * r, 0, 0, 0, 1, 1.5, 1));
-      g.add(hM(new THREE.SphereGeometry(0.55, 8, 6), HM.glowG, Math.sin(a) * r * 1.05, 2.6 + (i ? 0 : 1.2), Math.cos(a) * r * 1.05 + 0.9));
-    }
+    // barracks: a long prefab block, lit windows and a door lamp (troops come out of here)
+    g.add(hM(new THREE.BoxGeometry(9.5, 3.2, 4.6), HM.chitinL, 0, 2.0, 0));
+    g.add(hM(new THREE.BoxGeometry(10, 0.4, 5.2), HM.chitin, 0, 3.8, 0));
+    for (let i = 0; i < 5; i++) { const w = hM(new THREE.PlaneGeometry(1.1, 0.8), HM.liquid, -3.6 + i * 1.8, 2.4, 2.31); w.castShadow = false; g.add(w); }
+    g.add(hM(new THREE.BoxGeometry(1.4, 2.2, 0.1), HM.chitin, 0, 1.5, 2.32));
+    g.add(hM(new THREE.BoxGeometry(0.8, 0.2, 0.3), HM.glowG, 0, 3.0, 2.45));
   } else if (type === 'forge') {
-    g.add(hM(hornGeo(1.2, 10, 6), HM.bone, -3, 0.5, -2, 0, 0, 0));
-    g.add(hM(hornGeo(1.2, 10, 6), HM.bone, 3, 0.5, -2, 0, 0, 0));
-    g.add(hM(new THREE.BoxGeometry(5, 2.2, 4), HM.chitinL, 0, 1.5, 0));
-    g.add(hM(new THREE.SphereGeometry(1.1, 10, 8), HM.glowG, 0, 3.2, 0.8));
+    // titan armory: a hardened hangar, red light spilling from the door slit
+    g.add(hM(new THREE.BoxGeometry(8, 5, 7), HM.chitin, 0, 2.8, 0));
+    g.add(hM(new THREE.BoxGeometry(8.6, 0.6, 7.6), HM.chitinL, 0, 5.5, 0));
+    g.add(hM(new THREE.BoxGeometry(5.2, 0.35, 0.1), HM.glow, 0, 0.6, 3.52));
+    g.add(hM(new THREE.BoxGeometry(5.2, 4.0, 0.12), HM.chitinL, 0, 2.8, 3.56));
   } else if (type === 'spire') {
-    g.add(hM(hornGeo(2.2, 20, 2.5, 8), HM.chitinL, 0, 0, 0));
-    g.add(hM(hornGeo(1.2, 12, -2, 7), HM.chitin, 2, 0, 1, 0, 0.6, 0));
-    g.add(hM(new THREE.SphereGeometry(1, 10, 8), HM.glow, 0, 15, 1.6));
+    // helipad and a little control cab
+    g.add(hM(new THREE.CylinderGeometry(5.5, 5.5, 0.15, 16), HM.chitin, 0, 0.45, 0));
+    g.add(hM(new THREE.BoxGeometry(0.5, 0.05, 3.2), HM.glowG, -1.1, 0.56, 0)); g.add(hM(new THREE.BoxGeometry(0.5, 0.05, 3.2), HM.glowG, 1.1, 0.56, 0)); g.add(hM(new THREE.BoxGeometry(2.2, 0.05, 0.5), HM.glowG, 0, 0.56, 0));
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; g.add(hM(new THREE.SphereGeometry(0.15, 6, 4), HM.glow, Math.sin(a) * 5.3, 0.6, Math.cos(a) * 5.3)); }
+    g.add(hM(new THREE.CylinderGeometry(0.6, 0.7, 6, 6), HM.chitinL, 4.8, 3, -4.8));
+    g.add(hM(new THREE.BoxGeometry(2.2, 1.6, 2.2), HM.chitin, 4.8, 6.6, -4.8));
+    const w = hM(new THREE.CylinderGeometry(1.15, 1.15, 0.6, 8, 1, true), HM.liquid, 4.8, 6.8, -4.8); w.castShadow = false; g.add(w);
   }
   return bakeStatic(g);
 }
+// watchtowers (searchlight + gun cab on stilts) and flak nests
 function hiveTowerModel(type) {
   const g = new THREE.Group();
-  g.add(hM(new THREE.SphereGeometry(3.4, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), HM.chitin, 0, -0.3, 0, 0, 0, 0, 1, 0.35, 1));
-  g.add(hM(new THREE.CylinderGeometry(0.7, 1.3, 4.5, 8), HM.flesh, 0, 2.2, 0));
-  const head = new THREE.Group(); head.position.y = 4.8; g.add(head);
+  g.add(hM(new THREE.CylinderGeometry(3.4, 3.6, 0.5, 8), HM.flesh, 0, 0.2, 0));
   const muzzles = [];
+  let head;
   if (type === 'spitter') {
-    head.add(hM(new THREE.SphereGeometry(1.6, 14, 10), HM.chitinL, 0, 0, 0, 0, 0, 0, 1, 0.9, 1.3));
-    head.add(hM(new THREE.TorusGeometry(0.6, 0.18, 6, 14), HM.glowG, 0, 0, 2.0));
-    for (const sx of [-1, 1]) head.add(hM(hornGeo(0.25, 1.6, 0.6), HM.bone, sx * 1.1, 0.5, 0.2, -0.6, 0, sx * 0.4));
-    muzzles.push(new THREE.Vector3(0, 4.8, 2.3));
+    for (const [x, z] of [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]]) g.add(hM(new THREE.BoxGeometry(0.22, 6.2, 0.22), HM.chitin, x, 3.3, z, 0.06 * Math.sign(z), 0, -0.06 * Math.sign(x)));
+    g.add(hM(new THREE.BoxGeometry(3.2, 0.3, 3.2), HM.chitinL, 0, 6.3, 0));
+    head = new THREE.Group(); head.position.y = 7.2; g.add(head);
+    head.add(hM(new THREE.BoxGeometry(2.6, 1.6, 2.6), HM.chitin, 0, 0.2, 0));
+    head.add(hM(new THREE.BoxGeometry(2.9, 0.25, 2.9), HM.chitinL, 0, 1.15, 0));
+    head.add(hM(new THREE.BoxGeometry(0.6, 0.4, 0.6), HM.glowG, 0, 1.45, 0.9));        // searchlight
+    head.add(hM(new THREE.CylinderGeometry(0.08, 0.1, 1.8, 6), HM.chitin, 0, 0.0, 1.9)).rotation.x = Math.PI / 2;
+    const beam = hM(new THREE.ConeGeometry(2.8, 14, 14, 1, true).translate(0, -7, 0), new THREE.MeshBasicMaterial({ color: 0xfff2d0, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), 0, 1.45, 1.1, -Math.PI / 2 - 0.5);
+    beam.castShadow = false; head.add(beam);
+    muzzles.push(new THREE.Vector3(0, 7.2, 2.8));
   } else {
-    for (let i = 0; i < 3; i++) {
-      const a = i / 3 * Math.PI * 2;
-      head.add(hM(new THREE.SphereGeometry(0.9, 10, 8), HM.flesh, Math.sin(a) * 1.0, 0.6, Math.cos(a) * 1.0, 0, 0, 0, 1, 1.4, 1));
-      head.add(hM(new THREE.SphereGeometry(0.35, 8, 6), HM.glow, Math.sin(a) * 1.0, 1.9, Math.cos(a) * 1.0));
-      muzzles.push(new THREE.Vector3(Math.sin(a) * 1.0, 6.8, Math.cos(a) * 1.0));
-    }
+    // flak nest: sandbag ring, twin AA barrels
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; g.add(hM(new THREE.BoxGeometry(1.4, 0.8, 0.7), HM.bone, Math.sin(a) * 2.6, 0.8, Math.cos(a) * 2.6, 0, a + Math.PI / 2, 0)); }
+    head = new THREE.Group(); head.position.y = 1.9; g.add(head);
+    head.add(hM(new THREE.CylinderGeometry(0.9, 1.1, 0.8, 10), HM.chitin, 0, 0, 0));
+    for (const sx of [-0.4, 0.4]) { const b = hM(new THREE.CylinderGeometry(0.1, 0.12, 2.6, 6), HM.chitinL, sx, 0.9, 0.8); b.rotation.x = Math.PI / 2 - 0.7; head.add(b); muzzles.push(new THREE.Vector3(sx, 3.6, 1.8)); }
+    head.add(hM(new THREE.SphereGeometry(0.16, 6, 4), HM.glow, 0, 0.5, -0.8));
   }
   bakeStatic(head);
   g.userData = { head, muzzles };
@@ -170,6 +199,7 @@ function initHive(diffKey, facKey = 'brood') {
   const core = makeStructure('hive', HIVE_POS.x, HIVE_POS.z, FAC.core.hp, FAC.core.radius, TEAM_E);
   core.name = FAC.core.name;
   core.members[0].y = y + 8; core.model = FAC_KEY === 'ascendancy' ? ascCoreModel() : hiveCoreModel(); core.model.position.set(HIVE_POS.x, y, HIVE_POS.z); core.model.rotation.y = 0.45; scene.add(core.model);
+  { const fl = new THREE.PointLight(0xdfe8ff, 380, 120, 1.6); fl.position.set(HIVE_POS.x - 10, y + 40, HIVE_POS.z + 6); scene.add(fl); }
   HIVEST.core = core; STRUCTS.push(core);
   for (let i = 0; i < 8; i++) HIVEST.slots.push({ ...hiveSlotPos(i, 8, 32), s: null });
   for (let i = 0; i < 6; i++) HIVEST.towers.push({ ...hiveSlotPos(i + 0.5, 6, 54), s: null });

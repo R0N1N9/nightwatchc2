@@ -540,22 +540,23 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.2;
+renderer.toneMappingExposure = 1.15;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-// dusk battlefield: low smoky sun, dark haze
-const FOG_COLOR = new THREE.Color(0x6e737c);
-scene.fog = new THREE.FogExp2(FOG_COLOR, 0.0014);
+// night: Kestrel Ridge at 0217 hrs. A cold moon, navy haze, stars; the compounds make their own light.
+const FOG_COLOR = new THREE.Color(0x0c121c);
+scene.fog = new THREE.FogExp2(FOG_COLOR, 0.0019);
 scene.background = FOG_COLOR.clone();
 
-{ const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; }
+{ const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.22; }
 const camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, 2, 2500);
 
-const hemi = new THREE.HemisphereLight(0xb6c3d8, 0x3a3a3e, 0.85);
+const hemi = new THREE.HemisphereLight(0x5d6f8e, 0x14170f, 1.0);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff0dc, 2.9);
-const SUN_DIR = new THREE.Vector3(-0.7, 0.85, 0.45).normalize();
+// moonlight: cool, high and to the west, still strong enough to cast soft shadows
+const sun = new THREE.DirectionalLight(0xa9c0ff, 1.55);
+const SUN_DIR = new THREE.Vector3(-0.55, 0.9, 0.35).normalize();
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.bias = -0.0004;
@@ -563,21 +564,23 @@ sun.shadow.normalBias = 0.3;
 sun.shadow.camera.near = 10;
 sun.shadow.camera.far = 800;
 scene.add(sun, sun.target);
-// cool rim light from the opposite side so dark armor still reads against dark ground
-const rim = new THREE.DirectionalLight(0x6f8fb8, 0.75);
-rim.position.set(0.7, 0.5, -0.6);
+// warm rim from the opposite side (the compound's sodium lights) so dark kit still separates from dark ground
+const rim = new THREE.DirectionalLight(0xffb070, 0.32);
+rim.position.set(0.7, 0.45, -0.6);
 scene.add(rim);
 
-// sky dome: overcast dusk with a hazy sun glow
+// sky dome: deep navy to black, a hazy band near the horizon, stars and a cold moon
 {
   const geo = new THREE.SphereGeometry(1800, 32, 16);
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color(0x1f2a3e) }, mid: { value: new THREE.Color(0x7c8290) }, bot: { value: FOG_COLOR }, sunDir: { value: SUN_DIR }, sunCol: { value: new THREE.Color(0xffe2b8) } },
+    uniforms: { top: { value: new THREE.Color(0x02040a) }, mid: { value: new THREE.Color(0x0d1626) }, bot: { value: FOG_COLOR }, sunDir: { value: SUN_DIR }, sunCol: { value: new THREE.Color(0xcfdcff) } },
     vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: `uniform vec3 top, mid, bot, sunDir, sunCol; varying vec3 vP;
-      void main(){ float h = vP.y; vec3 c = h>0. ? mix(mid, top, pow(clamp(h*1.8,0.,1.),.6)) : bot;
-        float sd = max(dot(normalize(vP), normalize(sunDir)), 0.); c += sunCol * (pow(sd, 8.)*.35 + pow(sd, 90.)*1.2);
+      float sh(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7)))*43758.5453); }
+      void main(){ float h = vP.y; vec3 c = h>0. ? mix(mid, top, pow(clamp(h*1.6,0.,1.),.55)) : bot;
+        vec3 q = floor(normalize(vP) * 420.); float s = sh(q); c += vec3(.75,.8,1.) * step(.9975, s) * smoothstep(.04,.3,h) * (.5 + .5*sh(q+1.));
+        float sd = max(dot(normalize(vP), normalize(sunDir)), 0.); c += sunCol * (pow(sd, 14.)*.12 + smoothstep(.9994,.9997,sd)*1.4);
         gl_FragColor = vec4(c,1.); }`
   });
   const sky = new THREE.Mesh(geo, mat);
@@ -594,16 +597,27 @@ const FOW_EXTENT = MAP_HALF_PRE + 80;
 class FogOfWarPass extends Pass {
   constructor() {
     super();
-    this.uniforms = { tDiffuse: { value: null }, tDepth: { value: null }, tFow: { value: null }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uExtent: { value: FOW_EXTENT }, uTime: { value: 0 }, uOn: { value: 1 } };
+    this.uniforms = { tDiffuse: { value: null }, tDepth: { value: null }, tFow: { value: null }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uExtent: { value: FOW_EXTENT }, uTime: { value: 0 }, uOn: { value: 1 }, uInk: { value: 1 }, uNear: { value: 2 }, uFar: { value: 2500 }, uRes: { value: new THREE.Vector2(1, 1) } };
     this.quad = new FullScreenQuad(new THREE.ShaderMaterial({
       uniforms: this.uniforms,
       vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
-      fragmentShader: `uniform sampler2D tDiffuse, tDepth, tFow; uniform mat4 uInvProj, uCamWorld; uniform float uExtent, uTime, uOn; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tDiffuse, tDepth, tFow; uniform mat4 uInvProj, uCamWorld; uniform float uExtent, uTime, uOn, uInk, uNear, uFar; uniform vec2 uRes; varying vec2 vUv;
         float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
         float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
+        float lin(float z){ z = z*2.-1.; return 2.*uNear*uFar/(uFar+uNear-z*(uFar-uNear)); }
         void main(){
           vec4 c = texture2D(tDiffuse, vUv);
           float d = texture2D(tDepth, vUv).x;
+          // NightWatch's Inked look: ink wherever 1/z bends (silhouettes and creases), from the depth buffer
+          if (uInk > .5 && d < .99999) {
+            vec2 o = 1.4 / uRes;
+            float wc = 1./lin(d), wl = 1./lin(texture2D(tDepth, vUv - vec2(o.x,0.)).x), wr = 1./lin(texture2D(tDepth, vUv + vec2(o.x,0.)).x);
+            float wu = 1./lin(texture2D(tDepth, vUv + vec2(0.,o.y)).x), wd = 1./lin(texture2D(tDepth, vUv - vec2(0.,o.y)).x);
+            float lap = abs(wl + wr - 2.*wc) + abs(wu + wd - 2.*wc);
+            float ref = max(wc, max(max(wl, wr), max(wu, wd)));
+            float ink = smoothstep(.02, .05, lap / ref) * (1. - .75 * smoothstep(380., 1100., lin(d)));
+            c.rgb = mix(c.rgb, vec3(.004,.005,.008), ink * .9);
+          }
           if (uOn < .5 || d >= .99999) { gl_FragColor = c; return; }
           vec4 v = uInvProj * vec4(vUv*2.-1., d*2.-1., 1.); v /= v.w;
           vec3 w = (uCamWorld * v).xyz;
@@ -611,8 +625,8 @@ class FogOfWarPass extends Pass {
           float n = vn(w.xz*.035 + vec2(uTime*.04, uTime*.02))*.6 + vn(w.xz*.09 - uTime*.06)*.4;
           float lum = dot(c.rgb, vec3(.299,.587,.114));
           vec3 grey = mix(vec3(lum), c.rgb, .55);
-          vec3 seen = grey * .62;                       // explored, not in vision: light dim
-          vec3 never = grey * .40 + n * .015;           // never explored: darker but still readable
+          vec3 seen = grey * .55 + vec3(.0,.004,.01);   // explored, not in vision: dim, cold
+          vec3 never = grey * .3 + n * .012 + vec3(.004,.006,.012); // never explored: darker but still readable
           vec3 hidden = mix(never, seen, smoothstep(.05,.6,f.g));
           hidden = mix(hidden, hidden * .85 + vec3(.012,.014,.018), n * .5);
           gl_FragColor = vec4(mix(hidden, c.rgb, smoothstep(.05,.95,f.r)), c.a);
@@ -626,6 +640,8 @@ class FogOfWarPass extends Pass {
     this.uniforms.uInvProj.value.copy(camera.projectionMatrixInverse);
     this.uniforms.uCamWorld.value.copy(camera.matrixWorld);
     this.uniforms.uTime.value = performance.now() / 1000;
+    this.uniforms.uRes.value.set(readBuffer.width, readBuffer.height);
+    this.uniforms.uNear.value = camera.near; this.uniforms.uFar.value = camera.far;
     r.setRenderTarget(this.renderToScreen ? null : writeBuffer);
     this.quad.render(r);
   }
@@ -643,9 +659,9 @@ const gradePass = new ShaderPass({
     void main(){
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       float l = dot(c, vec3(.299,.587,.114));
-      c = mix(vec3(l), c, .94);                                   // desaturate
-      c = (c - .5) * 1.06 + .5;                                     // contrast
-      c *= mix(vec3(.95,.98,1.04), vec3(1.02,1.0,.97), smoothstep(.15,.75,l)); // cool shadows, warm highlights
+      c = mix(vec3(l), c, 1.08);                                  // Inked: fuller colour
+      c = (c - .5) * 1.05 + .5;                                     // contrast
+      c *= mix(vec3(.94,.98,1.06), vec3(1.06,1.0,.92), smoothstep(.05,.6,l)); // cool shadows, warm highlights
       vec2 q = vUv - .5; c *= 1. - uVig * dot(q, q) * 2.2;          // vignette
       c += (h(vUv*vec2(1733.,977.) + fract(uTime)*91.) - .5) * uGrain; // film grain
       gl_FragColor = vec4(clamp(c, 0., 1.), 1.);
@@ -1592,10 +1608,11 @@ function buildTerrain() {
   const pos = geo.attributes.position;
   GROUND.base = new Float32Array(pos.count * 3); GROUND.k = new Float32Array(pos.count); GROUND.n = new Float32Array(pos.count);
   const col = new Float32Array(pos.count * 3);
-  // alien moonscape: grey regolith with faint cool / warm variation (names kept from the old palette)
-  const cGrass = new THREE.Color(0x7d7f84), cGrass2 = new THREE.Color(0x66686e), cDirt = new THREE.Color(0x5c5b5c),
-    cRock = new THREE.Color(0x4f5056), cSand = new THREE.Color(0x8c8c8f), cCreep = new THREE.Color(0x2e1a36), cCreep2 = new THREE.Color(0x170d1f),
-    cPad = new THREE.Color(0x56565a), cBurn = new THREE.Color(0x232326), tmp = new THREE.Color();
+  // Kestrel Ridge at night: dark meadow grass, bare dirt tracks, grey rock on the slopes. SENTINEL ground
+  // (the enemy staging areas) is churned gravel and asphalt; the command post sits on a gravel pad.
+  const cGrass = new THREE.Color(0x3c6a3a), cGrass2 = new THREE.Color(0x2c5532), cDirt = new THREE.Color(0x4d4536),
+    cRock = new THREE.Color(0x4a4d52), cSand = new THREE.Color(0x56603f), cCreep = new THREE.Color(0x2a2b2f), cCreep2 = new THREE.Color(0x1b1c20),
+    cPad = new THREE.Color(0x55585c), cBurn = new THREE.Color(0x1e1d1c), tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
     const h = heightAt(x, z);
@@ -1639,7 +1656,7 @@ function buildTerrain() {
         diffuseColor.rgb *= .9 + streak*.18;
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*1.5 + .02, peb*.35);
         float slope = 1. - clamp(vNormal.y, 0., 1.);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2,.19,.18), smoothstep(.15,.5,slope)*.6); }`);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.21,.22,.23), smoothstep(.15,.5,slope)*.6); }`);
   };
   terrainMesh = new THREE.Mesh(geo, mat);
   terrainMesh.receiveShadow = true;
@@ -1688,71 +1705,103 @@ function nearLane(x, z, w) {
   return false;
 }
 function buildProps() {
-  const rockMat = new THREE.MeshStandardMaterial({ color: 0x5d5f65, roughness: 0.92, flatShading: true });
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x55585e, roughness: 0.92, flatShading: true });
   const okRock = (x, z) => dist2(x, z, HQ_POS.x, HQ_POS.z) > 75 * 75 && !nearLane(x, z, 14);
   scatter(rockGeo(1), rockMat, 160, okRock, () => rand(1.2, 4.5), 0.2);
   scatter(rockGeo(7), rockMat, 70, okRock, () => rand(4, 9), 0.1);
-  // alien crystal clusters on rock bases (instead of earthly trees)
-  const trunk = new THREE.DodecahedronGeometry(1.3, 0); trunk.scale(1.2, 0.55, 1.1); trunk.translate(0, 0.3, 0);
-  const shard = (h, r, rx, rz, x, z) => new THREE.ConeGeometry(r, h, 5).translate(0, h / 2, 0).rotateX(rx).rotateZ(rz).translate(x, 0.4, z);
-  const crown = mergeG([
-    shard(5.5, 0.45, 0.05, 0.08, 0, 0), shard(3.8, 0.35, 0.35, -0.3, 0.5, 0.3), shard(3.2, 0.3, -0.3, 0.4, -0.5, 0.2),
-    shard(2.6, 0.28, 0.5, 0.15, 0.1, -0.6), shard(2.0, 0.22, -0.2, -0.6, 0.7, -0.3),
-  ]);
-  const okTree = (x, z) => dist2(x, z, HQ_POS.x, HQ_POS.z) > 90 * 90 && !nearLane(x, z, 22) && fbm(x * 0.012 + 3, z * 0.012, 2) > 0.5;
-  const tTrunk = new THREE.MeshStandardMaterial({ color: 0x4a4b50, roughness: 0.95, flatShading: true });
-  const tCrown = new THREE.MeshStandardMaterial({ color: 0x8aa2b6, roughness: 0.25, metalness: 0.2, emissive: 0x24506e, emissiveIntensity: 0.45, flatShading: true });
+  // the tree line: stands of dark pines (Kestrel Ridge's draws and knolls)
+  const trunk = new THREE.CylinderGeometry(0.16, 0.3, 3.2, 6).translate(0, 1.6, 0);
+  const tier = (r, h, y) => new THREE.ConeGeometry(r, h, 7).translate(0, y + h / 2, 0);
+  const crown = mergeG([tier(2.5, 3.6, 1.6), tier(2.0, 3.2, 3.6), tier(1.5, 2.8, 5.4), tier(0.95, 2.4, 7.1)]);
+  const okTree = (x, z) => dist2(x, z, HQ_POS.x, HQ_POS.z) > 90 * 90 && !nearLane(x, z, 22) && fbm(x * 0.012 + 3, z * 0.012, 2) > 0.48;
+  const tTrunk = new THREE.MeshStandardMaterial({ color: 0x3a2f26, roughness: 0.95, flatShading: true });
+  const tCrown = new THREE.MeshStandardMaterial({ color: 0x2a4a34, roughness: 0.9, flatShading: true });
   // same positions for trunk & crown: generate once
-  const n = 380;
+  const n = 700;
   const imT = new THREE.InstancedMesh(trunk, tTrunk, n), imC = new THREE.InstancedMesh(crown, tCrown, n);
   imT.castShadow = imC.castShadow = true; imC.receiveShadow = true;
   let k = 0, tries = 0;
-  while (k < n && tries < 20000) {
+  while (k < n && tries < 30000) {
     tries++;
     const x = rand(-MAP_HALF - 60, MAP_HALF + 60), z = rand(-MAP_HALF - 60, MAP_HALF + 60);
     if (!okTree(x, z)) continue;
     let creep = false; for (const c of CREEP) if (dist2(x, z, c.x, c.z) < (c.r + 10) ** 2) creep = true;
     if (creep) continue;
-    const s = rand(0.9, 1.8);
-    partM(_m1, x, heightAt(x, z) - 0.2, z, 0, rand(0, 6.28), 0, s, s * rand(0.85, 1.25), s);
+    const s = rand(0.8, 1.6);
+    partM(_m1, x, heightAt(x, z) - 0.2, z, rand(-0.04, 0.04), rand(0, 6.28), rand(-0.04, 0.04), s, s * rand(0.85, 1.35), s);
     imT.setMatrixAt(k, _m1); imC.setMatrixAt(k, _m1); k++;
   }
   imT.count = imC.count = k;
   scene.add(imT, imC);
-  // alien spires near hive lanes
-  const spire = new THREE.ConeGeometry(1, 1, 7, 4, false);
-  spire.translate(0, 0.5, 0);
-  { const p = spire.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) + Math.sin(y * 5) * 0.15); } spire.computeVertexNormals(); }
-  const spireMat = new THREE.MeshStandardMaterial({ color: 0x3b2346, roughness: 0.35, metalness: 0.3, emissive: 0x5a1f7a, emissiveIntensity: 0.25 });
-  const imS = new THREE.InstancedMesh(spire, spireMat, CREEP.length * 18);
-  imS.castShadow = true;
+  // SENTINEL staging areas (where waves form up): chain-link fence panels and jersey barriers
+  const fence = mergeG([new THREE.BoxGeometry(5.6, 2.6, 0.04).translate(0, 1.5, 0), new THREE.CylinderGeometry(0.06, 0.06, 3, 5).translate(-2.8, 1.5, 0), new THREE.CylinderGeometry(0.06, 0.06, 3, 5).translate(2.8, 1.5, 0),
+    new THREE.CylinderGeometry(0.03, 0.03, 5.6, 4).rotateZ(Math.PI / 2).translate(0, 3.0, 0)]);
+  const fenceMat = new THREE.MeshStandardMaterial({ color: 0x6d7378, roughness: 0.6, metalness: 0.5, transparent: true, opacity: 0.55, depthWrite: false });
+  const imS = new THREE.InstancedMesh(fence, fenceMat, CREEP.length * 18);
   let j = 0;
   for (const c of CREEP) for (let i = 0; i < 18; i++) {
-    const a = rand(0, 6.28), r = rand(8, c.r);
+    const a = rand(0, 6.28), r = rand(c.r * 0.6, c.r);
     const x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
     if (nearLane(x, z, 8) || nearHive(x, z, 60)) continue;
-    const s = rand(1.5, 3.2);
-    partM(_m1, x, heightAt(x, z) - 0.5, z, rand(-0.25, 0.25), rand(0, 6), rand(-0.25, 0.25), s, s * rand(3, 7), s);
+    partM(_m1, x, heightAt(x, z) - 0.2, z, 0, a + Math.PI / 2 + rand(-0.2, 0.2), 0);
     imS.setMatrixAt(j++, _m1);
   }
   imS.count = j;
   GROUND.hiveProps.push({ im: imS, near: (x, z) => nearHive(x, z, 85) });
   scene.add(imS);
-  // glowing bio-pods on creep
-  const blob = new THREE.SphereGeometry(1, 14, 10);
-  const blobMat = new THREE.MeshStandardMaterial({ color: 0x6b2a7a, emissive: 0xb44bff, emissiveIntensity: 0.9, roughness: 0.3 });
-  const imB = new THREE.InstancedMesh(blob, blobMat, CREEP.length * 12);
+  // red hazard beacons on the staging ground (SENTINEL's colour at night)
+  const blob = new THREE.CylinderGeometry(0.22, 0.3, 0.9, 8).translate(0, 0.45, 0);
+  const blobMat = new THREE.MeshStandardMaterial({ color: 0x220608, emissive: 0xff2a4a, emissiveIntensity: 1.6, roughness: 0.4 });
+  const imB = new THREE.InstancedMesh(blob, blobMat, CREEP.length * 10);
   j = 0;
-  for (const c of CREEP) for (let i = 0; i < 12; i++) {
+  for (const c of CREEP) for (let i = 0; i < 10; i++) {
     const a = rand(0, 6.28), r = rand(5, c.r * 0.9);
     const x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
-    const s = rand(0.5, 1.3);
-    partM(_m1, x, heightAt(x, z), z, 0, 0, 0, s, s * 0.7, s);
+    partM(_m1, x, heightAt(x, z), z);
     imB.setMatrixAt(j++, _m1);
   }
   imB.count = j;
   GROUND.hiveProps.push({ im: imB, near: (x, z) => nearHive(x, z, 85) });
   scene.add(imB);
+  buildLightPoles();
+}
+
+// ---------- the lights: sodium poles round the command post, cold floodlights on SENTINEL ground ----------
+// Each pole is a mast + lamp head (lit) and a soft additive pool of light on the ground (no real lights:
+// dozens of these stay cheap). Everything else lives in the dark, the way NightWatch looks.
+const LIGHT_POOLS = [];
+function poolTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); return t;
+}
+function buildLightPoles() {
+  const spots = [];
+  // command post ring (sodium amber)
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.31, r = 66; spots.push({ x: HQ_POS.x + Math.sin(a) * r, z: HQ_POS.z + Math.cos(a) * r, col: 0xffb35a, a: a + Math.PI }); }
+  // SENTINEL staging floods (cold white) and the enemy compound
+  for (const c of CREEP) for (let i = 0; i < (c.hive ? 8 : 3); i++) { const a = i / (c.hive ? 8 : 3) * Math.PI * 2 + 0.4, r = c.hive ? 80 : c.r * 0.75; spots.push({ x: c.x + Math.sin(a) * r, z: c.z + Math.cos(a) * r, col: 0xdfe9ff, a: a + Math.PI }); }
+  const n = spots.length;
+  const mast = mergeG([new THREE.CylinderGeometry(0.12, 0.18, 9, 6).translate(0, 4.5, 0), new THREE.BoxGeometry(0.12, 0.12, 1.6).translate(0, 8.9, 0.75)]);
+  const head = new THREE.BoxGeometry(0.7, 0.18, 0.45).translate(0, 8.82, 1.5);
+  const imM = new THREE.InstancedMesh(mast, new THREE.MeshStandardMaterial({ color: 0x3c3f44, roughness: 0.6, metalness: 0.5 }), n);
+  const imH = new THREE.InstancedMesh(head, new THREE.MeshBasicMaterial({ color: 0xffffff }), n);
+  const pool = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: poolTexture(), transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4 }), n);
+  const cone = new THREE.InstancedMesh(new THREE.ConeGeometry(4.2, 8.6, 14, 1, true).translate(0, -4.3, 0), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.035, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), n);
+  imM.castShadow = true;
+  spots.forEach((p, i) => {
+    const y = heightAt(p.x, p.z);
+    partM(_m1, p.x, y, p.z, 0, p.a, 0); imM.setMatrixAt(i, _m1); imH.setMatrixAt(i, _m1);
+    const c = new THREE.Color(p.col);
+    imH.setColorAt(i, c.clone().multiplyScalar(2.2));
+    const fx = p.x + Math.sin(p.a) * 1.5, fz = p.z + Math.cos(p.a) * 1.5;
+    partM(_m1, fx, heightAt(fx, fz) + 0.15, fz, 0, 0, 0, 16, 1, 16); pool.setMatrixAt(i, _m1); pool.setColorAt(i, c);
+    partM(_m1, fx, y + 8.7, fz); cone.setMatrixAt(i, _m1); cone.setColorAt(i, c);
+    LIGHT_POOLS.push({ x: fx, z: fz, col: p.col });
+  });
+  scene.add(imM, imH, pool, cone);
 }
 
 function initWorld() {
@@ -1827,11 +1876,12 @@ function updateAmbient(dt) {
       if (Math.random() < 0.4) FX.spawn(s.x + rand(-1, 1), s.y - 0.5, s.z + rand(-1, 1), rand(-0.5, 0.5), rand(1, 3), rand(-0.5, 0.5), rand(0.5, 1), rand(0.8, 1.6), 0.2, COL.fire, COL.fire2, 0.8);
     }
   }
+  // night air: fireflies and moths drifting low, the odd wisp of ground mist (as NightWatch's atmofx)
   const n = QUALITY.level >= 2 ? 2 : 1;
-  for (let i = 0; i < n; i++) if (Math.random() < 0.5) {
+  for (let i = 0; i < n; i++) if (Math.random() < 0.55) {
     const x = CAM.x + rand(-CAM.dist, CAM.dist), z = CAM.z + rand(-CAM.dist * 0.8, CAM.dist * 0.5);
-    if (Math.random() < 0.25) FX.spawn(x, heightAt(x, z) + rand(2, 14), z, rand(0.5, 2), rand(0.2, 1), rand(-0.5, 0.5), rand(3, 5), 0.25, 0.1, COL.fire, COL.fire2, 0.9);
-    else SMOKE.spawn(x, heightAt(x, z) + rand(3, 20), z, rand(0.8, 2.2), rand(-0.3, 0.2), rand(-0.4, 0.4), rand(5, 8), 0.18, 0.12, COL.smoke, COL.smokeD, 0.6);
+    if (Math.random() < 0.45) FX.spawn(x, heightAt(x, z) + rand(0.5, 3.5), z, rand(-0.5, 0.5), rand(-0.1, 0.3), rand(-0.5, 0.5), rand(2.5, 5), 0.22, 0.12, COL.firefly, COL.firefly2, 0.95);
+    else SMOKE.spawn(x, heightAt(x, z) + rand(0.4, 2.5), z, rand(0.3, 1.0), rand(-0.05, 0.08), rand(-0.3, 0.3), rand(6, 10), rand(4, 7), rand(7, 11), COL.mist, COL.mist2, 0.16, -0.01, 0.02);
   }
 }
 
@@ -1844,11 +1894,11 @@ function techifyHiveGround() {
   // octagonal metal platform that follows the terrain: panel texture + gold trim + glowing channels, alpha-masked edge
   const tex = (draw, size = 512) => { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; };
   const panel = tex((g, S) => {
-    g.fillStyle = '#34323f'; g.fillRect(0, 0, S, S);
+    g.fillStyle = '#2a2c30'; g.fillRect(0, 0, S, S);
     const n = 4, w = S / n;
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const v = 58 + ((x * 7 + y * 13) % 5) * 5;
-      g.fillStyle = `rgb(${v},${v - 2},${v + 12})`; g.fillRect(x * w + 3, y * w + 3, w - 6, w - 6);
+      g.fillStyle = `rgb(${v - 8},${v - 6},${v - 2})`; g.fillRect(x * w + 3, y * w + 3, w - 6, w - 6);
       g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(x * w + 3, y * w + 3, w - 6, 3);
       g.fillStyle = '#1e1c2a'; for (const [cx, cy] of [[10, 10], [w - 10, 10], [10, w - 10], [w - 10, w - 10]]) { g.beginPath(); g.arc(x * w + cx, y * w + cy, 3, 0, 7); g.fill(); }
     }
@@ -1876,7 +1926,7 @@ function techifyHiveGround() {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.trimMap = { value: trimTex };
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D trimMap;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.46,.2), texture2D(trimMap, vAlphaMapUv).r);');
+      .replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.95,.62,.22), texture2D(trimMap, vAlphaMapUv).r);');
   };
   const plat = new THREE.Mesh(geo, mat); plat.position.set(HIVE_POS.x, 0, HIVE_POS.z); plat.receiveShadow = true;
   scene.add(plat);
@@ -1888,7 +1938,7 @@ function techifyHiveGround() {
   }
   // perimeter light posts
   const postG = mergeG([new THREE.CylinderGeometry(0.18, 0.28, 3.4, 6).translate(0, 1.7, 0), new THREE.OctahedronGeometry(0.35).translate(0, 3.7, 0)]);
-  const imP = new THREE.InstancedMesh(postG, stdMat(0x3b345c, 0.3, 0.75), 24), imL = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.36), glowMat(0x5fd8ff, 2), 24);
+  const imP = new THREE.InstancedMesh(postG, stdMat(0x2a2d33, 0.4, 0.6), 24), imL = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.36), glowMat(0xff2a4a, 2), 24);
   imP.castShadow = true;
   for (let i = 0; i < 24; i++) {
     const a = i / 24 * Math.PI * 2, x = HIVE_POS.x + Math.sin(a) * 76, z = HIVE_POS.z + Math.cos(a) * 76;
@@ -2668,7 +2718,8 @@ function updateRingsDecals(dt) {
 let FX, TR;
 const C = (h) => new THREE.Color(h);
 const COL = { fire: C(0xffb04a), fire2: C(0xff4a10), smoke: C(0x4d4945), smokeD: C(0x25221f), dust: C(0x77777a), dust2: C(0x505054), flash: C(0xfff0c0),
-  plasma: C(0x63ffd8), plasma2: C(0x1a7a8a), bio: C(0xb7ff4a), bio2: C(0x3a7a10), purple: C(0xd46bff), purple2: C(0x5a1a8a), blood: C(0x6a2a7a), white: C(0xffffff), cyan: C(0x46d3ff) };
+  plasma: C(0x63ffd8), plasma2: C(0x1a7a8a), bio: C(0xb7ff4a), bio2: C(0x3a7a10), purple: C(0xd46bff), purple2: C(0x5a1a8a), blood: C(0x3a0a10), white: C(0xffffff), cyan: C(0x46d3ff),
+  firefly: C(0xd8ff70), firefly2: C(0x6a8a20), mist: C(0x2a3442), mist2: C(0x161c26), vapor: C(0xe8f0ff), vapor2: C(0x8aa0c0) };
 let SMOKE;
 function initFX() {
   FX = new Particles(4000, true);
@@ -2860,23 +2911,26 @@ function fowMinimapLayer(W, H) {
 }
 
 // ===== 50_structures.js =====
-// ---------- firebase models ----------
+// ---------- command post models (NightWatch: dark concrete, gunmetal, cyan screens, amber sodium, red beacons) ----------
 const SMAT = {};
+// cel-shaded (three-tone) like the units, so the whole scene reads Inked
+const celMat = (color) => new THREE.MeshToonMaterial({ color, gradientMap: NW_RAMP });
 function initStructMats() {
-  SMAT.concrete = stdMat(0x5f5b55, 0.95, 0.02);
-  SMAT.concreteD = stdMat(0x45423e, 0.95, 0.05);
-  SMAT.metal = stdMat(0x5b646e, 0.5, 0.55);
-  SMAT.metalD = stdMat(0x353b42, 0.55, 0.5);
-  SMAT.metalL = stdMat(0x84909b, 0.42, 0.6);
-  SMAT.olive = stdMat(0x56603f, 0.7, 0.2);
-  SMAT.orange = stdMat(0xc2682a, 0.55, 0.2);
-  SMAT.hazard = stdMat(0xd9a13a, 0.6, 0.1);
-  SMAT.glass = new THREE.MeshStandardMaterial({ color: 0x0e1a22, emissive: 0x46d3ff, emissiveIntensity: 0.9, roughness: 0.1, metalness: 0.8 });
-  SMAT.glow = glowMat(0x46d3ff, 2.6);
-  SMAT.red = glowMat(0xff3a2a, 3);
-  SMAT.amber = glowMat(0xffb14a, 2.5);
-  SMAT.ghost = new THREE.MeshStandardMaterial({ color: 0x46d3ff, transparent: true, opacity: 0.18, depthWrite: false, emissive: 0x46d3ff, emissiveIntensity: 0.4 });
-  SMAT.sandbag = stdMat(0x9c8a64, 0.95, 0);
+  SMAT.concrete = celMat(0x707378);
+  SMAT.concreteD = celMat(0x54575c);
+  SMAT.metal = celMat(0x50565e);
+  SMAT.metalD = celMat(0x2c3036);
+  SMAT.metalL = celMat(0x6c727b);
+  SMAT.olive = celMat(0x56604a);
+  SMAT.orange = celMat(0x86755a);       // flat dark earth
+  SMAT.hazard = celMat(0xc8902e);       // NightWatch amber accent
+  SMAT.glass = new THREE.MeshStandardMaterial({ color: 0x061015, emissive: 0x30e0ff, emissiveIntensity: 0.75, roughness: 0.1, metalness: 0.8 });
+  SMAT.glow = glowMat(0x30e0ff, 2.2);
+  SMAT.red = glowMat(0xff2a4a, 3);
+  SMAT.amber = glowMat(0xffb35a, 2.5);
+  SMAT.ghost = new THREE.MeshStandardMaterial({ color: 0x30e0ff, transparent: true, opacity: 0.18, depthWrite: false, emissive: 0x30e0ff, emissiveIntensity: 0.4 });
+  SMAT.sandbag = celMat(0x857a62);
+  SMAT.window = new THREE.MeshBasicMaterial({ color: 0x8fdcff });
 }
 function M(geo, mat, x = 0, y = 0, z = 0, ry = 0) {
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; return m;
@@ -2899,41 +2953,77 @@ function bakeStatic(group, keep = []) {
   for (const [mat, list] of byMat) { const m = new THREE.Mesh(mergeG(list), mat); m.castShadow = m.receiveShadow = true; group.add(m); }
   return group;
 }
+// a row of lit office windows across a wall face (width w, at height y), facing +z by default
+function windowRow(g, w, y, z, ry, n, mat = SMAT.glass, h = 0.9) {
+  const step = w / n;
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + step * (i + 0.5);
+    const m = M(new THREE.PlaneGeometry(step * 0.7, h), mat, 0, y, 0, ry);
+    m.position.set(Math.cos(ry) * x + Math.sin(ry) * z, y, -Math.sin(ry) * x + Math.cos(ry) * z);
+    m.castShadow = false; g.add(m);
+  }
+}
+// sandbag wall segment (an arc of bags)
+function sandbags(g, r, a0, a1, y = 0.6) {
+  const n = Math.max(2, Math.round((a1 - a0) * r / 1.1));
+  for (let i = 0; i < n; i++) {
+    const a = a0 + (a1 - a0) * (i + 0.5) / n;
+    for (let k = 0; k < 2; k++) g.add(M(rbox(1.15, 0.42, 0.62, 0.15, 1), SMAT.sandbag, Math.sin(a + k * 0.02) * r, y + k * 0.4, Math.cos(a + k * 0.02) * r, a + Math.PI / 2 + (k ? 0.08 : 0)));
+  }
+}
 function buildHQModel() {
   const g = new THREE.Group();
-  // octagonal pad
-  const pad = M(new THREE.CylinderGeometry(31, 33, 1.6, 8), SMAT.concrete, 0, 0.2, 0, Math.PI / 8); g.add(pad);
-  const pad2 = M(new THREE.CylinderGeometry(26, 26.5, 0.3, 8), SMAT.concreteD, 0, 1.1, 0, Math.PI / 8); g.add(pad2);
-  for (let i = 0; i < 8; i++) { // edge hazard stripes
+  // octagonal gravel-and-concrete pad with amber hazard edging
+  g.add(M(new THREE.CylinderGeometry(31, 33, 1.6, 8), SMAT.concreteD, 0, 0.2, 0, Math.PI / 8));
+  g.add(M(new THREE.CylinderGeometry(26, 26.5, 0.3, 8), SMAT.concrete, 0, 1.1, 0, Math.PI / 8));
+  for (let i = 0; i < 8; i++) {
     const a = i * Math.PI / 4;
     g.add(M(new THREE.BoxGeometry(4, 0.35, 0.6), SMAT.hazard, Math.sin(a) * 30.5, 1.05, Math.cos(a) * 30.5, a));
   }
-  // core bunker
-  g.add(M(rbox(17, 6, 17, 1.2, 3), SMAT.metal, 0, 4, 0));
-  g.add(M(rbox(18.5, 1.2, 18.5, 0.5, 2), SMAT.metalD, 0, 1.8, 0));
+  // the ops block: two storeys of dark concrete, cyan-lit ops windows, a roof parapet
+  g.add(M(rbox(17, 7.5, 17, 0.6, 2), SMAT.metal, 0, 4.9, 0));
+  g.add(M(rbox(18.2, 1.0, 18.2, 0.3, 2), SMAT.metalD, 0, 1.7, 0));
+  g.add(M(rbox(17.6, 0.7, 17.6, 0.2, 1), SMAT.concreteD, 0, 8.9, 0));
   for (let i = 0; i < 4; i++) {
     const a = i * Math.PI / 2;
-    const b = M(rbox(4, 5, 6, 0.6, 2), SMAT.metalL, Math.sin(a) * 9.5, 3.4, Math.cos(a) * 9.5, a); b.rotation.x = 0; g.add(b);
-    g.add(M(new THREE.BoxGeometry(5.5, 0.4, 0.15), SMAT.glass, Math.sin(a) * 8.56, 5.6, Math.cos(a) * 8.56, a));
+    windowRow(g, 14, 4.2, 8.52, a, 7);
+    windowRow(g, 14, 6.6, 8.52, a, 7, SMAT.window, 0.5);
+    // armoured door bays with an amber lamp over each
+    g.add(M(rbox(4, 4.2, 1.2, 0.3, 1), SMAT.metalL, Math.sin(a) * 9.1, 3.2, Math.cos(a) * 9.1, a));
+    g.add(M(new THREE.BoxGeometry(1.0, 0.25, 0.3), SMAT.amber, Math.sin(a) * 9.8, 5.6, Math.cos(a) * 9.8, a));
+    // corner pillars
+    const c = a + Math.PI / 4;
+    g.add(M(new THREE.BoxGeometry(1.4, 8.4, 1.4), SMAT.metalD, Math.sin(c) * 12, 4.9, Math.cos(c) * 12));
   }
-  // upper deck + windows
-  g.add(M(new THREE.CylinderGeometry(6, 8, 4.5, 8), SMAT.metalL, 0, 9.2, 0, Math.PI / 8));
-  g.add(M(new THREE.CylinderGeometry(6.4, 6.4, 0.7, 8, 1, true), SMAT.glass, 0, 10, 0, Math.PI / 8));
-  g.add(M(new THREE.CylinderGeometry(6.6, 6, 0.6, 8), SMAT.metalD, 0, 11.6, 0, Math.PI / 8));
-  // comms tower
-  g.add(M(new THREE.CylinderGeometry(1.2, 1.8, 9, 10), SMAT.metal, 2, 16, -1));
-  g.add(M(new THREE.CylinderGeometry(0.15, 0.15, 7, 6), SMAT.metalD, 2, 23.5, -1));
-  const beacon = M(sph(0.35), SMAT.red, 2, 27.1, -1); g.add(beacon);
-  // radar dish
+  // rooftop ops room (cyan glass band) and HVAC
+  g.add(M(new THREE.CylinderGeometry(6, 7.2, 3.4, 8), SMAT.metalL, 0, 10.9, 0, Math.PI / 8));
+  g.add(M(new THREE.CylinderGeometry(6.4, 6.4, 0.9, 8, 1, true), SMAT.glass, 0, 11.3, 0, Math.PI / 8));
+  g.add(M(new THREE.CylinderGeometry(6.6, 6, 0.6, 8), SMAT.metalD, 0, 12.8, 0, Math.PI / 8));
+  for (const [x, z] of [[-6, 5], [5.5, -6], [6, 6]]) { g.add(M(rbox(2.4, 1.2, 2.4, 0.2, 1), SMAT.metalL, x, 9.8, z)); g.add(M(new THREE.CylinderGeometry(0.8, 0.8, 0.2, 12), SMAT.metalD, x, 10.5, z)); }
+  // lattice comms mast with a red aviation beacon
+  g.add(M(new THREE.CylinderGeometry(0.9, 1.4, 2, 6), SMAT.metal, 2, 14, -1));
+  for (const [dx, dz] of [[-0.6, -0.6], [0.6, -0.6], [0, 0.7]]) g.add(M(new THREE.CylinderGeometry(0.09, 0.12, 14, 4), SMAT.metalD, 2 + dx * (1 - 0), 21, -1 + dz));
+  for (let k = 0; k < 6; k++) g.add(M(new THREE.TorusGeometry(0.72 - k * 0.05, 0.05, 3, 3), SMAT.metalD, 2, 15 + k * 2.2, -1)).rotation.x = Math.PI / 2;
+  g.add(M(new THREE.CylinderGeometry(0.06, 0.06, 4, 4), SMAT.metalD, 2, 30, -1));
+  const beacon = M(sph(0.4), SMAT.red, 2, 32.1, -1); g.add(beacon);
+  // satellite dish (turns slowly)
   const dish = new THREE.Group(); dish.position.set(-3, 13, 2);
   const d = M(new THREE.SphereGeometry(3, 20, 10, 0, Math.PI * 2, 0, Math.PI / 3.2), SMAT.metalL, 0, 0, 0);
-  d.material = SMAT.metalL; d.rotation.x = -Math.PI / 2.5; d.position.y = 1.6; dish.add(d);
+  d.rotation.x = -Math.PI / 2.5; d.position.y = 1.6; dish.add(d);
   dish.add(M(new THREE.CylinderGeometry(0.3, 0.5, 2, 8), SMAT.metalD, 0, 0.6, 0));
+  dish.add(M(sph(0.2, 8, 6), SMAT.glow, 0, 2.9, 2.0));
   g.add(dish);
-  // landing lights
+  // sandbagged fighting positions and server cabinets out on the pad, cyan status LEDs
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; sandbags(g, 20, a - 0.28, a + 0.28, 1.4); }
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3 + 0.5;
+    g.add(M(new THREE.BoxGeometry(1.2, 2.2, 0.9), SMAT.metalD, Math.sin(a) * 14.5, 2.35, Math.cos(a) * 14.5, a));
+    g.add(M(new THREE.BoxGeometry(0.9, 0.08, 0.05), SMAT.glow, Math.sin(a) * 14.5 + Math.sin(a) * 0.46, 2.9, Math.cos(a) * 14.5 + Math.cos(a) * 0.46, a));
+  }
+  // pad lights: cyan and amber alternating
   for (let i = 0; i < 16; i++) {
     const a = i * Math.PI / 8;
-    g.add(M(sph(0.22, 8, 6), SMAT.amber, Math.sin(a) * 27.5, 1.35, Math.cos(a) * 27.5));
+    g.add(M(sph(0.22, 8, 6), i % 2 ? SMAT.glow : SMAT.amber, Math.sin(a) * 27.5, 1.35, Math.cos(a) * 27.5));
   }
   g.userData = { dish, beacon };
   return bakeStatic(g, [dish, beacon]);
@@ -2943,38 +3033,68 @@ function moduleModel(type) {
   const g = new THREE.Group();
   g.add(M(new THREE.CylinderGeometry(5.2, 5.4, 0.5, 6), SMAT.concreteD, 0, 0.25, 0));
   if (type === 'depot') {
+    // stacked shipping containers: olive drab, flat dark earth, black, with an amber work light
     const cols = [SMAT.olive, SMAT.orange, SMAT.metal];
     for (let i = 0; i < 5; i++) {
-      const c = M(rbox(2.2, 2.2, 4.8, 0.15, 2), cols[i % 3], (i % 2 ? 1.3 : -1.3), 1.6 + Math.floor(i / 2) * 2.25, (i > 3 ? 0 : 0), 0);
+      const c = M(rbox(2.2, 2.2, 4.8, 0.08, 1), cols[i % 3], (i % 2 ? 1.3 : -1.3), 1.6 + Math.floor(i / 2) * 2.25, 0, 0);
       if (i === 4) c.position.set(0, 5.95, 0);
       g.add(c);
+      for (const zz of [-2.41, 2.41]) g.add(M(new THREE.BoxGeometry(2.0, 1.9, 0.04), SMAT.metalD, c.position.x, c.position.y, zz));
     }
-    g.add(M(new THREE.BoxGeometry(0.4, 8, 0.4), SMAT.hazard, 3.6, 4.4, -2.5));
-    g.add(M(new THREE.BoxGeometry(5, 0.4, 0.4), SMAT.hazard, 1.6, 8.3, -2.5));
-    g.add(M(sph(0.25), SMAT.amber, 3.6, 8.7, -2.5));
+    g.add(M(new THREE.BoxGeometry(0.3, 8, 0.3), SMAT.metalD, 3.6, 4.4, -2.5));
+    g.add(M(new THREE.BoxGeometry(1.4, 0.3, 0.6), SMAT.amber, 3.0, 8.3, -2.5));
   } else if (type === 'dropbay') {
-    g.add(M(rbox(8, 1.2, 6, 0.3, 2), SMAT.metalD, 0, 1.1, 0));
+    // staging area: pod cradles under a gantry, kit crates, cyan cradle rings
+    g.add(M(rbox(8, 1.0, 6, 0.2, 1), SMAT.metalD, 0, 1.0, 0));
     for (let i = -1; i <= 1; i++) {
-      g.add(M(new THREE.CylinderGeometry(0.95, 0.95, 7, 14, 1, true), SMAT.metal, i * 2.4, 5, 0));
-      g.add(M(new THREE.TorusGeometry(1, 0.12, 6, 16), SMAT.glow, i * 2.4, 8.4, 0)).rotation.x = Math.PI / 2;
-      const pod = M(new THREE.LatheGeometry([[0, 0], [0.32, 0.18], [0.62, 0.55], [0.74, 1.0], [0.76, 2.2], [0.42, 2.85], [0, 2.97]].map(p => new THREE.Vector2(p[0], p[1])), 14), SMAT.metalL, i * 2.4, 2, 0);
-      g.add(pod);
+      g.add(M(new THREE.CylinderGeometry(0.62, 0.95, 2.6, 6), SMAT.metal, i * 2.4, 2.8, 0));
+      g.add(M(new THREE.ConeGeometry(0.62, 0.8, 6), SMAT.metalD, i * 2.4, 4.5, 0));
+      g.add(M(new THREE.TorusGeometry(1.05, 0.08, 4, 6), SMAT.glow, i * 2.4, 1.7, 0)).rotation.x = Math.PI / 2;
     }
-    g.add(M(new THREE.BoxGeometry(8.4, 0.5, 0.5), SMAT.hazard, 0, 8.7, 1.1));
+    for (const sx of [-4.2, 4.2]) g.add(M(new THREE.BoxGeometry(0.35, 7, 0.35), SMAT.metalD, sx, 4.5, 1.2));
+    g.add(M(new THREE.BoxGeometry(8.8, 0.45, 0.45), SMAT.hazard, 0, 8.0, 1.2));
+    for (let i = 0; i < 3; i++) g.add(M(rbox(1.2, 0.7, 0.8, 0.08, 1), SMAT.olive, -2.4 + i * 2.4, 1.85, -2.4));
   } else if (type === 'reactor') {
-    g.add(M(new THREE.CylinderGeometry(3.6, 4.2, 2.2, 12), SMAT.metal, 0, 1.5, 0));
-    const core = M(new THREE.CylinderGeometry(1.4, 1.4, 6, 16), SMAT.glow, 0, 5, 0); g.add(core);
-    const r1 = M(new THREE.TorusGeometry(2.4, 0.3, 8, 24), SMAT.metalL, 0, 4, 0); r1.rotation.x = Math.PI / 2; g.add(r1);
-    const r2 = M(new THREE.TorusGeometry(2.4, 0.3, 8, 24), SMAT.metalL, 0, 6.5, 0); r2.rotation.x = Math.PI / 2; g.add(r2);
-    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; g.add(M(new THREE.BoxGeometry(0.5, 7, 0.5), SMAT.metalD, Math.sin(a) * 2.9, 4.8, Math.cos(a) * 2.9)); }
-    g.add(M(new THREE.CylinderGeometry(2, 1.5, 0.8, 12), SMAT.metalD, 0, 8.3, 0));
-    g.userData.spin = [r1, r2];
+    // uplink array: equipment shelter, a mast with two dishes, a radar bar sweeping on top
+    g.add(M(rbox(5, 2.6, 3.6, 0.15, 1), SMAT.metal, 0, 1.8, 1.0));
+    windowRow(g, 4, 2.2, 2.83, 0, 4, SMAT.glow, 0.15);
+    g.add(M(new THREE.CylinderGeometry(0.25, 0.35, 9, 6), SMAT.metalD, -1.2, 5, -2.2));
+    for (const [y, ry] of [[5.5, 0.7], [7.8, -2.2]]) {
+      const dsh = M(new THREE.SphereGeometry(1.4, 14, 6, 0, Math.PI * 2, 0, Math.PI / 3), SMAT.metalL, -1.2 + Math.sin(ry) * 0.6, y, -2.2 + Math.cos(ry) * 0.6);
+      dsh.rotation.set(-Math.PI / 2 + 0.3, ry, 0); g.add(dsh);
+    }
+    const r1 = new THREE.Group(); r1.position.set(-1.2, 9.6, -2.2); r1.rotation.x = Math.PI / 2;
+    r1.add(M(new THREE.BoxGeometry(4.2, 0.3, 0.5), SMAT.metalL, 0, 0, 0)); r1.add(M(new THREE.BoxGeometry(0.4, 0.32, 0.52), SMAT.red, 2.0, 0, 0));
+    g.add(r1);
+    g.add(M(sph(0.22, 8, 6), SMAT.red, -1.2, 10.0, -2.2));
+    g.userData.spin = [r1];
   } else if (type === 'armory') {
-    const hang = M(new THREE.CylinderGeometry(3.6, 3.6, 8, 16, 1, false, 0, Math.PI), SMAT.metal, 0, 0.5, 0);
+    const hang = M(new THREE.CylinderGeometry(3.6, 3.6, 8, 16, 1, false, 0, Math.PI), SMAT.olive, 0, 0.5, 0);
     hang.rotation.z = Math.PI / 2; hang.rotation.y = Math.PI / 2; hang.position.y = 0.5; g.add(hang);
     g.add(M(new THREE.BoxGeometry(5, 3.4, 0.3), SMAT.metalD, 0, 2.2, 4.0));
     g.add(M(new THREE.BoxGeometry(5.2, 0.3, 0.4), SMAT.hazard, 0, 4.0, 4.1));
-    for (let i = 0; i < 3; i++) g.add(M(rbox(1.2, 1, 1.6, 0.1), SMAT.olive, -2.5 + i * 1.3, 1, -4.6 + (i % 2) * 0.4));
+    g.add(M(new THREE.BoxGeometry(1.2, 0.2, 0.2), SMAT.amber, 0, 4.4, 4.1));
+    for (let i = 0; i < 3; i++) g.add(M(rbox(1.2, 1, 1.6, 0.1), SMAT.orange, -2.5 + i * 1.3, 1, -4.6 + (i % 2) * 0.4));
+  } else if (type === 'airpad') {
+    // drone bay: launch pad with an amber H, a parked hexacopter, cyan edge lights
+    g.add(M(new THREE.CylinderGeometry(4.6, 4.6, 0.12, 6), SMAT.metalD, 0, 0.56, 0));
+    g.add(M(new THREE.BoxGeometry(0.4, 0.05, 3.0), SMAT.hazard, -1.0, 0.65, 0)); g.add(M(new THREE.BoxGeometry(0.4, 0.05, 3.0), SMAT.hazard, 1.0, 0.65, 0)); g.add(M(new THREE.BoxGeometry(2.0, 0.05, 0.4), SMAT.hazard, 0, 0.65, 0));
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.add(M(sph(0.16, 6, 4), SMAT.glow, Math.sin(a) * 4.4, 0.7, Math.cos(a) * 4.4)); }
+    const drone = new THREE.Group(); drone.position.set(2.4, 2.4, -2.2);
+    drone.add(M(new THREE.BoxGeometry(1.4, 0.4, 1.4), SMAT.metal, 0, 0, 0));
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; drone.add(M(new THREE.BoxGeometry(0.12, 0.08, 1.5), SMAT.metalD, Math.sin(a) * 0.75, 0.1, Math.cos(a) * 0.75, a)); drone.add(M(new THREE.CylinderGeometry(0.5, 0.5, 0.03, 10), SMAT.metalD, Math.sin(a) * 1.5, 0.22, Math.cos(a) * 1.5)); }
+    g.add(drone);
+    g.add(M(rbox(2.4, 2.2, 1.8, 0.1, 1), SMAT.metal, -2.6, 1.6, -2.8)); g.add(M(new THREE.BoxGeometry(1.6, 0.12, 0.05), SMAT.glow, -2.6, 2.0, -1.88));
+  } else if (type === 'vehbay') {
+    // motor pool: an open vehicle shed with a Blackout van nosed in
+    g.add(M(new THREE.BoxGeometry(0.3, 3.4, 7), SMAT.metal, -4, 2.2, 0)); g.add(M(new THREE.BoxGeometry(0.3, 3.4, 7), SMAT.metal, 4, 2.2, 0));
+    g.add(M(new THREE.BoxGeometry(8.3, 3.4, 0.3), SMAT.metal, 0, 2.2, -3.5));
+    g.add(M(new THREE.BoxGeometry(8.8, 0.3, 7.6), SMAT.metalD, 0, 4.05, 0));
+    g.add(M(new THREE.BoxGeometry(2.0, 0.15, 0.3), SMAT.amber, 0, 3.75, 3.4));
+    const van = nwBuildVan(); van.scale.setScalar(0.95); van.position.set(0, 0.5, 0.3); van.rotation.y = Math.PI;
+    van.traverse(o => { if (o.isMesh && o.material && (o.material.isShaderMaterial || o.material.transparent)) o.visible = false; });
+    const hidden = []; van.traverse(o => { if (!o.visible) hidden.push(o); }); for (const o of hidden) o.parent && o.parent.remove(o);
+    g.add(van);
   } else if (type === 'scaffold') {
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; g.add(M(new THREE.BoxGeometry(0.3, 6, 0.3), SMAT.hazard, Math.sin(a) * 3.5, 3, Math.cos(a) * 3.5)); }
     g.add(M(new THREE.BoxGeometry(7, 0.3, 0.3), SMAT.hazard, 0, 6, 2.5)); g.add(M(new THREE.BoxGeometry(7, 0.3, 0.3), SMAT.hazard, 0, 6, -2.5));
@@ -3013,6 +3133,7 @@ function turretModel(type) {
     muzzles.push(new THREE.Vector3(-1.05, 3.6, 1.2), new THREE.Vector3(1.05, 3.6, 1.2));
   }
   g.add(M(sph(0.18, 8, 6), SMAT.amber, 0, 1.2, 3.4));
+  if (type !== 'skyguard') { const las = M(new THREE.BoxGeometry(0.03, 0.03, 26), new THREE.MeshBasicMaterial({ color: 0xff2a4a, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }), 0.5, 0.25, 14); las.castShadow = false; head.add(las); }
   g.userData = { head, muzzles };
   bakeStatic(head);
   return bakeStatic(g, [head]);
@@ -3044,6 +3165,8 @@ function makeStructure(kind, x, z, hp, radius, team = TEAM_P) {
 function initBase() {
   const y = heightAt(HQ_POS.x, HQ_POS.z);
   const model = buildHQModel(); model.position.set(HQ_POS.x, y - 0.4, HQ_POS.z); model.rotation.y = BASE_ROT; scene.add(model);
+  // the compound's own sodium light: warm against the cold moon, so the post reads as the one lit place in the valley
+  const sodium = new THREE.PointLight(0xffa258, 420, 110, 1.6); sodium.position.set(HQ_POS.x + 8, y + 34, HQ_POS.z + 10); scene.add(sodium);
   BASE = makeStructure('hq', HQ_POS.x, HQ_POS.z, TIERS[0].hp, 16);
   BASE.members[0].y = 6;
   BASE.model = model; BASE.tier = 0; BASE.tierBuild = null;
@@ -3895,7 +4018,7 @@ function updateSquad(s, dt) {
       m.arrive = Math.min(1, m.arrive + dt / (m.arriveKind === 'burrow' ? 1.1 : m.arriveKind === 'drop' ? 2.2 : 0.8));
       if (m.arriveKind === 'drop') {
         const h = (1 - m.arrive) ** 2 * 140;
-        if (h > 1) for (let j = 0; j < 2; j++) FX.spawn(m.x + rand(-0.8, 0.8), m.y + h + rand(0, 2), m.z + rand(-0.8, 0.8), rand(-1, 1), rand(5, 11), rand(-1, 1), rand(0.3, 0.5), rand(1.6, 2.6), 0.4, COL.fire, COL.fire2, 1);
+        if (h > 1) for (let j = 0; j < 2; j++) FX.spawn(m.x + rand(-0.8, 0.8), m.y + h + rand(0, 2), m.z + rand(-0.8, 0.8), rand(-1, 1), rand(5, 11), rand(-1, 1), rand(0.3, 0.5), rand(1.6, 2.6), 0.4, COL.vapor, COL.vapor2, 0.6);
         if (was < 1 && m.arrive >= 1) {
           dustBurst(m.x, m.z, 9); sfx('pod', m.x, m.z, 1);
           if (NET.role !== 'guest') areaDamage(m.x, m.z, 5, 80, 'blast', s.team, null, false);
@@ -4192,8 +4315,8 @@ function updatePods(dt) {
       const k = Math.min(1, p.t / p.dur);
       const e = k * k * 0.25 + k * 0.75;
       p.x = lerp(p.sx, p.tx, e); p.y = lerp(p.sy, p.ty, e); p.z = lerp(p.sz, p.tz, e);
-      for (let j = 0; j < 2; j++) FX.spawn(p.x + rand(-0.3, 0.3), p.y + rand(0, 1), p.z + rand(-0.3, 0.3), rand(-1, 1), rand(4, 10), rand(-1, 1), rand(0.2, 0.4), rand(1.2, 2.2), 0.4, COL.fire, COL.fire2, 1);
-      if (Math.random() < 0.8) SMOKE.spawn(p.x, p.y + 2, p.z, rand(-1, 1), rand(1, 3), rand(-1, 1), rand(1.5, 3), 1.2, 3.5, COL.smokeD, COL.smoke, 0.5, -0.2, 0.6);
+      for (let j = 0; j < 2; j++) FX.spawn(p.x + rand(-0.3, 0.3), p.y + rand(0, 1), p.z + rand(-0.3, 0.3), rand(-1, 1), rand(4, 10), rand(-1, 1), rand(0.2, 0.4), rand(1.2, 2.2), 0.4, COL.vapor, COL.cyan, 0.5);
+      if (Math.random() < 0.8) SMOKE.spawn(p.x, p.y + 2, p.z, rand(-1, 1), rand(1, 3), rand(-1, 1), rand(1.5, 3), 1.2, 3.5, COL.vapor2, COL.mist, 0.45, -0.2, 0.6);
       if (k >= 1) {
         p.landed = true; p.lt = 0;
         dustBurst(p.tx, p.tz, 7);
@@ -4532,17 +4655,20 @@ for (const k in WEAPONS) WEAPONS[k]._k = k;
 const WEAPON_LOOK = { dmr: 'rifle' }; // weapons without their own model borrow one
 
 // ===== 65_hive.js =====
-// ---------- Skirmish: alien hive base (models, structures, AI opponent) ----------
+// ---------- Skirmish: the SENTINEL compound (models, structures, AI opponent) ----------
+// Garrison: a fenced night compound round a data-center tower (Kestrel Ridge style): substations,
+// barracks, a titan armory, a helipad, watchtowers with searchlights and flak nests.
+// Augments: the hard-light variant: gunmetal, amber trim, cyan energy and red hard-light crystals.
 const HM = {};
 function initHiveMats() {
   if (HM.chitin) return;
-  HM.chitin = stdMat(0x2e1d38, 0.35, 0.25);
-  HM.chitinL = stdMat(0x4a2e58, 0.32, 0.25);
-  HM.flesh = stdMat(0x5a2a4a, 0.6, 0.05);
-  HM.bone = stdMat(0xb8ab92, 0.55, 0.05);
-  HM.glow = glowMat(0xb44bff, 1.6);
-  HM.glowG = glowMat(0x9cff4a, 1.4);
-  HM.liquid = new THREE.MeshStandardMaterial({ color: 0x1a0a22, emissive: 0x7a2cff, emissiveIntensity: 1.2, roughness: 0.1, metalness: 0.2 });
+  HM.chitin = celMat(0x464a52);        // gunmetal walls
+  HM.chitinL = celMat(0x60656e);       // lighter panels
+  HM.flesh = celMat(0x6a6d72);         // concrete
+  HM.bone = celMat(0x857a62);          // sandbags / FDE
+  HM.glow = glowMat(0xff2a4a, 1.8);    // SENTINEL red
+  HM.glowG = glowMat(0xffb35a, 1.6);   // sodium amber
+  HM.liquid = new THREE.MeshBasicMaterial({ color: 0xd8ecff });   // lit office windows
 }
 const hM = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => {
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.set(sx, sy, sz); m.castShadow = m.receiveShadow = true; return m;
@@ -4557,12 +4683,12 @@ function hornGeo(r, h, bend, seg = 7) {
 // ---------- Ascendancy (tech) structures: gold-trimmed violet metal, floating crystals, energy light ----------
 function initAscMats() {
   if (HM.metal) return;
-  HM.metal = stdMat(0x3b345c, 0.32, 0.75);
-  HM.metalD = stdMat(0x24203a, 0.4, 0.7);
-  HM.gold = stdMat(0xc29a48, 0.3, 0.85);
-  HM.energy = glowMat(0x5fd8ff, 1.8);
-  HM.portal = new THREE.MeshStandardMaterial({ color: 0x0a1a24, emissive: 0x3fb8ff, emissiveIntensity: 1.6, transparent: true, opacity: 0.8, side: THREE.DoubleSide });
-  HM.crystal = new THREE.MeshStandardMaterial({ color: 0x9fe4ff, emissive: 0x3fa8e8, emissiveIntensity: 1.3, roughness: 0.15, metalness: 0.3, flatShading: true });
+  HM.metal = celMat(0x4c515b);
+  HM.metalD = celMat(0x2c2f35);
+  HM.gold = celMat(0xc8902e);
+  HM.energy = glowMat(0x30e0ff, 1.8);
+  HM.portal = new THREE.MeshStandardMaterial({ color: 0x061418, emissive: 0x30e0ff, emissiveIntensity: 1.5, transparent: true, opacity: 0.75, side: THREE.DoubleSide });
+  HM.crystal = new THREE.MeshStandardMaterial({ color: 0x3a0810, emissive: 0xff2a4a, emissiveIntensity: 1.5, roughness: 0.15, metalness: 0.3, flatShading: true });
 }
 function ascCoreModel() {
   const g = new THREE.Group();
@@ -4626,64 +4752,90 @@ function ascTowerModel(type) {
   g.userData = { head, muzzles };
   return bakeStatic(g, [head]);
 }
+// the SENTINEL core: a data-center tower, dark office glass storeys with lit windows, a rooftop plant deck,
+// red aviation lights. `orb` is the rooftop beacon (it pulses).
 function hiveCoreModel() {
   const g = new THREE.Group();
-  g.add(hM(new THREE.SphereGeometry(16, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), HM.chitin, 0, -1, 0, 0, 0, 0, 1, 0.32, 1));
-  g.add(hM(new THREE.SphereGeometry(9, 20, 14), HM.chitinL, 0, 7, 0, 0, 0, 0, 1, 1.15, 1));
-  for (let i = 0; i < 6; i++) {
-    const a = i / 6 * Math.PI * 2;
-    g.add(hM(new THREE.TorusGeometry(9.2, 0.55, 6, 24, Math.PI), HM.chitin, 0, 7, 0, 0, a, Math.PI / 2, 1, 1.15, 1));
-    g.add(hM(hornGeo(1.6, 14, 5), HM.bone, Math.sin(a) * 11, 1, Math.cos(a) * 11, 0, a + Math.PI, 0));
+  g.add(hM(new THREE.CylinderGeometry(17, 18, 1.2, 8), HM.flesh, 0, 0, 0, 0, Math.PI / 8, 0));
+  g.add(hM(new THREE.BoxGeometry(16, 4.5, 14), HM.chitinL, 0, 2.6, 0));                 // lobby
+  g.add(hM(new THREE.BoxGeometry(5, 0.4, 3), HM.glowG, 0, 4.2, 7.3));                   // lit entrance canopy
+  g.add(hM(new THREE.BoxGeometry(12, 22, 11), HM.chitin, 0, 15.5, 0));                  // the tower
+  const W = [];
+  for (let f = 0; f < 6; f++) for (let i = 0; i < 6; i++) for (const side of [0, 1, 2, 3]) {
+    if ((f * 7 + i * 3 + side) % 5 === 0) continue;   // a few dark offices
+    const along = -4.6 + i * 1.84, y = 7.2 + f * 3.3;
+    const ry = side * Math.PI / 2, half = side % 2 ? 6.01 : 5.51;
+    const x = side % 2 ? (side === 1 ? half : -half) : along, z = side % 2 ? along * 0.9 : (side === 0 ? half : -half);
+    W.push(hM(new THREE.PlaneGeometry(1.3, 1.5), HM.liquid, x, y, z, 0, ry, 0));
   }
-  for (let i = 0; i < 3; i++) g.add(hM(new THREE.TorusGeometry(9.4, 0.18, 6, 32), HM.glow, 0, 3.5 + i * 3.2, 0, Math.PI / 2, 0, 0, 1 - i * 0.12, 1 - i * 0.12, 1));
-  const orb = hM(new THREE.SphereGeometry(2.4, 16, 12), HM.glow, 0, 18.5, 0); g.add(orb);
-  g.add(hM(new THREE.CylinderGeometry(1.2, 2.2, 5, 8), HM.chitin, 0, 15.5, 0));
+  for (const w of W) { w.castShadow = false; g.add(w); }
+  g.add(hM(new THREE.BoxGeometry(12.6, 0.6, 11.6), HM.chitinL, 0, 26.7, 0));
+  for (const [x, z] of [[-3, -2], [2.5, 2], [3, -3]]) g.add(hM(new THREE.BoxGeometry(2.4, 1.6, 2.4), HM.chitinL, x, 27.8, z));
+  g.add(hM(new THREE.CylinderGeometry(0.08, 0.1, 6, 4), HM.chitin, -4, 30, 3));
+  for (const [x, z] of [[-5.8, -5.3], [5.8, -5.3], [-5.8, 5.3], [5.8, 5.3]]) g.add(hM(new THREE.SphereGeometry(0.28, 8, 6), HM.glow, x, 27.2, z));
+  // perimeter fence with red-lit posts
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; g.add(hM(new THREE.BoxGeometry(5.9, 2.4, 0.06), HM.chitinL, Math.sin(a) * 16.5, 1.8, Math.cos(a) * 16.5, 0, a + Math.PI / 2, 0)); }
+  const orb = hM(new THREE.SphereGeometry(0.7, 12, 8), HM.glow, -4, 33.4, 3); g.add(orb);
   g.userData = { orb };
   return bakeStatic(g, [orb]);
 }
 function hiveModuleModel(type) {
   const g = new THREE.Group();
-  g.add(hM(new THREE.SphereGeometry(6, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), HM.chitin, 0, -0.5, 0, 0, 0, 0, 1, 0.25, 1));
+  g.add(hM(new THREE.CylinderGeometry(6, 6.3, 0.5, 8), HM.flesh, 0, 0.1, 0, 0, Math.PI / 8, 0));
   if (type === 'well') {
-    g.add(hM(new THREE.TorusGeometry(4, 1, 8, 20), HM.chitinL, 0, 1.2, 0, Math.PI / 2));
-    g.add(hM(new THREE.CircleGeometry(3.6, 20), HM.liquid, 0, 1.5, 0, -Math.PI / 2));
-    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; g.add(hM(hornGeo(0.5, 4.5, -1.2), HM.bone, Math.sin(a) * 4.6, 1, Math.cos(a) * 4.6, 0, a, 0)); }
+    // power substation: transformers, insulators, a hazard fence
+    for (const x of [-2.4, 0, 2.4]) { g.add(hM(new THREE.BoxGeometry(1.8, 2.6, 2.2), HM.chitinL, x, 1.6, 0)); for (const dz of [-0.6, 0.6]) g.add(hM(new THREE.CylinderGeometry(0.12, 0.2, 1.2, 6), HM.bone, x, 3.4, dz)); }
+    g.add(hM(new THREE.BoxGeometry(8.4, 0.2, 0.2), HM.chitin, 0, 4.6, 0));
+    for (let i = 0; i < 4; i++) g.add(hM(new THREE.BoxGeometry(0.8, 0.5, 0.05), HM.glowG, -3 + i * 2, 1.2, 1.12));
+    g.add(hM(new THREE.SphereGeometry(0.22, 8, 6), HM.glow, 3.6, 3.0, -1.5));
   } else if (type === 'brood') {
-    for (let i = 0; i < 7; i++) {
-      const a = i / 7 * Math.PI * 2, r = i ? 2.8 : 0;
-      g.add(hM(new THREE.SphereGeometry(1.5, 12, 10), HM.flesh, Math.sin(a) * r, 2.2 + (i ? 0 : 1.2), Math.cos(a) * r, 0, 0, 0, 1, 1.5, 1));
-      g.add(hM(new THREE.SphereGeometry(0.55, 8, 6), HM.glowG, Math.sin(a) * r * 1.05, 2.6 + (i ? 0 : 1.2), Math.cos(a) * r * 1.05 + 0.9));
-    }
+    // barracks: a long prefab block, lit windows and a door lamp (troops come out of here)
+    g.add(hM(new THREE.BoxGeometry(9.5, 3.2, 4.6), HM.chitinL, 0, 2.0, 0));
+    g.add(hM(new THREE.BoxGeometry(10, 0.4, 5.2), HM.chitin, 0, 3.8, 0));
+    for (let i = 0; i < 5; i++) { const w = hM(new THREE.PlaneGeometry(1.1, 0.8), HM.liquid, -3.6 + i * 1.8, 2.4, 2.31); w.castShadow = false; g.add(w); }
+    g.add(hM(new THREE.BoxGeometry(1.4, 2.2, 0.1), HM.chitin, 0, 1.5, 2.32));
+    g.add(hM(new THREE.BoxGeometry(0.8, 0.2, 0.3), HM.glowG, 0, 3.0, 2.45));
   } else if (type === 'forge') {
-    g.add(hM(hornGeo(1.2, 10, 6), HM.bone, -3, 0.5, -2, 0, 0, 0));
-    g.add(hM(hornGeo(1.2, 10, 6), HM.bone, 3, 0.5, -2, 0, 0, 0));
-    g.add(hM(new THREE.BoxGeometry(5, 2.2, 4), HM.chitinL, 0, 1.5, 0));
-    g.add(hM(new THREE.SphereGeometry(1.1, 10, 8), HM.glowG, 0, 3.2, 0.8));
+    // titan armory: a hardened hangar, red light spilling from the door slit
+    g.add(hM(new THREE.BoxGeometry(8, 5, 7), HM.chitin, 0, 2.8, 0));
+    g.add(hM(new THREE.BoxGeometry(8.6, 0.6, 7.6), HM.chitinL, 0, 5.5, 0));
+    g.add(hM(new THREE.BoxGeometry(5.2, 0.35, 0.1), HM.glow, 0, 0.6, 3.52));
+    g.add(hM(new THREE.BoxGeometry(5.2, 4.0, 0.12), HM.chitinL, 0, 2.8, 3.56));
   } else if (type === 'spire') {
-    g.add(hM(hornGeo(2.2, 20, 2.5, 8), HM.chitinL, 0, 0, 0));
-    g.add(hM(hornGeo(1.2, 12, -2, 7), HM.chitin, 2, 0, 1, 0, 0.6, 0));
-    g.add(hM(new THREE.SphereGeometry(1, 10, 8), HM.glow, 0, 15, 1.6));
+    // helipad and a little control cab
+    g.add(hM(new THREE.CylinderGeometry(5.5, 5.5, 0.15, 16), HM.chitin, 0, 0.45, 0));
+    g.add(hM(new THREE.BoxGeometry(0.5, 0.05, 3.2), HM.glowG, -1.1, 0.56, 0)); g.add(hM(new THREE.BoxGeometry(0.5, 0.05, 3.2), HM.glowG, 1.1, 0.56, 0)); g.add(hM(new THREE.BoxGeometry(2.2, 0.05, 0.5), HM.glowG, 0, 0.56, 0));
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; g.add(hM(new THREE.SphereGeometry(0.15, 6, 4), HM.glow, Math.sin(a) * 5.3, 0.6, Math.cos(a) * 5.3)); }
+    g.add(hM(new THREE.CylinderGeometry(0.6, 0.7, 6, 6), HM.chitinL, 4.8, 3, -4.8));
+    g.add(hM(new THREE.BoxGeometry(2.2, 1.6, 2.2), HM.chitin, 4.8, 6.6, -4.8));
+    const w = hM(new THREE.CylinderGeometry(1.15, 1.15, 0.6, 8, 1, true), HM.liquid, 4.8, 6.8, -4.8); w.castShadow = false; g.add(w);
   }
   return bakeStatic(g);
 }
+// watchtowers (searchlight + gun cab on stilts) and flak nests
 function hiveTowerModel(type) {
   const g = new THREE.Group();
-  g.add(hM(new THREE.SphereGeometry(3.4, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), HM.chitin, 0, -0.3, 0, 0, 0, 0, 1, 0.35, 1));
-  g.add(hM(new THREE.CylinderGeometry(0.7, 1.3, 4.5, 8), HM.flesh, 0, 2.2, 0));
-  const head = new THREE.Group(); head.position.y = 4.8; g.add(head);
+  g.add(hM(new THREE.CylinderGeometry(3.4, 3.6, 0.5, 8), HM.flesh, 0, 0.2, 0));
   const muzzles = [];
+  let head;
   if (type === 'spitter') {
-    head.add(hM(new THREE.SphereGeometry(1.6, 14, 10), HM.chitinL, 0, 0, 0, 0, 0, 0, 1, 0.9, 1.3));
-    head.add(hM(new THREE.TorusGeometry(0.6, 0.18, 6, 14), HM.glowG, 0, 0, 2.0));
-    for (const sx of [-1, 1]) head.add(hM(hornGeo(0.25, 1.6, 0.6), HM.bone, sx * 1.1, 0.5, 0.2, -0.6, 0, sx * 0.4));
-    muzzles.push(new THREE.Vector3(0, 4.8, 2.3));
+    for (const [x, z] of [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]]) g.add(hM(new THREE.BoxGeometry(0.22, 6.2, 0.22), HM.chitin, x, 3.3, z, 0.06 * Math.sign(z), 0, -0.06 * Math.sign(x)));
+    g.add(hM(new THREE.BoxGeometry(3.2, 0.3, 3.2), HM.chitinL, 0, 6.3, 0));
+    head = new THREE.Group(); head.position.y = 7.2; g.add(head);
+    head.add(hM(new THREE.BoxGeometry(2.6, 1.6, 2.6), HM.chitin, 0, 0.2, 0));
+    head.add(hM(new THREE.BoxGeometry(2.9, 0.25, 2.9), HM.chitinL, 0, 1.15, 0));
+    head.add(hM(new THREE.BoxGeometry(0.6, 0.4, 0.6), HM.glowG, 0, 1.45, 0.9));        // searchlight
+    head.add(hM(new THREE.CylinderGeometry(0.08, 0.1, 1.8, 6), HM.chitin, 0, 0.0, 1.9)).rotation.x = Math.PI / 2;
+    const beam = hM(new THREE.ConeGeometry(2.8, 14, 14, 1, true).translate(0, -7, 0), new THREE.MeshBasicMaterial({ color: 0xfff2d0, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), 0, 1.45, 1.1, -Math.PI / 2 - 0.5);
+    beam.castShadow = false; head.add(beam);
+    muzzles.push(new THREE.Vector3(0, 7.2, 2.8));
   } else {
-    for (let i = 0; i < 3; i++) {
-      const a = i / 3 * Math.PI * 2;
-      head.add(hM(new THREE.SphereGeometry(0.9, 10, 8), HM.flesh, Math.sin(a) * 1.0, 0.6, Math.cos(a) * 1.0, 0, 0, 0, 1, 1.4, 1));
-      head.add(hM(new THREE.SphereGeometry(0.35, 8, 6), HM.glow, Math.sin(a) * 1.0, 1.9, Math.cos(a) * 1.0));
-      muzzles.push(new THREE.Vector3(Math.sin(a) * 1.0, 6.8, Math.cos(a) * 1.0));
-    }
+    // flak nest: sandbag ring, twin AA barrels
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; g.add(hM(new THREE.BoxGeometry(1.4, 0.8, 0.7), HM.bone, Math.sin(a) * 2.6, 0.8, Math.cos(a) * 2.6, 0, a + Math.PI / 2, 0)); }
+    head = new THREE.Group(); head.position.y = 1.9; g.add(head);
+    head.add(hM(new THREE.CylinderGeometry(0.9, 1.1, 0.8, 10), HM.chitin, 0, 0, 0));
+    for (const sx of [-0.4, 0.4]) { const b = hM(new THREE.CylinderGeometry(0.1, 0.12, 2.6, 6), HM.chitinL, sx, 0.9, 0.8); b.rotation.x = Math.PI / 2 - 0.7; head.add(b); muzzles.push(new THREE.Vector3(sx, 3.6, 1.8)); }
+    head.add(hM(new THREE.SphereGeometry(0.16, 6, 4), HM.glow, 0, 0.5, -0.8));
   }
   bakeStatic(head);
   g.userData = { head, muzzles };
@@ -4704,6 +4856,7 @@ function initHive(diffKey, facKey = 'brood') {
   const core = makeStructure('hive', HIVE_POS.x, HIVE_POS.z, FAC.core.hp, FAC.core.radius, TEAM_E);
   core.name = FAC.core.name;
   core.members[0].y = y + 8; core.model = FAC_KEY === 'ascendancy' ? ascCoreModel() : hiveCoreModel(); core.model.position.set(HIVE_POS.x, y, HIVE_POS.z); core.model.rotation.y = 0.45; scene.add(core.model);
+  { const fl = new THREE.PointLight(0xdfe8ff, 380, 120, 1.6); fl.position.set(HIVE_POS.x - 10, y + 40, HIVE_POS.z + 6); scene.add(fl); }
   HIVEST.core = core; STRUCTS.push(core);
   for (let i = 0; i < 8; i++) HIVEST.slots.push({ ...hiveSlotPos(i, 8, 32), s: null });
   for (let i = 0; i < 6; i++) HIVEST.towers.push({ ...hiveSlotPos(i + 0.5, 6, 54), s: null });
@@ -7667,7 +7820,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // expose for debugging / tests
-window.HP = { REPAIR, lvTileP: (x, z) => lvTile(x, z), lvGenerate, lvRoomTile, lvMapT, OBJ, LANES, EXPANSIONS, income, countModules, BASES: () => BASES, selBaseInfo: () => SEL_BASE && [SEL_BASE.kind, SEL_BASE.i, SEL_BASE.base && SEL_BASE.base.kind], updateFow, SITES, STRUCTS: () => STRUCTS, SPLIT, withView, toScreen, viewXf, viewToScr, viewRect, setSelection: (l) => setSelection(l), completeResearch, hostTick, guestPresent, NET, act, runAct, LV, lvCenter, soWalk, SO, deployOp, dropSupply,  GROUND, get terrainMesh() { return terrainMesh; }, CREEP, get FAC() { return FAC; }, HIVEST, AI, startGame, gradePass, fowPass, FOW, deployBunker, garrison, QUALITY, applyQuality, THREE, sel: () => SELECTION, bunkers: () => BUNKERS, scene, renderer, bloom, camera, get FX() { return FX; }, get SMOKE() { return SMOKE; }, simStep, G, SQUADS: () => SQUADS, BASE: () => BASE, tryDrop, CAM, spawnWave, startOnslaught, UNITS, makeSquad, alienArrive, telegraphArrival, TEAM_E };
+window.HP = { startModule, finishModule, startTurret, finishTurret, REPAIR, lvTileP: (x, z) => lvTile(x, z), lvGenerate, lvRoomTile, lvMapT, OBJ, LANES, EXPANSIONS, income, countModules, BASES: () => BASES, selBaseInfo: () => SEL_BASE && [SEL_BASE.kind, SEL_BASE.i, SEL_BASE.base && SEL_BASE.base.kind], updateFow, SITES, STRUCTS: () => STRUCTS, SPLIT, withView, toScreen, viewXf, viewToScr, viewRect, setSelection: (l) => setSelection(l), completeResearch, hostTick, guestPresent, NET, act, runAct, LV, lvCenter, soWalk, SO, deployOp, dropSupply,  GROUND, get terrainMesh() { return terrainMesh; }, CREEP, get FAC() { return FAC; }, HIVEST, AI, startGame, gradePass, fowPass, FOW, deployBunker, garrison, QUALITY, applyQuality, THREE, sel: () => SELECTION, bunkers: () => BUNKERS, scene, renderer, bloom, camera, get FX() { return FX; }, get SMOKE() { return SMOKE; }, simStep, G, SQUADS: () => SQUADS, BASE: () => BASE, tryDrop, CAM, spawnWave, startOnslaught, UNITS, makeSquad, alienArrive, telegraphArrival, TEAM_E };
 document.addEventListener('pointerdown', () => { if (AUDIO.ctx) initAudio(); }, true);
 
 </script>

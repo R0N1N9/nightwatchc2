@@ -63,10 +63,11 @@ function buildTerrain() {
   const pos = geo.attributes.position;
   GROUND.base = new Float32Array(pos.count * 3); GROUND.k = new Float32Array(pos.count); GROUND.n = new Float32Array(pos.count);
   const col = new Float32Array(pos.count * 3);
-  // alien moonscape: grey regolith with faint cool / warm variation (names kept from the old palette)
-  const cGrass = new THREE.Color(0x7d7f84), cGrass2 = new THREE.Color(0x66686e), cDirt = new THREE.Color(0x5c5b5c),
-    cRock = new THREE.Color(0x4f5056), cSand = new THREE.Color(0x8c8c8f), cCreep = new THREE.Color(0x2e1a36), cCreep2 = new THREE.Color(0x170d1f),
-    cPad = new THREE.Color(0x56565a), cBurn = new THREE.Color(0x232326), tmp = new THREE.Color();
+  // Kestrel Ridge at night: dark meadow grass, bare dirt tracks, grey rock on the slopes. SENTINEL ground
+  // (the enemy staging areas) is churned gravel and asphalt; the command post sits on a gravel pad.
+  const cGrass = new THREE.Color(0x3c6a3a), cGrass2 = new THREE.Color(0x2c5532), cDirt = new THREE.Color(0x4d4536),
+    cRock = new THREE.Color(0x4a4d52), cSand = new THREE.Color(0x56603f), cCreep = new THREE.Color(0x2a2b2f), cCreep2 = new THREE.Color(0x1b1c20),
+    cPad = new THREE.Color(0x55585c), cBurn = new THREE.Color(0x1e1d1c), tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
     const h = heightAt(x, z);
@@ -110,7 +111,7 @@ function buildTerrain() {
         diffuseColor.rgb *= .9 + streak*.18;
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*1.5 + .02, peb*.35);
         float slope = 1. - clamp(vNormal.y, 0., 1.);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2,.19,.18), smoothstep(.15,.5,slope)*.6); }`);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.21,.22,.23), smoothstep(.15,.5,slope)*.6); }`);
   };
   terrainMesh = new THREE.Mesh(geo, mat);
   terrainMesh.receiveShadow = true;
@@ -159,71 +160,103 @@ function nearLane(x, z, w) {
   return false;
 }
 function buildProps() {
-  const rockMat = new THREE.MeshStandardMaterial({ color: 0x5d5f65, roughness: 0.92, flatShading: true });
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x55585e, roughness: 0.92, flatShading: true });
   const okRock = (x, z) => dist2(x, z, HQ_POS.x, HQ_POS.z) > 75 * 75 && !nearLane(x, z, 14);
   scatter(rockGeo(1), rockMat, 160, okRock, () => rand(1.2, 4.5), 0.2);
   scatter(rockGeo(7), rockMat, 70, okRock, () => rand(4, 9), 0.1);
-  // alien crystal clusters on rock bases (instead of earthly trees)
-  const trunk = new THREE.DodecahedronGeometry(1.3, 0); trunk.scale(1.2, 0.55, 1.1); trunk.translate(0, 0.3, 0);
-  const shard = (h, r, rx, rz, x, z) => new THREE.ConeGeometry(r, h, 5).translate(0, h / 2, 0).rotateX(rx).rotateZ(rz).translate(x, 0.4, z);
-  const crown = mergeG([
-    shard(5.5, 0.45, 0.05, 0.08, 0, 0), shard(3.8, 0.35, 0.35, -0.3, 0.5, 0.3), shard(3.2, 0.3, -0.3, 0.4, -0.5, 0.2),
-    shard(2.6, 0.28, 0.5, 0.15, 0.1, -0.6), shard(2.0, 0.22, -0.2, -0.6, 0.7, -0.3),
-  ]);
-  const okTree = (x, z) => dist2(x, z, HQ_POS.x, HQ_POS.z) > 90 * 90 && !nearLane(x, z, 22) && fbm(x * 0.012 + 3, z * 0.012, 2) > 0.5;
-  const tTrunk = new THREE.MeshStandardMaterial({ color: 0x4a4b50, roughness: 0.95, flatShading: true });
-  const tCrown = new THREE.MeshStandardMaterial({ color: 0x8aa2b6, roughness: 0.25, metalness: 0.2, emissive: 0x24506e, emissiveIntensity: 0.45, flatShading: true });
+  // the tree line: stands of dark pines (Kestrel Ridge's draws and knolls)
+  const trunk = new THREE.CylinderGeometry(0.16, 0.3, 3.2, 6).translate(0, 1.6, 0);
+  const tier = (r, h, y) => new THREE.ConeGeometry(r, h, 7).translate(0, y + h / 2, 0);
+  const crown = mergeG([tier(2.5, 3.6, 1.6), tier(2.0, 3.2, 3.6), tier(1.5, 2.8, 5.4), tier(0.95, 2.4, 7.1)]);
+  const okTree = (x, z) => dist2(x, z, HQ_POS.x, HQ_POS.z) > 90 * 90 && !nearLane(x, z, 22) && fbm(x * 0.012 + 3, z * 0.012, 2) > 0.48;
+  const tTrunk = new THREE.MeshStandardMaterial({ color: 0x3a2f26, roughness: 0.95, flatShading: true });
+  const tCrown = new THREE.MeshStandardMaterial({ color: 0x2a4a34, roughness: 0.9, flatShading: true });
   // same positions for trunk & crown: generate once
-  const n = 380;
+  const n = 700;
   const imT = new THREE.InstancedMesh(trunk, tTrunk, n), imC = new THREE.InstancedMesh(crown, tCrown, n);
   imT.castShadow = imC.castShadow = true; imC.receiveShadow = true;
   let k = 0, tries = 0;
-  while (k < n && tries < 20000) {
+  while (k < n && tries < 30000) {
     tries++;
     const x = rand(-MAP_HALF - 60, MAP_HALF + 60), z = rand(-MAP_HALF - 60, MAP_HALF + 60);
     if (!okTree(x, z)) continue;
     let creep = false; for (const c of CREEP) if (dist2(x, z, c.x, c.z) < (c.r + 10) ** 2) creep = true;
     if (creep) continue;
-    const s = rand(0.9, 1.8);
-    partM(_m1, x, heightAt(x, z) - 0.2, z, 0, rand(0, 6.28), 0, s, s * rand(0.85, 1.25), s);
+    const s = rand(0.8, 1.6);
+    partM(_m1, x, heightAt(x, z) - 0.2, z, rand(-0.04, 0.04), rand(0, 6.28), rand(-0.04, 0.04), s, s * rand(0.85, 1.35), s);
     imT.setMatrixAt(k, _m1); imC.setMatrixAt(k, _m1); k++;
   }
   imT.count = imC.count = k;
   scene.add(imT, imC);
-  // alien spires near hive lanes
-  const spire = new THREE.ConeGeometry(1, 1, 7, 4, false);
-  spire.translate(0, 0.5, 0);
-  { const p = spire.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) + Math.sin(y * 5) * 0.15); } spire.computeVertexNormals(); }
-  const spireMat = new THREE.MeshStandardMaterial({ color: 0x3b2346, roughness: 0.35, metalness: 0.3, emissive: 0x5a1f7a, emissiveIntensity: 0.25 });
-  const imS = new THREE.InstancedMesh(spire, spireMat, CREEP.length * 18);
-  imS.castShadow = true;
+  // SENTINEL staging areas (where waves form up): chain-link fence panels and jersey barriers
+  const fence = mergeG([new THREE.BoxGeometry(5.6, 2.6, 0.04).translate(0, 1.5, 0), new THREE.CylinderGeometry(0.06, 0.06, 3, 5).translate(-2.8, 1.5, 0), new THREE.CylinderGeometry(0.06, 0.06, 3, 5).translate(2.8, 1.5, 0),
+    new THREE.CylinderGeometry(0.03, 0.03, 5.6, 4).rotateZ(Math.PI / 2).translate(0, 3.0, 0)]);
+  const fenceMat = new THREE.MeshStandardMaterial({ color: 0x6d7378, roughness: 0.6, metalness: 0.5, transparent: true, opacity: 0.55, depthWrite: false });
+  const imS = new THREE.InstancedMesh(fence, fenceMat, CREEP.length * 18);
   let j = 0;
   for (const c of CREEP) for (let i = 0; i < 18; i++) {
-    const a = rand(0, 6.28), r = rand(8, c.r);
+    const a = rand(0, 6.28), r = rand(c.r * 0.6, c.r);
     const x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
     if (nearLane(x, z, 8) || nearHive(x, z, 60)) continue;
-    const s = rand(1.5, 3.2);
-    partM(_m1, x, heightAt(x, z) - 0.5, z, rand(-0.25, 0.25), rand(0, 6), rand(-0.25, 0.25), s, s * rand(3, 7), s);
+    partM(_m1, x, heightAt(x, z) - 0.2, z, 0, a + Math.PI / 2 + rand(-0.2, 0.2), 0);
     imS.setMatrixAt(j++, _m1);
   }
   imS.count = j;
   GROUND.hiveProps.push({ im: imS, near: (x, z) => nearHive(x, z, 85) });
   scene.add(imS);
-  // glowing bio-pods on creep
-  const blob = new THREE.SphereGeometry(1, 14, 10);
-  const blobMat = new THREE.MeshStandardMaterial({ color: 0x6b2a7a, emissive: 0xb44bff, emissiveIntensity: 0.9, roughness: 0.3 });
-  const imB = new THREE.InstancedMesh(blob, blobMat, CREEP.length * 12);
+  // red hazard beacons on the staging ground (SENTINEL's colour at night)
+  const blob = new THREE.CylinderGeometry(0.22, 0.3, 0.9, 8).translate(0, 0.45, 0);
+  const blobMat = new THREE.MeshStandardMaterial({ color: 0x220608, emissive: 0xff2a4a, emissiveIntensity: 1.6, roughness: 0.4 });
+  const imB = new THREE.InstancedMesh(blob, blobMat, CREEP.length * 10);
   j = 0;
-  for (const c of CREEP) for (let i = 0; i < 12; i++) {
+  for (const c of CREEP) for (let i = 0; i < 10; i++) {
     const a = rand(0, 6.28), r = rand(5, c.r * 0.9);
     const x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
-    const s = rand(0.5, 1.3);
-    partM(_m1, x, heightAt(x, z), z, 0, 0, 0, s, s * 0.7, s);
+    partM(_m1, x, heightAt(x, z), z);
     imB.setMatrixAt(j++, _m1);
   }
   imB.count = j;
   GROUND.hiveProps.push({ im: imB, near: (x, z) => nearHive(x, z, 85) });
   scene.add(imB);
+  buildLightPoles();
+}
+
+// ---------- the lights: sodium poles round the command post, cold floodlights on SENTINEL ground ----------
+// Each pole is a mast + lamp head (lit) and a soft additive pool of light on the ground (no real lights:
+// dozens of these stay cheap). Everything else lives in the dark, the way NightWatch looks.
+const LIGHT_POOLS = [];
+function poolTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); return t;
+}
+function buildLightPoles() {
+  const spots = [];
+  // command post ring (sodium amber)
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.31, r = 66; spots.push({ x: HQ_POS.x + Math.sin(a) * r, z: HQ_POS.z + Math.cos(a) * r, col: 0xffb35a, a: a + Math.PI }); }
+  // SENTINEL staging floods (cold white) and the enemy compound
+  for (const c of CREEP) for (let i = 0; i < (c.hive ? 8 : 3); i++) { const a = i / (c.hive ? 8 : 3) * Math.PI * 2 + 0.4, r = c.hive ? 80 : c.r * 0.75; spots.push({ x: c.x + Math.sin(a) * r, z: c.z + Math.cos(a) * r, col: 0xdfe9ff, a: a + Math.PI }); }
+  const n = spots.length;
+  const mast = mergeG([new THREE.CylinderGeometry(0.12, 0.18, 9, 6).translate(0, 4.5, 0), new THREE.BoxGeometry(0.12, 0.12, 1.6).translate(0, 8.9, 0.75)]);
+  const head = new THREE.BoxGeometry(0.7, 0.18, 0.45).translate(0, 8.82, 1.5);
+  const imM = new THREE.InstancedMesh(mast, new THREE.MeshStandardMaterial({ color: 0x3c3f44, roughness: 0.6, metalness: 0.5 }), n);
+  const imH = new THREE.InstancedMesh(head, new THREE.MeshBasicMaterial({ color: 0xffffff }), n);
+  const pool = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: poolTexture(), transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4 }), n);
+  const cone = new THREE.InstancedMesh(new THREE.ConeGeometry(4.2, 8.6, 14, 1, true).translate(0, -4.3, 0), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.035, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), n);
+  imM.castShadow = true;
+  spots.forEach((p, i) => {
+    const y = heightAt(p.x, p.z);
+    partM(_m1, p.x, y, p.z, 0, p.a, 0); imM.setMatrixAt(i, _m1); imH.setMatrixAt(i, _m1);
+    const c = new THREE.Color(p.col);
+    imH.setColorAt(i, c.clone().multiplyScalar(2.2));
+    const fx = p.x + Math.sin(p.a) * 1.5, fz = p.z + Math.cos(p.a) * 1.5;
+    partM(_m1, fx, heightAt(fx, fz) + 0.15, fz, 0, 0, 0, 16, 1, 16); pool.setMatrixAt(i, _m1); pool.setColorAt(i, c);
+    partM(_m1, fx, y + 8.7, fz); cone.setMatrixAt(i, _m1); cone.setColorAt(i, c);
+    LIGHT_POOLS.push({ x: fx, z: fz, col: p.col });
+  });
+  scene.add(imM, imH, pool, cone);
 }
 
 function initWorld() {
@@ -298,11 +331,12 @@ function updateAmbient(dt) {
       if (Math.random() < 0.4) FX.spawn(s.x + rand(-1, 1), s.y - 0.5, s.z + rand(-1, 1), rand(-0.5, 0.5), rand(1, 3), rand(-0.5, 0.5), rand(0.5, 1), rand(0.8, 1.6), 0.2, COL.fire, COL.fire2, 0.8);
     }
   }
+  // night air: fireflies and moths drifting low, the odd wisp of ground mist (as NightWatch's atmofx)
   const n = QUALITY.level >= 2 ? 2 : 1;
-  for (let i = 0; i < n; i++) if (Math.random() < 0.5) {
+  for (let i = 0; i < n; i++) if (Math.random() < 0.55) {
     const x = CAM.x + rand(-CAM.dist, CAM.dist), z = CAM.z + rand(-CAM.dist * 0.8, CAM.dist * 0.5);
-    if (Math.random() < 0.25) FX.spawn(x, heightAt(x, z) + rand(2, 14), z, rand(0.5, 2), rand(0.2, 1), rand(-0.5, 0.5), rand(3, 5), 0.25, 0.1, COL.fire, COL.fire2, 0.9);
-    else SMOKE.spawn(x, heightAt(x, z) + rand(3, 20), z, rand(0.8, 2.2), rand(-0.3, 0.2), rand(-0.4, 0.4), rand(5, 8), 0.18, 0.12, COL.smoke, COL.smokeD, 0.6);
+    if (Math.random() < 0.45) FX.spawn(x, heightAt(x, z) + rand(0.5, 3.5), z, rand(-0.5, 0.5), rand(-0.1, 0.3), rand(-0.5, 0.5), rand(2.5, 5), 0.22, 0.12, COL.firefly, COL.firefly2, 0.95);
+    else SMOKE.spawn(x, heightAt(x, z) + rand(0.4, 2.5), z, rand(0.3, 1.0), rand(-0.05, 0.08), rand(-0.3, 0.3), rand(6, 10), rand(4, 7), rand(7, 11), COL.mist, COL.mist2, 0.16, -0.01, 0.02);
   }
 }
 
@@ -315,11 +349,11 @@ function techifyHiveGround() {
   // octagonal metal platform that follows the terrain: panel texture + gold trim + glowing channels, alpha-masked edge
   const tex = (draw, size = 512) => { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; };
   const panel = tex((g, S) => {
-    g.fillStyle = '#34323f'; g.fillRect(0, 0, S, S);
+    g.fillStyle = '#2a2c30'; g.fillRect(0, 0, S, S);
     const n = 4, w = S / n;
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const v = 58 + ((x * 7 + y * 13) % 5) * 5;
-      g.fillStyle = `rgb(${v},${v - 2},${v + 12})`; g.fillRect(x * w + 3, y * w + 3, w - 6, w - 6);
+      g.fillStyle = `rgb(${v - 8},${v - 6},${v - 2})`; g.fillRect(x * w + 3, y * w + 3, w - 6, w - 6);
       g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(x * w + 3, y * w + 3, w - 6, 3);
       g.fillStyle = '#1e1c2a'; for (const [cx, cy] of [[10, 10], [w - 10, 10], [10, w - 10], [w - 10, w - 10]]) { g.beginPath(); g.arc(x * w + cx, y * w + cy, 3, 0, 7); g.fill(); }
     }
@@ -347,7 +381,7 @@ function techifyHiveGround() {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.trimMap = { value: trimTex };
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D trimMap;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.46,.2), texture2D(trimMap, vAlphaMapUv).r);');
+      .replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.95,.62,.22), texture2D(trimMap, vAlphaMapUv).r);');
   };
   const plat = new THREE.Mesh(geo, mat); plat.position.set(HIVE_POS.x, 0, HIVE_POS.z); plat.receiveShadow = true;
   scene.add(plat);
@@ -359,7 +393,7 @@ function techifyHiveGround() {
   }
   // perimeter light posts
   const postG = mergeG([new THREE.CylinderGeometry(0.18, 0.28, 3.4, 6).translate(0, 1.7, 0), new THREE.OctahedronGeometry(0.35).translate(0, 3.7, 0)]);
-  const imP = new THREE.InstancedMesh(postG, stdMat(0x3b345c, 0.3, 0.75), 24), imL = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.36), glowMat(0x5fd8ff, 2), 24);
+  const imP = new THREE.InstancedMesh(postG, stdMat(0x2a2d33, 0.4, 0.6), 24), imL = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.36), glowMat(0xff2a4a, 2), 24);
   imP.castShadow = true;
   for (let i = 0; i < 24; i++) {
     const a = i / 24 * Math.PI * 2, x = HIVE_POS.x + Math.sin(a) * 76, z = HIVE_POS.z + Math.cos(a) * 76;

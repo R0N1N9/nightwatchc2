@@ -243,7 +243,7 @@ function updateSquad(s, dt) {
       m.arrive = Math.min(1, m.arrive + dt / (m.arriveKind === 'burrow' ? 1.1 : m.arriveKind === 'drop' ? 2.2 : 0.8));
       if (m.arriveKind === 'drop') {
         const h = (1 - m.arrive) ** 2 * 140;
-        if (h > 1) for (let j = 0; j < 2; j++) FX.spawn(m.x + rand(-0.8, 0.8), m.y + h + rand(0, 2), m.z + rand(-0.8, 0.8), rand(-1, 1), rand(5, 11), rand(-1, 1), rand(0.3, 0.5), rand(1.6, 2.6), 0.4, COL.fire, COL.fire2, 1);
+        if (h > 1) for (let j = 0; j < 2; j++) FX.spawn(m.x + rand(-0.8, 0.8), m.y + h + rand(0, 2), m.z + rand(-0.8, 0.8), rand(-1, 1), rand(5, 11), rand(-1, 1), rand(0.3, 0.5), rand(1.6, 2.6), 0.4, COL.vapor, COL.vapor2, 0.6);
         if (was < 1 && m.arrive >= 1) {
           dustBurst(m.x, m.z, 9); sfx('pod', m.x, m.z, 1);
           if (NET.role !== 'guest') areaDamage(m.x, m.z, 5, 80, 'blast', s.team, null, false);
@@ -540,8 +540,8 @@ function updatePods(dt) {
       const k = Math.min(1, p.t / p.dur);
       const e = k * k * 0.25 + k * 0.75;
       p.x = lerp(p.sx, p.tx, e); p.y = lerp(p.sy, p.ty, e); p.z = lerp(p.sz, p.tz, e);
-      for (let j = 0; j < 2; j++) FX.spawn(p.x + rand(-0.3, 0.3), p.y + rand(0, 1), p.z + rand(-0.3, 0.3), rand(-1, 1), rand(4, 10), rand(-1, 1), rand(0.2, 0.4), rand(1.2, 2.2), 0.4, COL.fire, COL.fire2, 1);
-      if (Math.random() < 0.8) SMOKE.spawn(p.x, p.y + 2, p.z, rand(-1, 1), rand(1, 3), rand(-1, 1), rand(1.5, 3), 1.2, 3.5, COL.smokeD, COL.smoke, 0.5, -0.2, 0.6);
+      for (let j = 0; j < 2; j++) FX.spawn(p.x + rand(-0.3, 0.3), p.y + rand(0, 1), p.z + rand(-0.3, 0.3), rand(-1, 1), rand(4, 10), rand(-1, 1), rand(0.2, 0.4), rand(1.2, 2.2), 0.4, COL.vapor, COL.cyan, 0.5);
+      if (Math.random() < 0.8) SMOKE.spawn(p.x, p.y + 2, p.z, rand(-1, 1), rand(1, 3), rand(-1, 1), rand(1.5, 3), 1.2, 3.5, COL.vapor2, COL.mist, 0.45, -0.2, 0.6);
       if (k >= 1) {
         p.landed = true; p.lt = 0;
         dustBurst(p.tx, p.tz, 7);
