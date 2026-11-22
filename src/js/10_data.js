@@ -174,7 +174,7 @@ const HIVE_POS = { x: 0, z: -262 };
 // Skirmish starts from a fresh page load (see 90_main) so both bases can be placed before the world is built:
 // random spots, far from each other and away from the centre of the map
 const BOOT = (() => { try { const b = JSON.parse(sessionStorage.getItem('hellpods.boot') || 'null'); sessionStorage.removeItem('hellpods.boot'); return b; } catch (e) { return null; } })();
-if (BOOT && BOOT.mode === 'skirmish') {
+if (BOOT && (BOOT.mode === 'skirmish' || BOOT.mode === 'c2')) {
   const a = Math.random() * Math.PI * 2, ra = 215 + Math.random() * 55;
   const b = a + Math.PI + (Math.random() - 0.5) * 1.1, rb = 215 + Math.random() * 55;
   const lim = MAP_HALF - 95;

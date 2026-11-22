@@ -25,6 +25,8 @@ python3 -m http.server 8080      # then open http://localhost:8080
 | ![Main menu: NIGHT WATCH title, Onslaught, Skirmish and Spec Ops, the staging-area fireteam in the background](docs/screenshots/main-menu.png) | ![Command post at night: sodium-lit pad, ops block with cyan windows, uplink array, drone bay, motor pool and turrets](docs/screenshots/command-post.png) |
 | **Skirmish: SENTINEL Garrison** | **Skirmish: SENTINEL Augments** |
 | ![The Garrison compound: a data-center tower with lit office windows, helipad, barracks, titan armory and substation](docs/screenshots/skirmish-garrison-compound.png) | ![The Augment core: a hard-light temple of gunmetal, amber trim, cyan channels and red crystals](docs/screenshots/skirmish-augment-core.png) |
+| **Command & Control** | **Main menu** |
+| ![Command & Control: a Staging Area with three units queued, Techs working, Supply Depot and Power Taps around the Command Post](docs/screenshots/command-and-control.png) | ![The four modes on the menu](docs/screenshots/main-menu.png) |
 | **IR thermal view** | **Split screen, face to face** |
 | ![The Predator-style thermal feed: bodies burn white-hot against a cold slate night](docs/screenshots/ir-thermal.png) | ![Split screen: each half turned to face its player, one on the thermal view](docs/screenshots/split-screen.png) |
 | **Spec Ops: Operation Cold Archive** | **NightWatch operators** |
@@ -47,7 +49,7 @@ python3 -m http.server 8080      # then open http://localhost:8080
 | Orbital lance | **Overwatch strike** |
 | Frag volley | **Sticky volley** |
 
-The game modes are the same as Hell Pods: **Onslaught** (endless waves, co-op and split screen),
+The game modes are Hell Pods' three plus a new StarCraft-style one (see **Command & Control** below): **Onslaught** (endless waves, co-op and split screen),
 **Skirmish** (find and destroy a SENTINEL compound, Garrison or Augments, three difficulties) and
 **Spec Ops** (six operators, one pod each). All of Hell Pods' rules carry over: pod charges and reload,
 squad health pips and regeneration, the counter triangle (infantry > air > armor > infantry), modules,
@@ -127,6 +129,43 @@ Same as Hell Pods:
 
 Touch works as in Hell Pods (tap, drag squads, hold to ring-select, pinch, twist, two-finger tilt). **I**
 toggles the IR thermal view.
+
+## Command & Control (StarCraft-style)
+
+A fourth mode on the menu, built to grow into a stand-alone NightWatch strategy game. **One unit is one
+unit**: every operator, drone and van is selected, moved and fought on its own, and you build the base
+yourself.
+
+- **Economy:** **Field Techs** gather **supply** from crate stacks and **power** from a **Power Tap** built on a
+  cyan power well (up to 3 Techs per tap), and carry it back to a **Command Post**. Each base starts with a
+  supply field of 8 stacks and two power wells; five more fields sit out in the valley for expansions.
+- **Building:** select Techs, press **B**, pick a structure and place it anywhere it fits (a ghost shows
+  green or red; Shift places several). A Tech walks over and builds it; others can help (right-click the
+  site). Cancelling a site refunds 75%.
+
+  | Structure | Hotkey | Cost (supply / power) | Does |
+  | --- | --- | --- | --- |
+  | Command Post | C | 400 | Trains Techs, drop-off point, +15 population |
+  | Supply Depot | S | 100 | +10 population |
+  | Power Tap | P | 75 | On a power well: power income |
+  | Staging Area | B | 150 | Trains Operators, Breachers, Marksmen, Gunners |
+  | Armory | A | 150 / 100 | Unlocks Marksmen, Gunners, Motor Pool, SAMs; research |
+  | Drone Bay | D | 150 / 100 | Trains Hex Drones |
+  | Motor Pool | M | 150 / 150 | Trains Blackout Vans |
+  | Sentry MG / Skyguard SAM | T / Y | 100 / 100+50 | Defence |
+- **Production:** select a building and train with **Q W E R**: one unit at a time, up to 5 queued (click a
+  queued unit to cancel and refund). Right-click the map to set the rally point; a Command Post's rally on
+  crates sends new Techs straight to work. **H** selects your Command Post, **F1** an idle Tech.
+- **Units:** Field Tech (P-9), Operator (carbine), Breacher (shotgun), Marksman (KR-50 + P-9), Gunner
+  (launcher), Hex Drone (air), Blackout Van (armour). Population cap up to 200.
+- **Research (Armory):** Level IV Plates (+25% infantry health), AP Rounds (+20% small-arms damage),
+  Overwatch Strike (unlocks **E**).
+- **The enemy:** the Skirmish SENTINEL compound and its AI (build order, rebuilding, defence, attack
+  waves, harassment), now fielding single troops priced like yours. Scout the three marked sites to find
+  it, then destroy its core to win. You lose when your last structure falls.
+
+The code is self-contained in `src/js/72_c2.js` (data, economy, workers, placement, production, the
+command card) with small hooks into the shared engine, all behind `G.gameMode === 'c2'`.
 
 ## Split screen (two players, one screen, like a chess match)
 

@@ -148,7 +148,7 @@ function doMove(list, x, z, amove) {
   // arrange squads in a grid facing the travel direction
   const cx = list.reduce((a, s) => a + s.x, 0) / list.length, cz = list.reduce((a, s) => a + s.z, 0) / list.length;
   const dir = Math.atan2(x - cx, z - cz);
-  const cols = Math.ceil(Math.sqrt(list.length * 1.6)), sp = 7.5;
+  const cols = Math.ceil(Math.sqrt(list.length * 1.6)), sp = list.every(s => s.count === 1 && !s.def.air && s.def.rig !== "tank") ? 2.6 : list.every(s => s.count === 1) ? 4.5 : 7.5;
   const sorted = list.slice().sort((a, b) => (a.x - cx) * Math.cos(dir) - (b.x - cx) * Math.cos(dir));
   sorted.forEach((s, i) => {
     const r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, list.length - r * cols);
@@ -169,6 +169,7 @@ function enterBunker(b) { const list = myOrders().filter(s => s.def === UNITS.od
 
 // ---------- modes ----------
 const MODE_TIPS = {
+  c2place: 'Place the building: left-click to place (Shift: place another), right-click / Esc to cancel.',
   drop: 'Click to drop a NightWatch fireteam anywhere. Shift: keep dropping. Right-click / Esc: cancel.',
   amove: 'Attack-move: click a destination.',
   frag: 'Frag volley: click a target near the selected squads.',
@@ -342,6 +343,7 @@ function dropCommand(x, y, squads) {
 }
 function leftClick(x, y, shift, touch) {
   const g = groundPick(x, y);
+  if (G.mode === 'c2place') { c2Place(g, shift); return; }
   if (G.mode === 'drop') {
     const last = G.charges <= 1;
     if (g) { act('drop', { x: g.x, z: g.z }); MARKS.push({ x: g.x, z: g.z, t: 0, c: '#f2a33a' }); }
@@ -386,6 +388,7 @@ function leftClick(x, y, shift, touch) {
     if (bt) { selectBase(bt); return; }
     if (g) { issueMove(g.x, g.z, false); return; }
   }
+  if (C2.on && c2Click(x, y, shift)) return;
   const bk = pickBunker(x, y);
   if (bk) { setSelection([]); SEL_BASE = { kind: 'bunker', b: bk }; UI.dirty = true; sfx('click'); return; }
   const b = pickBaseThing(x, y);
@@ -395,6 +398,7 @@ function leftClick(x, y, shift, touch) {
 const inView = (p) => p.x > 0 && p.y > 0 && p.x < VW && p.y < VH;
 function rightClick(x, y) {
   if (G.mode) { setMode(null); return; }
+  if (C2.on && c2Right(x, y)) return;
   if (!SELECTION.length) return;
   const t = pickSquad(x, y, s => s.team === TEAM_E && targetable(s)) || pickEnemyStruct(x, y);
   if (t) { issueAttack(t); return; }
@@ -416,6 +420,7 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   KEYS[k] = true; KEYS.shift = e.shiftKey; KEYS.ctrl = e.ctrlKey || e.metaKey;
   if (!G.running) return;
+  if (C2.on && !G.over && !G.paused && c2Key(k)) { e.preventDefault(); return; }
   if (k === 'p' || k === 'pause') { G.paused = !G.paused; banner(G.paused ? 'PAUSED' : '', G.paused ? 'Press P to resume' : '', G.paused ? 1e9 : 0); return; }
   if (G.over) return;
   if (G.gameMode === 'specops') {

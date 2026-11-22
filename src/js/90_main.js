@@ -85,6 +85,12 @@ function startGame(mode, diff, fac) {
     radio('Target archive server, data floor. No two SENTINEL sites are built alike: ISR marks the vault in orange on your tactical map. Tap a card, then tap the floor to drop each operator.', false, 'OVERWATCH');
     return;
   }
+  if (mode === 'c2') {
+    G.nextWaveT = Infinity;
+    c2Init(diff || 'normal', fac || 'brood');
+    later(0.6, () => nwVoice('start'));
+    return;
+  }
   if (mode === 'skirmish') {
     G.nextWaveT = Infinity;
     initHive(diff, fac);
@@ -131,6 +137,18 @@ for (const b of document.querySelectorAll('#facPick .btn')) b.onclick = (e) => {
 // map direction words (north = -z, the default camera's "up")
 function compassDir(dx, dz) { const n = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west']; return n[Math.round(((Math.atan2(dx, -dz) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8]; }
 // Skirmish reloads into a freshly generated map with both bases at random spots, then starts by itself
+// Command & Control (StarCraft-style): its own faction / difficulty picks, a fresh map on a page load
+let C2_DIFF = 'normal', C2_FAC = 'brood';
+for (const b of document.querySelectorAll('#c2FacPick .btn')) b.onclick = (e) => { e.stopPropagation(); C2_FAC = b.dataset.f; for (const o of document.querySelectorAll('#c2FacPick .btn')) o.classList.toggle('active', o === b); };
+for (const b of document.querySelectorAll('#c2DiffPick .btn')) b.onclick = (e) => { e.stopPropagation(); C2_DIFF = b.dataset.d; for (const o of document.querySelectorAll('#c2DiffPick .btn')) o.classList.toggle('active', o === b); };
+$('btnC2').onclick = (e) => {
+  e.stopPropagation();
+  try {
+    sessionStorage.setItem('hellpods.boot', JSON.stringify({ mode: 'c2', seed: newSeed(), diff: C2_DIFF, fac: C2_FAC, q: document.querySelector('input[name=q]:checked').value }));
+    $('menuMain').style.opacity = 0.4; location.reload(); return;
+  } catch (_) {}
+  startGame('c2', C2_DIFF, C2_FAC);
+};
 $('btnSkirmish').onclick = (e) => {
   e.stopPropagation();
   if (NET.role === 'solo') {
@@ -145,6 +163,10 @@ if (BOOT && BOOT.mode === 'onslaught') {
   const q = document.querySelector(`input[name=q][value="${BOOT.q}"]`); if (q) q.checked = true;
   if (BOOT.split) { SPLIT.want = true; document.body.classList.add('allowSplit'); }
   setTimeout(() => startGame('onslaught'), 60);
+}
+if (BOOT && BOOT.mode === 'c2') {
+  const q = document.querySelector(`input[name=q][value="${BOOT.q}"]`); if (q) q.checked = true;
+  setTimeout(() => startGame('c2', BOOT.diff || 'normal', BOOT.fac || 'brood'), 60);
 }
 if (BOOT && BOOT.mode === 'skirmish') {
   SKIRMISH_DIFF = BOOT.diff || 'normal'; SKIRMISH_FAC = BOOT.fac || 'brood';
@@ -205,6 +227,7 @@ function frame(now) {
   frameN++;
   if (!G.paused && !SO_NAV) updateAmbient(dt);
   updateFXObjects(simDt || (G.running ? 0 : dt));
+  c2Frame();
   irPrep();
   composer.render();
   if (G.running && G.gameMode === 'specops') { renderFeed(dt); if (!G.paused) updateSOHud(); }
@@ -212,5 +235,5 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // expose for debugging / tests
-window.HP = { revealHiveSite, hiveBuild, startModule, finishModule, startTurret, finishTurret, REPAIR, lvTileP: (x, z) => lvTile(x, z), lvGenerate, lvRoomTile, lvMapT, OBJ, LANES, EXPANSIONS, income, countModules, BASES: () => BASES, selBaseInfo: () => SEL_BASE && [SEL_BASE.kind, SEL_BASE.i, SEL_BASE.base && SEL_BASE.base.kind], updateFow, SITES, STRUCTS: () => STRUCTS, SPLIT, withView, toScreen, viewXf, viewToScr, viewRect, setSelection: (l) => setSelection(l), completeResearch, hostTick, guestPresent, NET, act, runAct, LV, lvCenter, soWalk, SO, deployOp, dropSupply,  GROUND, get terrainMesh() { return terrainMesh; }, CREEP, get FAC() { return FAC; }, HIVEST, AI, startGame, gradePass, fowPass, FOW, deployBunker, garrison, QUALITY, applyQuality, THREE, sel: () => SELECTION, bunkers: () => BUNKERS, scene, renderer, bloom, camera, get FX() { return FX; }, get SMOKE() { return SMOKE; }, simStep, G, SQUADS: () => SQUADS, BASE: () => BASE, tryDrop, CAM, spawnWave, startOnslaught, UNITS, makeSquad, alienArrive, telegraphArrival, TEAM_E };
+window.HP = { C2, c2Spawn, c2Train, c2Select, revealHiveSite, hiveBuild, startModule, finishModule, startTurret, finishTurret, REPAIR, lvTileP: (x, z) => lvTile(x, z), lvGenerate, lvRoomTile, lvMapT, OBJ, LANES, EXPANSIONS, income, countModules, BASES: () => BASES, selBaseInfo: () => SEL_BASE && [SEL_BASE.kind, SEL_BASE.i, SEL_BASE.base && SEL_BASE.base.kind], updateFow, SITES, STRUCTS: () => STRUCTS, SPLIT, withView, toScreen, viewXf, viewToScr, viewRect, setSelection: (l) => setSelection(l), completeResearch, hostTick, guestPresent, NET, act, runAct, LV, lvCenter, soWalk, SO, deployOp, dropSupply,  GROUND, get terrainMesh() { return terrainMesh; }, CREEP, get FAC() { return FAC; }, HIVEST, AI, startGame, gradePass, fowPass, FOW, deployBunker, garrison, QUALITY, applyQuality, THREE, sel: () => SELECTION, bunkers: () => BUNKERS, scene, renderer, bloom, camera, get FX() { return FX; }, get SMOKE() { return SMOKE; }, simStep, G, SQUADS: () => SQUADS, BASE: () => BASE, tryDrop, CAM, spawnWave, startOnslaught, UNITS, makeSquad, alienArrive, telegraphArrival, TEAM_E };
 document.addEventListener('pointerdown', () => { if (AUDIO.ctx) initAudio(); }, true);

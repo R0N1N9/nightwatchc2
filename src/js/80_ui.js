@@ -157,7 +157,7 @@ function updateHUD(dt) {
   $('hqhp').style.color = hf < 0.35 ? 'var(--bad)' : '';
   $('hqbar').style.width = (hf * 100) + '%';
   $('hqbar').style.background = hf < 0.35 ? 'linear-gradient(90deg,#b52a1f,#ff5b4b)' : hf < 0.65 ? 'linear-gradient(90deg,#b9842a,#e9a23b)' : '';
-  if (G.gameMode === 'skirmish') {
+  if (G.gameMode === 'skirmish' || G.gameMode === 'c2') {
     $('waveLbl').textContent = FAC.core.name;
     $('wave').textContent = HIVEST.core ? Math.ceil(HIVEST.core.hp / HIVEST.core.hpMax * 100) + '%' : '-';
     $('waveT').textContent = `${SQUADS.filter(s => s.alive && s.team === TEAM_E).length} hostiles · ${AI.diff.name}`;
@@ -196,6 +196,7 @@ function updateHUD(dt) {
   $('btnTank').classList.toggle('active', G.mode === 'tank');
   $('lanceCd').style.setProperty('--cd', G.lanceCd > 0 ? G.lanceCd / LANCE_CD : 0);
   $('compassN').style.transform = `rotate(${CAM.yaw}rad)`;
+  if (C2.on) c2HUD();
   updateCmdPanel();
   UI.dirty = false;
 }
@@ -223,6 +224,7 @@ function cmdSig() {
   return 'none';
 }
 function updateCmdPanel() {
+  if (C2.on) return c2Panel($('cmd'));
   const sig = cmdSig();
   const el = $('cmd');
   if (sig !== UI.sig) {
@@ -569,7 +571,9 @@ function drawOverlay(dt) {
     c.fillStyle = 'rgba(123,227,123,.08)'; c.fillRect(x0, y0, w, h);
     c.strokeStyle = 'rgba(123,227,123,.8)'; c.lineWidth = 1; c.strokeRect(x0 + 0.5, y0 + 0.5, w, h);
   }
+  if (C2.on) c2Overlay(octx);
 }
+
 function ellipse(c, x, y, z, r, col, alpha = 1, lw = 1.5) {
   c.globalAlpha = alpha; c.strokeStyle = col; c.lineWidth = lw; c.beginPath();
   const n = r > 6 ? 40 : 18;
@@ -657,6 +661,7 @@ function drawMinimap(dt) {
     c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y, (w.kind === 'lane' ? 18 : 8) * (0.4 + ph), 0, 7); c.stroke();
   }
   if (G.gameMode === 'specops') soMinimap(c);
+  if (C2.on) c2Minimap(c);
   // camera footprint
   const corners = [[0, 0], [VW, 0], [VW, VH], [0, VH]].map(([x, y]) => groundPick(x, y) || groundPick(x, VH * 0.35) || { x: CAM.x, z: CAM.z - CAM.dist * 2 });
   c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.5; c.beginPath();
@@ -699,8 +704,8 @@ function endGame(win) {
   setTimeout(() => {
     $('menu').style.display = 'flex'; $('menuMain').style.display = 'none'; $('end').style.display = 'block'; document.body.classList.add('menu');
     const time = `${Math.floor(G.time / 60)}:${String(Math.floor(G.time % 60)).padStart(2, '0')}`;
-    if (G.gameMode === 'skirmish') {
-      $('endTitle').textContent = win ? `${FAC.core.name.toUpperCase()} DESTROYED` : 'FIREBASE LOST';
+    if (G.gameMode === 'skirmish' || G.gameMode === 'c2') {
+      $('endTitle').textContent = win ? `${FAC.core.name.toUpperCase()} DESTROYED` : C2.on ? 'BASE LOST' : 'COMMAND POST LOST';
       $('endTag').textContent = `AFTER ACTION REPORT · ${FAC.name.toUpperCase()} · ${AI.diff.name.toUpperCase()} · ${win ? 'VICTORY' : 'DEFEAT'}`;
       $('endTitle').style.color = win ? '#f3ede2' : '#ff8a7a';
       $('endSub').innerHTML = [[HIVEST.destroyed, 'Structures razed'], [G.kills, 'Kills'], [G.dropped, 'Squads dropped'], [time, 'Time']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
@@ -751,7 +756,8 @@ function updateSelRings() {
   for (const s of SELECTION) if (s.order === 'attack' && s.target && s.target.alive && !s.target.isStruct) { squadRing(s.target, RING_COL.enemy); break; }
   if (SEL_BASE) {
     const B = selBase();
-    if (SEL_BASE.kind === 'site') { const e = SEL_BASE.site; add(e.x, e.z, 14, RING_COL.bunker, heightAt(e.x, e.z) + 1); }
+    if (SEL_BASE.kind === 'c2') c2Ring(add);
+    else if (SEL_BASE.kind === 'site') { const e = SEL_BASE.site; add(e.x, e.z, 14, RING_COL.bunker, heightAt(e.x, e.z) + 1); }
     else if (SEL_BASE.kind === 'hq') add(B.x, B.z, B === BASE ? 33 : 21, RING_COL.base, heightAt(B.x, B.z) + 1);
     else if (SEL_BASE.kind === 'bunker') { const b = SEL_BASE.b; if (b.alive && !b.dropping) add(b.x, b.z, b.radius + 1.2, RING_COL.bunker, b.gy); }
     else { const sl = SEL_BASE.kind === 'slot' ? B.slots[SEL_BASE.i] : B.sockets[SEL_BASE.i]; add(sl.x, sl.z, SEL_BASE.kind === 'slot' ? 5.6 : 4.3, RING_COL.base, heightAt(sl.x, sl.z) + 1); }

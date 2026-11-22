@@ -354,6 +354,7 @@ function onStructureDestroyed(s) {
   netEv(['sdx', s.x, s.z, s.kind === 'hq' ? 9 : 4.5]);
   explosion(s.x, heightAt(s.x, s.z) + 2, s.z, s.kind === 'hq' ? 9 : 4.5);
   sfx('boom', s.x, s.z, 1.5);
+  if (s.c2) { c2Destroyed(s); return; }
   if (s.team === TEAM_E) onHiveStructDestroyed(s);
   else if (s.kind === 'bunker') onBunkerDestroyed(s);
   else if (s.kind === 'turret') {

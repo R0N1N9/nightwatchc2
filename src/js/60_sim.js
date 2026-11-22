@@ -22,7 +22,7 @@ const popUsed = () => SQUADS.reduce((a, s) => a + (s.team === TEAM_P && s.alive 
 const canCtrl = (s, owner = G.me) => s && s.alive && s.team === TEAM_P && ((s.owner || 0) === owner || G.share[s.owner || 0]);
 const popCap = () => Math.min(MAX_POP, BASE_POP + (G.research.log1 ? 5 : 0) + (G.research.log2 ? 5 : 0) + (G.research.log3 ? 5 : 0));
 const podReload = () => POD_RELOAD * (G.research.rapid ? 0.7 : 1) * Math.pow(0.85, countModules('dropbay'));
-const income = () => HQ_INCOME + BASES.filter(b => b !== BASE && b.alive && b.ready).length * OUTPOST.income + countModules('depot') * DEPOT_INCOME * (G.research.heavyDepot ? 1.5 : 1);
+const income = () => C2.on ? 0 : HQ_INCOME + BASES.filter(b => b !== BASE && b.alive && b.ready).length * OUTPOST.income + countModules('depot') * DEPOT_INCOME * (G.research.heavyDepot ? 1.5 : 1);
 
 // ---------- squads ----------
 function formation(n, spacing) {
@@ -778,7 +778,7 @@ function simStep(dt) {
   G.time += dt;
   for (let i = EVENTS.length - 1; i >= 0; i--) if (EVENTS[i].t <= G.time) { const e = EVENTS[i]; EVENTS.splice(i, 1); e.fn(); }
   G.supply += income() * dt;
-  if (G.running && !G.over) updateObjectives(dt);
+  if (G.running && !G.over && !C2.on) updateObjectives(dt);
   for (const P of G.pl) {
     if (P.reloading) {
       P.reloadT -= dt;
@@ -797,7 +797,7 @@ function simStep(dt) {
   updatePods(dt);
   updateBase(dt);
   updateLance(dt);
-  if (G.gameMode === 'specops') updateSpecOps(dt); else if (G.gameMode === 'skirmish') updateHive(dt); else updateWaves(dt);
+  if (G.gameMode === 'specops') updateSpecOps(dt); else if (G.gameMode === 'skirmish' || G.gameMode === 'c2') { updateHive(dt); updateC2(dt); } else updateWaves(dt);
   // cleanup
   for (let i = SQUADS.length - 1; i >= 0; i--) {
     const s = SQUADS[i];
@@ -823,7 +823,8 @@ function separateSquads(dt) {
     // keep ground units off the HQ footprint
     if (!a.air && BASE.alive) {
       const d = Math.sqrt(dist2(a.x, a.z, BASE.x, BASE.z));
-      if (d < 15 && d > 0.01) { a.x = BASE.x + (a.x - BASE.x) / d * 15; a.z = BASE.z + (a.z - BASE.z) / d * 15; }
+      const R0 = C2.on ? 10.5 : 15;
+      if (d < R0 && d > 0.01) { a.x = BASE.x + (a.x - BASE.x) / d * R0; a.z = BASE.z + (a.z - BASE.z) / d * R0; }
       if (HIVEST.on) { const h = Math.sqrt(dist2(a.x, a.z, HIVE_POS.x, HIVE_POS.z)); if (h < 12 && h > 0.01) { a.x = HIVE_POS.x + (a.x - HIVE_POS.x) / h * 12; a.z = HIVE_POS.z + (a.z - HIVE_POS.z) / h * 12; } }
     }
   }
@@ -859,7 +860,7 @@ function renderUnits() {
       _p.set(m.x, y, m.z); _s.set(sc * sxz, sc * sy, sc * sxz);
       _m2.compose(_p, _q, _s);
       ANIM.atint = PLAYER_COL[s.owner || 0]; ANIM.ptint = NET.role === 'solo' && !SPLIT.on ? PLATE_COL : PAULD_COL[s.owner || 0];
-      ANIM.idx = m.i; ANIM.sid = s.id; ANIM.moving = m.alive ? m.moving : 0; ANIM.walk = m.walk; ANIM.aim = m.alive ? m.aim : 0; ANIM.recoil = m.recoil; ANIM.bank = m.bank;
+      ANIM.idx = s.def.variant ?? m.i; ANIM.sid = s.id; ANIM.moving = m.alive ? m.moving : 0; ANIM.walk = m.walk; ANIM.aim = m.alive ? m.aim : 0; ANIM.recoil = m.recoil; ANIM.bank = m.bank;
       ANIM.weapon = m.aim > 0.3 && m.tmSquad && m.tmSquad.air && m.weapons[0] === 'aa' ? 'aa' : (m.weapons[0] === 'aa' && !(m.tmSquad && m.tmSquad.air) ? m.weapons[1] : m.weapons[0]);
       if (m.aim > 0.3 && m.lastW && m.lastW._k !== 'aa' && m.weapons.includes(m.lastW._k)) ANIM.weapon = m.lastW._k;
       ANIM.weapon = WEAPON_LOOK[ANIM.weapon] || ANIM.weapon;

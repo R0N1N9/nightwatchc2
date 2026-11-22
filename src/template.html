@@ -50,7 +50,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .small{font-size:11px;color:var(--dim);letter-spacing:.03em}
 
 /* ---------- top bar ---------- */
-#top{top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;padding:0;white-space:nowrap;--cut:8px}
+#top{top:10px;left:auto;right:10px;transform:none;display:flex;align-items:stretch;padding:0;white-space:nowrap;--cut:8px}
 #top .seg{display:flex;align-items:center;gap:8px;padding:7px 16px;border-right:1px solid var(--line)}
 #top .seg:last-child{border-right:none}
 #top .seg svg{color:var(--accent);width:17px;height:17px}
@@ -183,7 +183,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 #menu h1{margin:0;font-family:var(--font);font-weight:700;font-size:min(84px,13vw);letter-spacing:.2em;line-height:.95;color:#f1e8da;text-shadow:0 0 40px rgba(233,162,59,.25)}
 #menu .tag{font-family:var(--font);font-weight:600;color:var(--accent);letter-spacing:.42em;font-size:13px;margin:10px 0 26px;display:flex;align-items:center;gap:12px}
 #menu .tag::before{content:"";width:34px;height:2px;background:var(--accent)}
-.modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mode{--cut:10px;position:relative;padding:16px 16px 14px;cursor:pointer;min-height:150px;display:flex;flex-direction:column;gap:6px;transition:transform .15s}
 .mode:hover{transform:translateY(-2px)}
 .mode h3{margin:0;font-family:var(--font);font-weight:700;font-size:22px;letter-spacing:.14em}
@@ -393,6 +393,15 @@ body.menu #cell-subs{display:none}
 #irHud .rt::before,#irHud .rt::after{content:"";position:absolute;background:rgba(232,226,216,.6)} #irHud .rt::before{left:-22px;right:-22px;top:31px;height:1px} #irHud .rt::after{top:-22px;bottom:-22px;left:31px;width:1px}
 #irHud .tl-t{position:absolute;left:72px;top:70px} #irHud .tr-t{position:absolute;right:72px;top:70px;text-align:right}
 #irHud .tr-t b{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff2a4a;animation:subs-blink 1s steps(1) infinite}
+body.c2 #drop,body.c2 #hive{display:none!important}
+.c2bar{height:4px;background:rgba(255,255,255,.08);position:relative;margin-top:3px;overflow:hidden}
+.c2bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent2)}
+.c2bar.big{height:6px}
+.card.c2u{width:64px}.card.c2q{width:64px}
+.abil.c2card{grid-template-columns:repeat(5,70px)}
+#cmd.c2wide{right:10px}
+.ib .cost .pw{font-style:normal;color:var(--accent2);margin-left:5px}
+body.c2 #cmd{right:10px}
 #tbIR.on{box-shadow:inset 0 0 0 1px var(--accent2), inset 0 0 18px rgba(48,224,255,.25)}
 </style>
 <script type="importmap">
@@ -483,6 +492,13 @@ body.menu #cell-subs{display:none}
         <div class="diff" id="facPick"><button class="btn active" data-f="brood">Garrison</button><button class="btn" data-f="ascendancy">Augments</button></div>
         <div class="diff" id="diffPick"><button class="btn" data-d="easy">Easy</button><button class="btn active" data-d="normal">Normal</button><button class="btn" data-d="hard">Hard</button></div>
         <span class="btn primary go" id="btnSkirmish"><i data-ic="lance"></i>ATTACK</span>
+      </div>
+      <div class="mode panel" id="c2Card">
+        <h3>COMMAND &amp; CONTROL</h3>
+        <p>StarCraft-style: Field Techs gather supply and power, build your base anywhere, and every unit is its own. Out-build a SENTINEL compound and destroy its core.</p>
+        <div class="diff" id="c2FacPick"><button class="btn active" data-f="brood">Garrison</button><button class="btn" data-f="ascendancy">Augments</button></div>
+        <div class="diff" id="c2DiffPick"><button class="btn" data-d="easy">Easy</button><button class="btn active" data-d="normal">Normal</button><button class="btn" data-d="hard">Hard</button></div>
+        <span class="btn primary go" id="btnC2"><i data-ic="hq"></i>COMMAND</span>
       </div>
       <div class="mode panel" id="specCard">
         <h3>SPEC OPS</h3>

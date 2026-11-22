@@ -40,7 +40,7 @@ function updateFow(dt) {
     fowStamp(s.x, s.z, r * 0.8);
   }
   if (BASE && BASE.alive) fowStamp(BASE.x, BASE.z, 78);
-  for (const t of STRUCTS) if (t.alive && t !== BASE && t.team !== TEAM_E) fowStamp(t.x, t.z, t.kind === 'bunker' ? 40 : t.kind === 'outpost' ? 64 : 46);
+  for (const t of STRUCTS) if (t.alive && t !== BASE && t.team !== TEAM_E) { if (t.kind === 'c2' && !t.started && !t.ready) continue; fowStamp(t.x, t.z, t.kind === 'bunker' ? 40 : t.kind === 'outpost' ? 64 : t.kind === 'c2' ? 34 : 46); }
   for (const p of PODS) if (!p.landed || p.lt < 6) fowStamp(p.tx, p.tz, 14);
   const N = FOW.N, d = FOW.data;
   for (let k = 0; k < N * N; k++) {
