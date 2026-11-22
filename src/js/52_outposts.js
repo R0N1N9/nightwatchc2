@@ -35,7 +35,7 @@ function dropOutpost(site) {
   if (G.supply < OUTPOST.cost) return say('Insufficient supply.', true);
   G.supply -= OUTPOST.cost;
   const y = heightAt(site.x, site.z), rot = rand(0, Math.PI * 2);
-  const model = buildHQModel(); model.scale.setScalar(0.62); model.rotation.y = rot; model.position.set(site.x, y - 0.3 + 160, site.z); scene.add(model);
+  const model = buildHQModel(); model.scale.setScalar(0.7); model.rotation.y = rot; model.position.set(site.x, y - 0.3 + 160, site.z); scene.add(model);
   const b = makeStructure('outpost', site.x, site.z, OUTPOST.hp, 10);
   Object.assign(b, { model, site, nSlots: OUTPOST.slots, dropT: 0, ready: false, dropping: true, gy: y - 0.3, slots: [], sockets: [], extra: [] });
   b.members[0].y = 4;

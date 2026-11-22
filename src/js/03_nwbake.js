@@ -280,6 +280,14 @@ function buildNWOperatorRig() {
     { geo: glG, mat: M.solid, minor: true, fn: (a, m) => partM(m, P.hR.x, P.hR.y, P.hR.z, P.gp) },
   );
   for (const k in W) parts.push(...partsOf(W[k], (a, m) => a.weapon === k && partM(m, P.gx, P.gy, P.gz, P.gp), { shadow: false }));
+  // IR kit (NightWatch irfx): a strobe on the back of the head that blinks on its own rhythm, and an IR
+  // laser off every rifle: a thin beam while aiming, always on under the thermal view
+  IRV.strobe = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+  IRV.laser = new THREE.MeshBasicMaterial({ color: 0xd8ffd0, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const strobeG = new THREE.BoxGeometry(0.07, 0.05, 0.05);
+  parts.push({ geo: strobeG, mat: IRV.strobe, shadow: false, fn: (a, m) => ((performance.now() + (a.idx || 0) * 173 + (a.sid || 0) * 311) % 1100) < 110 && partM(m, 0, P.hipL.y + 0.86, -0.17 - Math.sin(P.lean) * 0.25, P.lean * 0.6) });
+  const laserG = new THREE.BoxGeometry(0.018, 0.018, 30).translate(0, 0, 15.6);
+  parts.push({ geo: laserG, mat: IRV.laser, shadow: false, fn: (a, m) => a.weapon !== 'rocket' && a.weapon !== 'aa' && (a.aim > 0.25 || CAM.ir) && partM(m, P.gx - 0.04, P.gy + 0.05, P.gz, P.gp) });
   return new Rig(parts, 420);
 }
 
@@ -310,7 +318,7 @@ function buildSentinelRig(type, o = {}) {
   // weapon light: a soft cone off the muzzle (it's night: you see the patrols coming)
   if (U.beam && o.light !== false) {
     const cone = new THREE.ConeGeometry(1.6, 9, 14, 1, true).translate(0, -4.5, 0).rotateX(-Math.PI / 2 - 0.12);
-    parts.push({ geo: cone, mat: addMat(0xfff2c8, 0.05), shadow: false, minor: true, fn: (a, m) => partM(m, gunP.x, gunP.y + 0.02, gunP.z + 0.5, (1 - a.aim) * 0.45) });
+    parts.push({ geo: cone, mat: irHide(addMat(0xfff2c8, 0.05)), shadow: false, minor: true, fn: (a, m) => partM(m, gunP.x, gunP.y + 0.02, gunP.z + 0.5, (1 - a.aim) * 0.45) });
   }
   // juggernaut / overseer energy shell
   if (U.shell) {
@@ -342,7 +350,7 @@ function buildPatrolDroneRig(cap = 360) {
   const { b, rp } = bakeFlyer(g, U.rotors);
   const parts = [...partsOf(b.hull, (a, m) => partM(m, 0, 0, 0, 0, 0, a.bank), { shadow: true })];
   rp.forEach((p, i) => parts.push(...partsOf(b['r' + i], (a, m) => partM(m, p.x, p.y, p.z, 0, a.walk * 9 + i, a.bank), { minor: true })));
-  parts.push({ geo: new THREE.ConeGeometry(3.2, 9, 14, 1, true).translate(0, -4.5, 0), mat: addMat(0xffe4f0, 0.045), shadow: false, minor: true, fn: (a, m) => partM(m, 0, -0.1, 0, 0.35, a.walk * 0.4, 0) });
+  parts.push({ geo: new THREE.ConeGeometry(3.2, 9, 14, 1, true).translate(0, -4.5, 0), mat: irHide(addMat(0xffe4f0, 0.045)), shadow: false, minor: true, fn: (a, m) => partM(m, 0, -0.1, 0, 0.35, a.walk * 0.4, 0) });
   return new Rig(parts, cap);
 }
 // spotlight helicopter (SENTINEL's air)
@@ -353,7 +361,7 @@ function buildSpotHeliRig(cap = 200) {
   const parts = [...partsOf(b.hull, (a, m) => partM(m, 0, 0, 0, 0.08, 0, a.bank), { shadow: true })];
   parts.push(...partsOf(b.r0, (a, m) => partM(m, rp[0].x, rp[0].y, rp[0].z, 0.08, a.walk * 11, a.bank), { minor: true }));
   parts.push(...partsOf(b.r1, (a, m) => partM(m, rp[1].x, rp[1].y, rp[1].z, a.walk * 15, 0, Math.PI / 2 + a.bank)));
-  parts.push({ geo: new THREE.ConeGeometry(4.5, 16, 18, 1, true).translate(0, -8, 0), mat: addMat(0xfff6e0, 0.05), shadow: false, minor: true, fn: (a, m) => partM(m, 0, -0.6, 1.2, 0.45, 0, a.bank) });
+  parts.push({ geo: new THREE.ConeGeometry(4.5, 16, 18, 1, true).translate(0, -8, 0), mat: irHide(addMat(0xfff6e0, 0.05)), shadow: false, minor: true, fn: (a, m) => partM(m, 0, -0.6, 1.2, 0.45, 0, a.bank) });
   return new Rig(parts, cap);
 }
 // ISR-style UAV (the Augments' strike wing), scaled down to a gunship
@@ -417,7 +425,7 @@ function buildVanRig(cap = 120) {
   const parts = [...partsOf(b.hull, (a, m) => partM(m, 0, Math.sin(a.walk * 2) * 0.02 * a.moving, 0), { shadow: true })];
   parts.push(...partsOf(b.tur, (a, m) => partM(m, tp.x, tp.y + Math.sin(a.walk * 2) * 0.02 * a.moving, tp.z - a.recoil * 0.12)));
   // headlights cutting the dark
-  parts.push({ geo: new THREE.ConeGeometry(2.4, 12, 14, 1, true).translate(0, -6, 0).rotateX(-Math.PI / 2 - 0.08), mat: addMat(0xfff2d0, 0.04), shadow: false, minor: true, fn: (a, m) => partM(m, 0, 0.75, 2.4) });
+  parts.push({ geo: new THREE.ConeGeometry(2.4, 12, 14, 1, true).translate(0, -6, 0).rotateX(-Math.PI / 2 - 0.08), mat: irHide(addMat(0xfff2d0, 0.04)), shadow: false, minor: true, fn: (a, m) => partM(m, 0, 0.75, 2.4) });
   return new Rig(parts, cap);
 }
 

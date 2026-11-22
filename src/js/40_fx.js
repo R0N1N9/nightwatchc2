@@ -165,7 +165,7 @@ let FX, TR;
 const C = (h) => new THREE.Color(h);
 const COL = { fire: C(0xffb04a), fire2: C(0xff4a10), smoke: C(0x4d4945), smokeD: C(0x25221f), dust: C(0x77777a), dust2: C(0x505054), flash: C(0xfff0c0),
   plasma: C(0xff2a6d), plasma2: C(0x6a0a24), bio: C(0xff4a3a), bio2: C(0x6a1a10), purple: C(0x30e0ff), purple2: C(0x0a4a5a), blood: C(0x3a0a10), white: C(0xffffff), cyan: C(0x46d3ff),
-  firefly: C(0xd8ff70), firefly2: C(0x6a8a20), mist: C(0x2a3442), mist2: C(0x161c26), vapor: C(0xe8f0ff), vapor2: C(0x8aa0c0) };
+  firefly: C(0xd8ff70), firefly2: C(0x6a8a20), mist: C(0x2a3442), mist2: C(0x161c26), mote: C(0x8fa4b8), moth: C(0xf0e6c8), vapor: C(0xe8f0ff), vapor2: C(0x8aa0c0) };
 let SMOKE;
 function initFX() {
   FX = new Particles(4000, true);

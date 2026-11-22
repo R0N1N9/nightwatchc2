@@ -280,8 +280,7 @@ body.specops #top,body.specops #drop,body.specops #cmd{display:none!important}
 /* ---------- split screen (two players on one tablet) ---------- */
 .view{position:fixed;inset:0;pointer-events:none;transform:translateZ(0);z-index:3}
 .view>*{pointer-events:auto}
-#splitRow{display:none}
-body.touch #splitRow,body.allowSplit #splitRow{display:flex}
+#splitRow{display:flex}
 #btnSplit.active{box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
 #splitBar{display:none}
 body.split #splitBar{display:block;position:fixed;z-index:4;pointer-events:none;background:#07090b;box-shadow:0 0 0 1px rgba(233,162,59,.35)}
@@ -384,6 +383,17 @@ body{font-size:12px}
 #cell-subs .cur{display:inline-block;width:7px;height:12px;margin-left:2px;vertical-align:-1px;background:var(--c,#8dff9e);animation:subs-blink .8s steps(1) infinite}
 @keyframes subs-blink{50%{opacity:0}}
 body.menu #cell-subs{display:none}
+/* thermal view: the Predator feed's frame */
+#irHud{position:absolute;inset:0;pointer-events:none;display:none;font:600 11px/1.5 var(--body);color:#e8e2d8;letter-spacing:.14em;text-shadow:0 0 4px #000}
+#irHud.on{display:block}
+#irHud .br{position:absolute;width:38px;height:38px;border:2px solid rgba(232,226,216,.7)}
+#irHud .tl{left:24px;top:64px;border-right:0;border-bottom:0} #irHud .tr{right:24px;top:64px;border-left:0;border-bottom:0}
+#irHud .bl{left:24px;bottom:24px;border-right:0;border-top:0} #irHud .br2{right:24px;bottom:24px;border-left:0;border-top:0}
+#irHud .rt{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border:1px solid rgba(232,226,216,.55);border-radius:50%}
+#irHud .rt::before,#irHud .rt::after{content:"";position:absolute;background:rgba(232,226,216,.6)} #irHud .rt::before{left:-22px;right:-22px;top:31px;height:1px} #irHud .rt::after{top:-22px;bottom:-22px;left:31px;width:1px}
+#irHud .tl-t{position:absolute;left:72px;top:70px} #irHud .tr-t{position:absolute;right:72px;top:70px;text-align:right}
+#irHud .tr-t b{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff2a4a;animation:subs-blink 1s steps(1) infinite}
+#tbIR.on{box-shadow:inset 0 0 0 1px var(--accent2), inset 0 0 18px rgba(48,224,255,.25)}
 </style>
 <script type="importmap">
 {"imports":{
@@ -411,6 +421,7 @@ body.menu #cell-subs{display:none}
   <button class="btn" id="tbClear"><i data-ic="clear"></i>Clear</button>
   <button class="btn" id="tbPause"><i data-ic="pause"></i></button>
   <button class="btn" id="tbShare"><i data-ic="army"></i><span id="tbShareTxt">Share control</span></button>
+  <button class="btn" id="tbIR" title="Thermal view (I)"><span style="font-weight:700;color:var(--accent2)">IR</span></button>
   <button class="btn" id="tbCompass" title="Reset view"><span id="compassN" style="display:inline-block;font-weight:700;color:var(--accent)">N</span></button>
 </div>
 <div id="soHud">
@@ -422,6 +433,8 @@ body.menu #cell-subs{display:none}
     <div id="soBtns" class="panel"><button class="btn" id="soSupplyBtn">Supply pod<span class="key">R</span></button><button class="btn" id="soFocusBtn">Focus<span class="key">␣</span></button></div>
   </div>
 </div>
+<div id="irHud"><i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br br2"></i><div class="rt"></div>
+  <div class="tl-t">OVERWATCH ISR · FLIR · WHT HOT<br><span id="irClock"></span> · KESTREL RIDGE</div><div class="tr-t">REC <b></b><br>NFOV · 4.0×</div></div>
 <div id="banner" class="hud"></div>
 <div id="quitBox" class="hud panel"><div class="ptitle">Paused</div><button class="btn primary" id="btnResume">Resume</button><button class="btn" id="btnQuit">Quit to main menu</button><div class="small" id="quitNote"></div></div>
 <div id="radio" class="hud"></div>
@@ -482,7 +495,7 @@ body.menu #cell-subs{display:none}
       <div class="row" id="coopHostRow"><button class="btn" id="btnCoopHost">Host a game</button>
         <span id="coopCodeWrap"><span class="small">Code</span><span id="coopCode"></span><button class="btn primary dis" id="btnCoopStart">START ONSLAUGHT</button></span></div>
       <div class="row"><input id="coopInput" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="btnCoopJoin">Join</button></div>
-      <div class="row" id="splitRow"><button class="btn" id="btnSplit">Split screen · this device</button><span class="small" id="splitTxt">Two players, one tablet</span></div>
+      <div class="row" id="splitRow"><button class="btn" id="btnSplit">Split screen · this device</button><span class="small" id="splitTxt">Two players, one screen, face to face like a chess board</span></div>
       <div id="coopStatus">Host a game and send your friend the code, or type theirs to join. Best with the stronger device hosting.</div>
     </div>
     <div class="seg-ctl">Graphics
@@ -504,7 +517,7 @@ body.menu #cell-subs{display:none}
       <b>Ctrl+1-9</b> set group · <b>1-9</b> recall<br>
       <b>Arrows / edges / middle drag</b> pan · <b>wheel</b> zoom<br>
       <b>Touch:</b> tap · drag squads · hold to ring-select · pinch zoom · twist rotate · 2-finger drag tilt<br>
-      <b>[ ]</b> rotate · <b>, .</b> tilt · <b>N</b> button resets<br>
+      <b>[ ]</b> rotate · <b>, .</b> tilt · <b>N</b> button resets · <b>I</b> IR thermal view<br>
       <b>Space</b> focus · <b>Tab</b> army · <b>P</b> pause
     </div>
   </div>
@@ -697,13 +710,28 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight 
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 const gradePass = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: 0.03 }, uVig: { value: 0.25 } },
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: 0.03 }, uVig: { value: 0.25 }, uThermal: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uGrain, uVig; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uGrain, uVig, uThermal; uniform vec2 uRes; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
     void main(){
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       float l = dot(c, vec3(.299,.587,.114));
+      if (uThermal > .5) {
+        // the Predator feed (Sniper Cell's UAV thermal): cold slate world, warm bodies burn orange to white,
+        // with scan lines, static, rolling bands and the odd tear
+        float cold = smoothstep(0., .42, l);
+        vec3 th = mix(vec3(.02,.026,.05), vec3(.2,.22,.3), cold);
+        th = mix(th, vec3(1.25,.62,.22), smoothstep(.5, .7, l));
+        th = mix(th, vec3(1.6,1.55,1.4), smoothstep(.72, .92, l));
+        float row = floor(vUv.y * uRes.y / 3.);
+        float n = h(vec2(row, floor(uTime * 24.))) - .5, px = h(vUv * uRes + fract(uTime * 7.) * 113.) - .5;
+        float band = smoothstep(.96, 1., sin(vUv.y * 6. - uTime * 1.7));
+        float tear = step(.988, h(vec2(row * .37, floor(uTime * 8.))));
+        th += px * .07 + n * .03 + band * .05 + tear * .25 + sin(vUv.y * uRes.y * 1.5) * .02;
+        vec2 q = vUv - .5; th *= 1. - .9 * dot(q, q);
+        gl_FragColor = vec4(clamp(th, 0., 1.), 1.); return;
+      }
       c = mix(vec3(l), c, 1.08);                                  // Inked: fuller colour
       c = (c - .5) * 1.05 + .5;                                     // contrast
       c *= mix(vec3(.94,.98,1.06), vec3(1.06,1.0,.92), smoothstep(.05,.6,l)); // cool shadows, warm highlights
@@ -1090,6 +1118,14 @@ function buildNWOperatorRig() {
     { geo: glG, mat: M.solid, minor: true, fn: (a, m) => partM(m, P.hR.x, P.hR.y, P.hR.z, P.gp) },
   );
   for (const k in W) parts.push(...partsOf(W[k], (a, m) => a.weapon === k && partM(m, P.gx, P.gy, P.gz, P.gp), { shadow: false }));
+  // IR kit (NightWatch irfx): a strobe on the back of the head that blinks on its own rhythm, and an IR
+  // laser off every rifle: a thin beam while aiming, always on under the thermal view
+  IRV.strobe = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+  IRV.laser = new THREE.MeshBasicMaterial({ color: 0xd8ffd0, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const strobeG = new THREE.BoxGeometry(0.07, 0.05, 0.05);
+  parts.push({ geo: strobeG, mat: IRV.strobe, shadow: false, fn: (a, m) => ((performance.now() + (a.idx || 0) * 173 + (a.sid || 0) * 311) % 1100) < 110 && partM(m, 0, P.hipL.y + 0.86, -0.17 - Math.sin(P.lean) * 0.25, P.lean * 0.6) });
+  const laserG = new THREE.BoxGeometry(0.018, 0.018, 30).translate(0, 0, 15.6);
+  parts.push({ geo: laserG, mat: IRV.laser, shadow: false, fn: (a, m) => a.weapon !== 'rocket' && a.weapon !== 'aa' && (a.aim > 0.25 || CAM.ir) && partM(m, P.gx - 0.04, P.gy + 0.05, P.gz, P.gp) });
   return new Rig(parts, 420);
 }
 
@@ -1120,7 +1156,7 @@ function buildSentinelRig(type, o = {}) {
   // weapon light: a soft cone off the muzzle (it's night: you see the patrols coming)
   if (U.beam && o.light !== false) {
     const cone = new THREE.ConeGeometry(1.6, 9, 14, 1, true).translate(0, -4.5, 0).rotateX(-Math.PI / 2 - 0.12);
-    parts.push({ geo: cone, mat: addMat(0xfff2c8, 0.05), shadow: false, minor: true, fn: (a, m) => partM(m, gunP.x, gunP.y + 0.02, gunP.z + 0.5, (1 - a.aim) * 0.45) });
+    parts.push({ geo: cone, mat: irHide(addMat(0xfff2c8, 0.05)), shadow: false, minor: true, fn: (a, m) => partM(m, gunP.x, gunP.y + 0.02, gunP.z + 0.5, (1 - a.aim) * 0.45) });
   }
   // juggernaut / overseer energy shell
   if (U.shell) {
@@ -1152,7 +1188,7 @@ function buildPatrolDroneRig(cap = 360) {
   const { b, rp } = bakeFlyer(g, U.rotors);
   const parts = [...partsOf(b.hull, (a, m) => partM(m, 0, 0, 0, 0, 0, a.bank), { shadow: true })];
   rp.forEach((p, i) => parts.push(...partsOf(b['r' + i], (a, m) => partM(m, p.x, p.y, p.z, 0, a.walk * 9 + i, a.bank), { minor: true })));
-  parts.push({ geo: new THREE.ConeGeometry(3.2, 9, 14, 1, true).translate(0, -4.5, 0), mat: addMat(0xffe4f0, 0.045), shadow: false, minor: true, fn: (a, m) => partM(m, 0, -0.1, 0, 0.35, a.walk * 0.4, 0) });
+  parts.push({ geo: new THREE.ConeGeometry(3.2, 9, 14, 1, true).translate(0, -4.5, 0), mat: irHide(addMat(0xffe4f0, 0.045)), shadow: false, minor: true, fn: (a, m) => partM(m, 0, -0.1, 0, 0.35, a.walk * 0.4, 0) });
   return new Rig(parts, cap);
 }
 // spotlight helicopter (SENTINEL's air)
@@ -1163,7 +1199,7 @@ function buildSpotHeliRig(cap = 200) {
   const parts = [...partsOf(b.hull, (a, m) => partM(m, 0, 0, 0, 0.08, 0, a.bank), { shadow: true })];
   parts.push(...partsOf(b.r0, (a, m) => partM(m, rp[0].x, rp[0].y, rp[0].z, 0.08, a.walk * 11, a.bank), { minor: true }));
   parts.push(...partsOf(b.r1, (a, m) => partM(m, rp[1].x, rp[1].y, rp[1].z, a.walk * 15, 0, Math.PI / 2 + a.bank)));
-  parts.push({ geo: new THREE.ConeGeometry(4.5, 16, 18, 1, true).translate(0, -8, 0), mat: addMat(0xfff6e0, 0.05), shadow: false, minor: true, fn: (a, m) => partM(m, 0, -0.6, 1.2, 0.45, 0, a.bank) });
+  parts.push({ geo: new THREE.ConeGeometry(4.5, 16, 18, 1, true).translate(0, -8, 0), mat: irHide(addMat(0xfff6e0, 0.05)), shadow: false, minor: true, fn: (a, m) => partM(m, 0, -0.6, 1.2, 0.45, 0, a.bank) });
   return new Rig(parts, cap);
 }
 // ISR-style UAV (the Augments' strike wing), scaled down to a gunship
@@ -1227,7 +1263,7 @@ function buildVanRig(cap = 120) {
   const parts = [...partsOf(b.hull, (a, m) => partM(m, 0, Math.sin(a.walk * 2) * 0.02 * a.moving, 0), { shadow: true })];
   parts.push(...partsOf(b.tur, (a, m) => partM(m, tp.x, tp.y + Math.sin(a.walk * 2) * 0.02 * a.moving, tp.z - a.recoil * 0.12)));
   // headlights cutting the dark
-  parts.push({ geo: new THREE.ConeGeometry(2.4, 12, 14, 1, true).translate(0, -6, 0).rotateX(-Math.PI / 2 - 0.08), mat: addMat(0xfff2d0, 0.04), shadow: false, minor: true, fn: (a, m) => partM(m, 0, 0.75, 2.4) });
+  parts.push({ geo: new THREE.ConeGeometry(2.4, 12, 14, 1, true).translate(0, -6, 0).rotateX(-Math.PI / 2 - 0.08), mat: irHide(addMat(0xfff2d0, 0.04)), shadow: false, minor: true, fn: (a, m) => partM(m, 0, 0.75, 2.4) });
   return new Rig(parts, cap);
 }
 
@@ -1336,6 +1372,19 @@ function nwSay(who, text, opts = {}) {
   NWA.radio.say(who, text, !!opts.prio, !!opts.keep, !!opts.low);
 }
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
+// a team keeps its voice: even squads are Ra (shooter), odd ones Rōnin (spotter)
+const teamVoice = (s) => (s && s.id % 2 ? 'spotter' : 'shooter');
+const ORDER_LINES = new Set();
+function nwOrder(s, lines, cd) {
+  if (!NWA.radio) return;
+  if ((NWA.cd.order || 0) > 0) return;
+  NWA.cd.order = cd;
+  for (const l of lines) ORDER_LINES.add(l);
+  const R = NWA.radio;
+  R.q = R.q.filter(q => !ORDER_LINES.has(q.text));   // stale acknowledgements make way
+  let line = pick(lines); if (line === NWA.lastOrder) line = pick(lines); NWA.lastOrder = line;
+  R.say(teamVoice(s), line, true);
+}
 const opVoice = () => (Math.random() < 0.5 ? 'shooter' : 'spotter');
 // compass words for a direction from the command post (the radio calls them like NightWatch)
 function nwBearing(x, z, ox = HQ_POS.x, oz = HQ_POS.z) {
@@ -1353,9 +1402,11 @@ function nwVoice(ev, a = {}) {
     case 'start': nwSay('isr', 'Sniper cell, Overwatch. ISR on station.', { keep: true }); break;
     case 'startSpec': nwSay('isr', 'Target archive server, data floor up top.', { keep: true }); break;
     case 'drop': if (!NWA.dropped) { NWA.dropped = true; nwSay('isr', 'Green light. Jump.', { prio: true }); } else nwSay(opVoice(), pick(['Canopy good.', 'On the ground.']), { cd: 14, key: 'drop', chance: 0.5 }); break;
-    case 'move': nwSay(opVoice(), pick(['Copy.', 'Roger.', 'Moving to my mark.', 'Copy, moving to your mark.', 'On me.']), { cd: 5, key: 'order', low: true }); break;
-    case 'attack': nwSay(opVoice(), pick(['Weapons free.', 'On target.', 'Eyes on.', 'Marked.']), { cd: 5, key: 'order', low: true }); break;
-    case 'hold': nwSay(opVoice(), pick(['Hold position.', 'Holding fire.']), { cd: 5, key: 'order', low: true }); break;
+    // orders: the selected team answers right away (jumping the queue, replacing an older acknowledgement)
+    case 'select': nwOrder(a.s, ['Eyes on.', 'On me.', 'Roger.', 'Copy.', 'Got you covered.', "Rifle's cold and quiet.", "Camo's good.", 'Sync ready.', 'Already here.'], 2.5); break;
+    case 'move': nwOrder(a.s, ['Copy.', 'Roger.', 'Moving to my mark.', 'Copy, moving to your mark.', 'On me.', 'Copy, on its way.'], 1.2); break;
+    case 'attack': nwOrder(a.s, ['Weapons free.', 'On target.', 'Eyes on.', 'Marked.', 'Going loud.', 'Sync target, get on him.', 'Enemy marked.'], 1.2); break;
+    case 'hold': nwOrder(a.s, ['Hold position.', 'Holding fire.', 'Going quiet, stay low.'], 1.2); break;
     case 'garrison': nwSay(opVoice(), 'Set up there. Good sightline.', { cd: 10, key: 'gar' }); break;
     case 'kill': nwSay(opVoice(), pick(['Tango down.', 'X-ray down.', 'Target down.', "He's down.", 'X-ray down, confirmed.']), { cd: 10, key: 'kill', chance: 0.45, low: true }); break;
     case 'contact': {
@@ -1421,6 +1472,36 @@ const ICON_PATHS = {
 };
 function ic(name, cls = 'i') { return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`; }
 for (const el of document.querySelectorAll('[data-ic]')) el.outerHTML = ic(el.dataset.ic);
+
+// ===== 05_nwir.js =====
+// ---------- IR: the commander's thermal view (NightWatch's Predator UAV feed) ----------
+// I (or the IR button) flips your view to the UAV's thermal camera: the night goes cold slate, every body
+// (operators and SENTINEL alike) burns orange-white, and the operators' IR strobes and laser aiming
+// modules, invisible to the naked eye, light up. In split screen each player has their own toggle.
+const IRV = { mats: [], strobe: null, laser: null };
+// additive light dressing (lamp pools, cones, weapon lights) that a thermal camera doesn't see
+function irHide(m) { IRV.mats.push(m); return m; }
+function toggleIR() {
+  CAM.ir = !CAM.ir;
+  sfx('click');
+  if (NWA.audio.ctx && NWA.sfx) NWA.sfx.ui(CAM.ir);
+  say(CAM.ir ? 'Overwatch thermal feed: FLIR, white-hot.' : 'Thermal feed off.');
+}
+// before each view renders: set the look for that view's commander
+function irPrep() {
+  const on = !!CAM.ir;
+  gradePass.uniforms.uThermal.value = on ? 1 : 0;
+  gradePass.uniforms.uRes.value.set(RW, RH);
+  const M = nwMats();
+  M.solid.emissive.setHex(on ? 0xf0ece6 : 0x1a2129);
+  for (const m of IRV.mats) m.visible = !on;
+  if (IRV.laser) IRV.laser.opacity = on ? 0.55 : 0.06;
+  if (IRV.strobe) IRV.strobe.color.setScalar(on ? 2.2 : 0.35);
+  bloom.strength = on ? 0.35 : 0.75;
+  const tb = $('tbIR'); if (tb) tb.classList.toggle('on', on);
+  const el = $('irHud'); if (el) el.classList.toggle('on', on);
+  if (on && el) { const t = $('irClock'); if (t) t.textContent = new Date().toISOString().slice(11, 19) + 'Z'; }
+}
 
 // ===== 10_data.js =====
 // ---------- game data (all tuning lives here) ----------
@@ -1537,6 +1618,10 @@ const UNITS = {
 };
 
 for (const k in UNITS) UNITS[k].key = k;
+// Drawn scale of the units (bigger figures on a tighter map, Running With Rifles style) and the matching
+// formation spacing. Spec Ops keeps them closer to life size so they still fit the data-center corridors.
+const visK = () => (typeof G !== 'undefined' && G.gameMode === 'specops' ? 1.15 : 1.55);
+const spaceK = () => (typeof G !== 'undefined' && G.gameMode === 'specops' ? 1 : 1.3);
 
 // firebase
 const TIERS = [
@@ -1606,7 +1691,7 @@ if (BOOT && BOOT.mode === 'skirmish') {
 const FACTIONS = {
   brood: {
     name: 'SENTINEL Garrison', short: 'Garrison', arrive: 'burrow',
-    core: { name: 'SENTINEL Core', hp: 12000, radius: 15 },
+    core: { name: 'SENTINEL Core', hp: 12000, radius: 11 },
     modules: {
       well:  { name: 'Power Substation', hp: 1800, cost: 150, time: 18 },      // income
       brood: { name: 'Barracks', hp: 2200, cost: 150, time: 20 },    // skitter broods + spitter packs
@@ -1623,7 +1708,7 @@ const FACTIONS = {
   },
   ascendancy: {
     name: 'SENTINEL Augments', short: 'Augments', arrive: 'warp',
-    core: { name: 'Augment Core', hp: 12000, radius: 15 },
+    core: { name: 'Augment Core', hp: 12000, radius: 11 },
     modules: {
       well:  { name: 'Server Farm', hp: 1800, cost: 150, time: 18 },
       brood: { name: 'Hard-light Gate', hp: 2200, cost: 150, time: 20 },        // thrall packs
@@ -1709,13 +1794,33 @@ function fbm(x, z, oct = 4) {
   for (let i = 0; i < oct; i++) { s += a * vnoise(x * f, z * f); f *= 2.03; a *= 0.5; }
   return s;
 }
+// knolls and ridges: Kestrel Ridge is all draws and humps (kept off the base, the lanes and the enemy compound)
+const KNOLLS = [];
+function initKnolls() {
+  let seed = (BOOT && BOOT.seed ? BOOT.seed % 2147483646 : 4242) + 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 400 && KNOLLS.length < 26; i++) {
+    const x = (rnd() - 0.5) * MAP_HALF * 1.8, z = (rnd() - 0.5) * MAP_HALF * 1.8, r = 22 + rnd() * 40;
+    if (dist2(x, z, HQ_POS.x, HQ_POS.z) < (r + 60) ** 2 || dist2(x, z, HIVE_POS.x, HIVE_POS.z) < (r + 70) ** 2 || nearLane(x, z, r * 0.7 + 14)) continue;
+    KNOLLS.push({ x, z, r, h: 5 + rnd() * 12, sx: 0.6 + rnd() * 0.9, a: rnd() * 6.28 });
+  }
+}
+function knollH(x, z) {
+  let h = 0;
+  for (const k of KNOLLS) {
+    const dx = x - k.x, dz = z - k.z, c = Math.cos(k.a), s = Math.sin(k.a);
+    const u = (dx * c - dz * s) / (k.r * k.sx), v = (dx * s + dz * c) / k.r, d = u * u + v * v;
+    if (d < 4) h += k.h * Math.exp(-d * 1.6);
+  }
+  return h;
+}
 const CRATERS = [];
 function initCraters() {
   let seed = BOOT && BOOT.seed ? BOOT.seed % 2147483646 + 1 : 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 70; i++) {
     const x = (rnd() - 0.5) * MAP_HALF * 1.9, z = (rnd() - 0.5) * MAP_HALF * 1.9;
-    if (dist2(x, z, HQ_POS.x, HQ_POS.z) < 85 * 85 || dist2(x, z, HIVE_POS.x, HIVE_POS.z) < 80 * 80) continue;
+    if (dist2(x, z, HQ_POS.x, HQ_POS.z) < 60 * 60 || dist2(x, z, HIVE_POS.x, HIVE_POS.z) < 80 * 80) continue;
     const r = 3 + rnd() * rnd() * 11;
     CRATERS.push({ x, z, r, d: r * 0.28 });
   }
@@ -1736,7 +1841,8 @@ function heightAt(x, z) {
   h += (fbm(x * 0.03 + 50, z * 0.03, 2) - 0.5) * 3;
   // flatten base plateau
   const db = Math.sqrt(dist2(x, z, HQ_POS.x, HQ_POS.z));
-  const flat = clamp((db - 55) / 60, 0, 1);
+  const flat = clamp((db - 34) / 44, 0, 1);
+  h += knollH(x, z) * flat;
   h = lerp(1.2, h, flat * flat * (3 - 2 * flat));
   // rim mountains near map edge
   const e = Math.max(Math.abs(x), Math.abs(z)) - (MAP_HALF - 40);
@@ -1756,7 +1862,7 @@ function buildTerrain() {
   const col = new Float32Array(pos.count * 3);
   // Kestrel Ridge at night: dark meadow grass, bare dirt tracks, grey rock on the slopes. SENTINEL ground
   // (the enemy staging areas) is churned gravel and asphalt; the command post sits on a gravel pad.
-  const cGrass = new THREE.Color(0x3c6a3a), cGrass2 = new THREE.Color(0x2c5532), cDirt = new THREE.Color(0x4d4536),
+  const cGrass = new THREE.Color(0x3c8a30), cGrass2 = new THREE.Color(0x2b6e2a), cDirt = new THREE.Color(0x4d4536),
     cRock = new THREE.Color(0x4a4d52), cSand = new THREE.Color(0x56603f), cCreep = new THREE.Color(0x2a2b2f), cCreep2 = new THREE.Color(0x1b1c20),
     cPad = new THREE.Color(0x55585c), cBurn = new THREE.Color(0x1e1d1c), tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
@@ -1769,9 +1875,9 @@ function buildTerrain() {
     tmp.lerp(cSand, clamp((0.42 - n) * 3, 0, 1) * 0.6);
     tmp.lerp(cRock, clamp((h - 9) / 10, 0, 1));
     const db = Math.sqrt(dist2(x, z, HQ_POS.x, HQ_POS.z));
-    tmp.lerp(cPad, clamp((70 - db) / 25, 0, 1) * 0.55);
+    tmp.lerp(cPad, clamp((40 - db) / 14, 0, 1) * 0.6);
     for (const c of CRATERS) { const dc = Math.sqrt(dist2(x, z, c.x, c.z)); if (dc < c.r * 1.6) tmp.lerp(cBurn, clamp(1.3 - dc / (c.r * 1.3), 0, 1) * 0.8); }
-    tmp.lerp(cBurn, clamp((fbm(x * 0.006 + 40, z * 0.006, 2) - 0.62) * 3, 0, 1) * 0.5);
+    
     let hk = 0;
     for (const c of CREEP) {
       const d = Math.sqrt(dist2(x, z, c.x, c.z));
@@ -1798,7 +1904,7 @@ function buildTerrain() {
         float n = gn(p*0.9)*.45 + gn(p*3.1)*.3 + gn(p*11.)*.25;
         float streak = gn(vec2(p.x*.15 + p.y*.05, p.y*1.6));
         float peb = smoothstep(.82, .9, gn(p*6.5));
-        diffuseColor.rgb *= .72 + n*.5;
+        diffuseColor.rgb *= (.72 + n*.5) * vec3(.9, 1.1, .82);
         diffuseColor.rgb *= .9 + streak*.18;
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*1.5 + .02, peb*.35);
         float slope = 1. - clamp(vNormal.y, 0., 1.);
@@ -1850,46 +1956,97 @@ function nearLane(x, z, w) {
   }
   return false;
 }
+// the menu's staging-area shot (90_main SHOW) stays clear of trees and rocks
+const nearShow = (x, z) => dist2(x, z, HQ_POS.x + 10, HQ_POS.z + 86) < 26 * 26;
 function buildProps() {
-  const rockMat = new THREE.MeshStandardMaterial({ color: 0x55585e, roughness: 0.92, flatShading: true });
-  const okRock = (x, z) => dist2(x, z, HQ_POS.x, HQ_POS.z) > 75 * 75 && !nearLane(x, z, 14);
-  scatter(rockGeo(1), rockMat, 160, okRock, () => rand(1.2, 4.5), 0.2);
-  scatter(rockGeo(7), rockMat, 70, okRock, () => rand(4, 9), 0.1);
-  // the tree line: stands of dark pines (Kestrel Ridge's draws and knolls)
-  const trunk = new THREE.CylinderGeometry(0.16, 0.3, 3.2, 6).translate(0, 1.6, 0);
+  const rockMat = celMat(0x6a6e75);
+  const okRock = (x, z) => dist2(x, z, HQ_POS.x, HQ_POS.z) > 48 * 48 && !nearLane(x, z, 12) && !nearShow(x, z);
+  scatter(rockGeo(1), rockMat, 220, okRock, () => rand(1.0, 4.0), 0.2);
+  scatter(rockGeo(7), rockMat, 80, okRock, () => rand(3.5, 8), 0.1);
+  // the tree line: stands of pines along the draws and on the knolls, as in NightWatch
+  const trunk = new THREE.CylinderGeometry(0.18, 0.3, 3.2, 6).translate(0, 1.6, 0);
   const tier = (r, h, y) => new THREE.ConeGeometry(r, h, 7).translate(0, y + h / 2, 0);
-  const crown = mergeG([tier(2.5, 3.6, 1.6), tier(2.0, 3.2, 3.6), tier(1.5, 2.8, 5.4), tier(0.95, 2.4, 7.1)]);
-  const okTree = (x, z) => dist2(x, z, HQ_POS.x, HQ_POS.z) > 90 * 90 && !nearLane(x, z, 22) && fbm(x * 0.012 + 3, z * 0.012, 2) > 0.48;
-  const tTrunk = new THREE.MeshStandardMaterial({ color: 0x3a2f26, roughness: 0.95, flatShading: true });
-  const tCrown = new THREE.MeshStandardMaterial({ color: 0x2a4a34, roughness: 0.9, flatShading: true });
-  // same positions for trunk & crown: generate once
-  const n = 700;
-  const imT = new THREE.InstancedMesh(trunk, tTrunk, n), imC = new THREE.InstancedMesh(crown, tCrown, n);
-  imT.castShadow = imC.castShadow = true; imC.receiveShadow = true;
-  let k = 0, tries = 0;
-  while (k < n && tries < 30000) {
+  const crowns = [mergeG([tier(2.5, 3.6, 1.6), tier(2.0, 3.2, 3.6), tier(1.5, 2.8, 5.4), tier(0.95, 2.4, 7.1)]), new THREE.ConeGeometry(1.9, 7.2, 7).translate(0, 5.2, 0)];
+  const knollAt = (x, z) => knollH(x, z) > 3;
+  const okTree = (x, z) => dist2(x, z, HQ_POS.x, HQ_POS.z) > 56 * 56 && !nearLane(x, z, 16) && !nearShow(x, z) && (fbm(x * 0.012 + 3, z * 0.012, 2) > 0.47 || (knollAt(x, z) && Math.random() < 0.5));
+  const tTrunk = celMat(0x4a3a2c);
+  const tCrown = [celMat(0x2f5a36), celMat(0x24482c)];
+  const n = 900;
+  const imT = new THREE.InstancedMesh(trunk, tTrunk, n), imC = crowns.map((g, i) => new THREE.InstancedMesh(g, tCrown[i], n));
+  imT.castShadow = true; for (const c of imC) { c.castShadow = true; c.receiveShadow = true; }
+  let k = 0, kc = [0, 0], tries = 0;
+  const TREES = [];
+  while (k < n && tries < 40000) {
     tries++;
     const x = rand(-MAP_HALF - 60, MAP_HALF + 60), z = rand(-MAP_HALF - 60, MAP_HALF + 60);
     if (!okTree(x, z)) continue;
     let creep = false; for (const c of CREEP) if (dist2(x, z, c.x, c.z) < (c.r + 10) ** 2) creep = true;
     if (creep) continue;
-    const s = rand(0.8, 1.6);
-    partM(_m1, x, heightAt(x, z) - 0.2, z, rand(-0.04, 0.04), rand(0, 6.28), rand(-0.04, 0.04), s, s * rand(0.85, 1.35), s);
-    imT.setMatrixAt(k, _m1); imC.setMatrixAt(k, _m1); k++;
+    const s = rand(0.8, 1.6), v = Math.random() < 0.35 ? 1 : 0;
+    partM(_m1, x, heightAt(x, z) - 0.2, z, 0, rand(0, 6.28), 0, s, s * rand(0.85, 1.35), s);
+    imT.setMatrixAt(k++, _m1); imC[v].setMatrixAt(kc[v]++, _m1); TREES.push({ x, z });
   }
-  imT.count = imC.count = k;
-  scene.add(imT, imC);
-  // SENTINEL staging areas (where waves form up): chain-link fence panels and jersey barriers
+  imT.count = k; imC.forEach((c, i) => (c.count = kc[i]));
+  scene.add(imT, ...imC);
+  // undergrowth: bushes round the stands, fallen logs, a few stumps
+  const bushG = mergeG([new THREE.IcosahedronGeometry(1, 0).scale(1.2, 0.75, 1.1), new THREE.IcosahedronGeometry(0.8, 0).scale(1, 0.7, 1).translate(0.9, -0.1, 0.4), new THREE.IcosahedronGeometry(0.7, 0).translate(-0.8, -0.15, -0.3)]);
+  const imBu = new THREE.InstancedMesh(bushG, celMat(0x35603a), 700); imBu.castShadow = true;
+  let nb = 0;
+  for (let i = 0; i < 4000 && nb < 700; i++) {
+    const t = TREES[Math.floor(Math.random() * TREES.length)]; if (!t) break;
+    const x = t.x + rand(-7, 7), z = t.z + rand(-7, 7);
+    if (nearLane(x, z, 10) || nearShow(x, z) || dist2(x, z, HQ_POS.x, HQ_POS.z) < 45 * 45) continue;
+    const s = rand(0.6, 1.5);
+    partM(_m1, x, heightAt(x, z) + 0.3 * s, z, 0, rand(0, 6.28), 0, s, s, s); imBu.setMatrixAt(nb++, _m1);
+  }
+  imBu.count = nb; scene.add(imBu);
+  const logG = mergeG([new THREE.CylinderGeometry(0.28, 0.34, 6, 7).rotateZ(Math.PI / 2).translate(0, 0.3, 0), new THREE.CylinderGeometry(0.1, 0.12, 1.2, 5).rotateZ(0.8).translate(1.2, 0.7, 0.1)]);
+  scatter(logG, celMat(0x4e3e30), 90, (x, z) => okRock(x, z) && fbm(x * 0.012 + 3, z * 0.012, 2) > 0.42, () => rand(0.7, 1.3), 0);
+  // grass: tufts that sway in the night wind (drawn without depth so the ink pass leaves them alone)
+  const blades = [];
+  for (let b = 0; b < 5; b++) {
+    const a = b / 5 * Math.PI * 2 + 0.3, lean = 0.25;
+    const g = new THREE.BufferGeometry();
+    const w = 0.09, h = 0.55 + (b % 2) * 0.25;
+    const bx = Math.cos(a) * 0.12, bz = Math.sin(a) * 0.12, tx = bx + Math.cos(a) * lean * h, tz = bz + Math.sin(a) * lean * h;
+    g.setAttribute('position', new THREE.Float32BufferAttribute([bx - w * Math.sin(a), 0, bz + w * Math.cos(a), bx + w * Math.sin(a), 0, bz - w * Math.cos(a), tx, h, tz], 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute([0.2, 0.42, 0.16, 0.2, 0.42, 0.16, 0.48, 0.78, 0.3], 3));
+    g.computeVertexNormals(); blades.push(g);
+  }
+  const tuftG = mergeGeometries(blades);
+  const grassMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, depthWrite: false, emissive: 0x0e2a0e });
+  grassMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uWind = GRASS.wind;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vec4 wp = instanceMatrix * vec4(0., 0., 0., 1.);
+        float sway = sin(uWind * 1.7 + wp.x * 0.13 + wp.z * 0.11) * 0.18 + sin(uWind * 3.1 + wp.x * 0.4) * 0.05;
+        transformed.x += sway * position.y; transformed.z += sway * 0.6 * position.y;`);
+  };
+  const nGrass = QUALITY.level >= 2 ? 26000 : 12000;
+  const imG = new THREE.InstancedMesh(tuftG, grassMat, nGrass);
+  imG.renderOrder = 2; imG.frustumCulled = false;
+  let ng = 0;
+  for (let i = 0; i < nGrass * 3 && ng < nGrass; i++) {
+    const x = rand(-MAP_HALF, MAP_HALF), z = rand(-MAP_HALF, MAP_HALF);
+    if (dist2(x, z, HQ_POS.x, HQ_POS.z) < 34 * 34 || nearHive(x, z, 60)) continue;
+    let creep = false; for (const c of CREEP) if (dist2(x, z, c.x, c.z) < (c.r * 0.8) ** 2) creep = true;
+    if (creep || fbm(x * 0.05 + 9, z * 0.05, 2) < 0.38) continue;
+    const s = rand(1.2, 2.6);
+    partM(_m1, x, heightAt(x, z) - 0.05, z, 0, rand(0, 6.28), 0, s, s * rand(0.8, 1.4), s); imG.setMatrixAt(ng++, _m1);
+  }
+  imG.count = ng; scene.add(imG);
+  // SENTINEL staging areas (where waves form up): chain-link fence panels
   const fence = mergeG([new THREE.BoxGeometry(5.6, 2.6, 0.04).translate(0, 1.5, 0), new THREE.CylinderGeometry(0.06, 0.06, 3, 5).translate(-2.8, 1.5, 0), new THREE.CylinderGeometry(0.06, 0.06, 3, 5).translate(2.8, 1.5, 0),
     new THREE.CylinderGeometry(0.03, 0.03, 5.6, 4).rotateZ(Math.PI / 2).translate(0, 3.0, 0)]);
   const fenceMat = new THREE.MeshStandardMaterial({ color: 0x6d7378, roughness: 0.6, metalness: 0.5, transparent: true, opacity: 0.55, depthWrite: false });
   const imS = new THREE.InstancedMesh(fence, fenceMat, CREEP.length * 18);
   let j = 0;
   for (const c of CREEP) for (let i = 0; i < 18; i++) {
-    const a = rand(0, 6.28), r = rand(c.r * 0.6, c.r);
+    const a = i / 18 * Math.PI * 2 + rand(-0.05, 0.05), r = c.r * 0.92;
     const x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
-    if (nearLane(x, z, 8) || nearHive(x, z, 60)) continue;
-    partM(_m1, x, heightAt(x, z) - 0.2, z, 0, a + Math.PI / 2 + rand(-0.2, 0.2), 0);
+    if (nearLane(x, z, 10) || nearHive(x, z, 60)) continue;
+    partM(_m1, x, heightAt(x, z) - 0.2, z, 0, -a, 0);
     imS.setMatrixAt(j++, _m1);
   }
   imS.count = j;
@@ -1911,6 +2068,7 @@ function buildProps() {
   scene.add(imB);
   buildLightPoles();
 }
+const GRASS = { wind: { value: 0 } };
 
 // ---------- the lights: sodium poles round the command post, cold floodlights on SENTINEL ground ----------
 // Each pole is a mast + lamp head (lit) and a soft additive pool of light on the ground (no real lights:
@@ -1926,16 +2084,16 @@ function poolTexture() {
 function buildLightPoles() {
   const spots = [];
   // command post ring (sodium amber)
-  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.31, r = 66; spots.push({ x: HQ_POS.x + Math.sin(a) * r, z: HQ_POS.z + Math.cos(a) * r, col: 0xffb35a, a: a + Math.PI }); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.31, r = 40; spots.push({ x: HQ_POS.x + Math.sin(a) * r, z: HQ_POS.z + Math.cos(a) * r, col: 0xffb35a, a: a + Math.PI }); }
   // SENTINEL staging floods (cold white) and the enemy compound
-  for (const c of CREEP) for (let i = 0; i < (c.hive ? 8 : 3); i++) { const a = i / (c.hive ? 8 : 3) * Math.PI * 2 + 0.4, r = c.hive ? 80 : c.r * 0.75; spots.push({ x: c.x + Math.sin(a) * r, z: c.z + Math.cos(a) * r, col: 0xdfe9ff, a: a + Math.PI }); }
+  for (const c of CREEP) for (let i = 0; i < (c.hive ? 8 : 3); i++) { const a = i / (c.hive ? 8 : 3) * Math.PI * 2 + 0.4, r = c.hive ? 56 : c.r * 0.75; spots.push({ x: c.x + Math.sin(a) * r, z: c.z + Math.cos(a) * r, col: 0xdfe9ff, a: a + Math.PI }); }
   const n = spots.length;
   const mast = mergeG([new THREE.CylinderGeometry(0.12, 0.18, 9, 6).translate(0, 4.5, 0), new THREE.BoxGeometry(0.12, 0.12, 1.6).translate(0, 8.9, 0.75)]);
   const head = new THREE.BoxGeometry(0.7, 0.18, 0.45).translate(0, 8.82, 1.5);
   const imM = new THREE.InstancedMesh(mast, new THREE.MeshStandardMaterial({ color: 0x3c3f44, roughness: 0.6, metalness: 0.5 }), n);
   const imH = new THREE.InstancedMesh(head, new THREE.MeshBasicMaterial({ color: 0xffffff }), n);
-  const pool = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: poolTexture(), transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4 }), n);
-  const cone = new THREE.InstancedMesh(new THREE.ConeGeometry(4.2, 8.6, 14, 1, true).translate(0, -4.3, 0), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.035, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), n);
+  const pool = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), irHide(new THREE.MeshBasicMaterial({ map: poolTexture(), transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4 })), n);
+  const cone = new THREE.InstancedMesh(new THREE.ConeGeometry(4.2, 8.6, 14, 1, true).translate(0, -4.3, 0), irHide(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.035, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })), n);
   imM.castShadow = true;
   spots.forEach((p, i) => {
     const y = heightAt(p.x, p.z);
@@ -1952,82 +2110,129 @@ function buildLightPoles() {
 
 function initWorld() {
   for (const l of LANES) CREEP.push({ x: l.x * 1.02, z: l.z * 1.02, r: 48 });
-  CREEP.push({ x: HIVE_POS.x, z: HIVE_POS.z, r: 78, hive: true });
+  CREEP.push({ x: HIVE_POS.x, z: HIVE_POS.z, r: 58, hive: true });
   initCraters();
+  initKnolls();
   buildTerrain();
   buildProps();
   buildBattlefield();
 }
 
-// ---------- battlefield dressing: burnt trees, wrecks with smoke, tank traps, ash ----------
+// ---------- NightWatch dressing: the yard clutter of Kestrel Ridge ----------
+// Shipping containers, trucks, HVAC units, generators, crate stacks, sandbag nests, jersey barriers and
+// camo-net posts, all sat level on the ground (only turned about the vertical) so nothing reads tilted
+// or half buried. The command post gets a forward yard; SENTINEL's staging areas get their motor pools;
+// burn barrels give the dark something warm to look at.
 const SMOKE_SRC = [];
+function vcol(geo, hex) { return bakeGeo(geo, new THREE.Matrix4(), new THREE.Color(hex)); }
+function groundY(x, z, w, d, a) {
+  // lowest point under the footprint (so the prop sits on the slope, never floating)
+  const c = Math.cos(a), s = Math.sin(a);
+  let y = heightAt(x, z);
+  for (const [u, v] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]]) y = Math.min(y, heightAt(x + u * c + v * s, z - u * s + v * c));
+  return y - 0.05;
+}
 function buildBattlefield() {
-  let seed = 99;
+  let seed = (BOOT && BOOT.seed ? BOOT.seed % 99991 : 99) + 3;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const char = new THREE.MeshStandardMaterial({ color: 0x2c2d31, roughness: 1 });
-  // dead, charred trees
-  const dead = mergeG([new THREE.CylinderGeometry(0.12, 0.3, 6, 6).translate(0, 3, 0),
-    new THREE.CylinderGeometry(0.05, 0.12, 2.4, 5).rotateZ(0.9).translate(0.8, 4.2, 0),
-    new THREE.CylinderGeometry(0.04, 0.1, 1.8, 5).rotateZ(-1.1).translate(-0.6, 3.4, 0.1),
-    new THREE.CylinderGeometry(0.04, 0.09, 1.5, 5).rotateX(0.9).translate(0, 4.8, 0.5)]);
-  const imD = new THREE.InstancedMesh(dead, char, 140); imD.castShadow = true;
-  let k = 0;
-  for (let i = 0; i < 600 && k < 140; i++) {
-    const x = (rnd() - 0.5) * MAP_HALF * 2, z = (rnd() - 0.5) * MAP_HALF * 2;
-    if (dist2(x, z, HQ_POS.x, HQ_POS.z) < 80 * 80 || nearLane(x, z, 10)) continue;
-    const s = 0.7 + rnd() * 0.8;
-    partM(_m1, x, heightAt(x, z) - 0.2, z, (rnd() - 0.5) * 0.3, rnd() * 6.28, (rnd() - 0.5) * 0.3, s, s, s);
-    imD.setMatrixAt(k++, _m1);
+  const VC = toonMat();
+  // geometry, each with its own colours baked in
+  const ribs = (L, axisX) => Array.from({ length: Math.floor(L / 0.6) }, (_, i) => { const u = -L / 2 + 0.3 + i * 0.6; return axisX ? new THREE.BoxGeometry(0.08, 2.4, 2.54).translate(u, 1.3, 0) : null; }).filter(Boolean);
+  const contG = (hex) => mergeGeometries([vcol(new THREE.BoxGeometry(12, 2.6, 2.5).translate(0, 1.3, 0), hex), ...ribs(12, true).map(g => vcol(g, new THREE.Color(hex).multiplyScalar(0.8).getHex())),
+    vcol(new THREE.BoxGeometry(0.06, 2.3, 2.3).translate(6.02, 1.3, 0), 0x2a2a2a)]);
+  const CONT = ['#6a3a2c', '#2c4a6a', '#3f5a3a', '#6a5a2c', '#5a2c36', '#4a4a4a'].map(c => contG(new THREE.Color(c).getHex()));
+  const truckG = mergeGeometries([vcol(new THREE.BoxGeometry(2.6, 2.6, 5.4).translate(0, 1.8, -1.3), 0x3a3d33), vcol(new THREE.BoxGeometry(2.5, 2.2, 2.4).translate(0, 1.5, 2.6), 0x2f3329),
+    vcol(new THREE.BoxGeometry(2.3, 0.7, 0.05).translate(0, 2.1, 3.81), 0x10161c), vcol(new THREE.BoxGeometry(2.62, 0.25, 7.8).translate(0, 0.55, 0), 0x1c1d1f),
+    ...[[-1.3, -3], [1.3, -3], [-1.3, 2.8], [1.3, 2.8], [-1.3, -1.6], [1.3, -1.6]].map(([x, z]) => vcol(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 10).rotateZ(Math.PI / 2).translate(x, 0.5, z), 0x151617))]);
+  const hvacG = mergeGeometries([vcol(new THREE.BoxGeometry(5, 2.4, 4).translate(0, 1.2, 0), 0x5c6168), vcol(new THREE.CylinderGeometry(1.2, 1.2, 0.2, 16).translate(0, 2.5, 0), 0x2a2d33),
+    vcol(new THREE.BoxGeometry(5.02, 0.06, 3.6).translate(0, 0.6, 0), 0x3a3e44), vcol(new THREE.BoxGeometry(5.02, 0.06, 3.6).translate(0, 1.0, 0), 0x3a3e44)]);
+  const genG = mergeGeometries([vcol(new THREE.CylinderGeometry(1.6, 1.6, 7, 14).rotateX(Math.PI / 2).translate(0, 1.7, 0), 0x6b6e70), vcol(new THREE.BoxGeometry(3.4, 0.4, 7.2).translate(0, 0.2, 0), 0x2a2c30),
+    vcol(new THREE.BoxGeometry(1.4, 1.6, 1.4).translate(0, 0.8, 4.3), 0x4f5a4b)]);
+  const crateG = mergeGeometries([vcol(new THREE.BoxGeometry(1.6, 1.1, 1.2).translate(-0.9, 0.55, 0), 0x4b4436), vcol(new THREE.BoxGeometry(1.6, 1.1, 1.2).translate(0.85, 0.55, 0.1), 0x556043),
+    vcol(new THREE.BoxGeometry(1.4, 1.0, 1.1).translate(0, 1.6, 0), 0x4b4436), vcol(new THREE.BoxGeometry(1.62, 0.12, 1.22).translate(-0.9, 0.85, 0), 0xc8902e),
+    vcol(new THREE.BoxGeometry(1.0, 0.5, 0.7).translate(1.9, 0.25, -0.6), 0x3d4a35)]);
+  const bagRow = (w) => { const out = []; for (let k = 0; k < 2; k++) for (let i = 0; i < Math.round(w / 1.1); i++) out.push(vcol(rbox(1.15, 0.42, 0.62, 0.15, 1).translate(-w / 2 + 0.55 + i * 1.1 + (k ? 0.5 : 0), 0.22 + k * 0.4, 0), k ? 0x7a705a : 0x857a62)); return out; };
+  const bagsG = mergeGeometries([...bagRow(4.4), ...bagRow(2.2).map(g => g.rotateY(Math.PI / 2).translate(-2.3, 0, 1.0))]);
+  const jerseyG = mergeGeometries([vcol(new THREE.BoxGeometry(3.6, 0.35, 0.8).translate(0, 0.18, 0), 0x8a8a86), vcol(new THREE.BoxGeometry(3.6, 0.6, 0.35).translate(0, 0.65, 0), 0x8a8a86), vcol(new THREE.BoxGeometry(3.6, 0.08, 0.36).translate(0, 0.62, 0), 0xc8902e)]);
+  const netG = mergeGeometries([...[[-2, -1.5], [2, -1.5], [-2, 1.5], [2, 1.5]].map(([x, z]) => vcol(new THREE.CylinderGeometry(0.06, 0.06, 2.4, 4).translate(x, 1.2, z), 0x3a3022)),
+    vcol(new THREE.BoxGeometry(5, 0.08, 4).translate(0, 2.4, 0), 0x2d3a26), vcol(new THREE.BoxGeometry(0.9, 0.7, 0.6).translate(0.8, 0.35, 0.4), 0x3d4a35), ...bagRow(3.3).map(g => g.translate(0, 0, -1.9))]);
+  const barrelG = mergeGeometries([vcol(new THREE.CylinderGeometry(0.42, 0.42, 1.0, 10, 1, true).translate(0, 0.5, 0), 0x4a3426), vcol(new THREE.CylinderGeometry(0.4, 0.4, 0.05, 10).translate(0, 0.9, 0), 0xff7a2a)]);
+  const placed = [];
+  const free = (x, z, r) => !placed.some(p => dist2(x, z, p.x, p.z) < (r + p.r) ** 2);
+  const lists = new Map();
+  const put = (geo, x, z, w, d, a, extraY = 0) => {
+    if (!lists.has(geo)) lists.set(geo, []);
+    lists.get(geo).push([x, groundY(x, z, w, d, a) + extraY, z, a]);
+    placed.push({ x, z, r: Math.max(w, d) / 2 + 1 });
+  };
+  const tryPut = (geo, w, d, cx, cz, r0, r1, test, n) => {
+    for (let k = 0, got = 0; k < n * 40 && got < n; k++) {
+      const ang = rnd() * Math.PI * 2, rr = r0 + rnd() * (r1 - r0), x = cx + Math.sin(ang) * rr, z = cz + Math.cos(ang) * rr;
+      if (Math.abs(x) > MAP_HALF - 10 || Math.abs(z) > MAP_HALF - 10 || !free(x, z, Math.max(w, d) / 2) || !test(x, z)) continue;
+      const a = rnd() < 0.5 ? ang : ang + Math.PI / 2;
+      put(geo, x, z, w, d, a); got++;
+    }
+  };
+  const clearOf = (x, z) => !nearShow(x, z) && !nearLane(x, z, 9) && !nearHive(x, z, 70) && dist2(x, z, HQ_POS.x, HQ_POS.z) > 36 * 36 && knollH(x, z) < 3;
+  // the command post's forward yard: sandbag nests and jersey barriers on the approaches, crates, a truck or two
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + 0.2, r = 33 + (i % 2) * 4; const x = HQ_POS.x + Math.sin(a) * r, z = HQ_POS.z + Math.cos(a) * r; if (!nearLane(x, z, 5)) put(i % 3 ? bagsG : jerseyG, x, z, 4.4, 1.2, a + Math.PI / 2); }
+  tryPut(crateG, 3, 2, HQ_POS.x, HQ_POS.z, 38, 55, clearOf, 6);
+  tryPut(truckG, 2.6, 7.8, HQ_POS.x, HQ_POS.z, 40, 58, clearOf, 2);
+  tryPut(CONT[2], 12, 2.5, HQ_POS.x, HQ_POS.z, 44, 62, clearOf, 3);
+  tryPut(netG, 5, 4, HQ_POS.x, HQ_POS.z, 40, 60, clearOf, 3);
+  // SENTINEL motor pools at the staging areas: containers, trucks, HVAC, generators, burn barrels
+  for (const c of CREEP) {
+    if (c.hive) continue;
+    const ok = (x, z) => !nearLane(x, z, 8);
+    for (let i = 0; i < 4; i++) tryPut(CONT[Math.floor(rnd() * CONT.length)], 12, 2.5, c.x, c.z, 10, c.r * 0.8, ok, 1);
+    tryPut(truckG, 2.6, 7.8, c.x, c.z, 8, c.r * 0.8, ok, 2);
+    tryPut(hvacG, 5, 4, c.x, c.z, 8, c.r * 0.8, ok, 1);
+    tryPut(genG, 3.4, 7.2, c.x, c.z, 8, c.r * 0.8, ok, 1);
+    tryPut(crateG, 3, 2, c.x, c.z, 6, c.r * 0.8, ok, 3);
+    tryPut(bagsG, 4.4, 1.2, c.x, c.z, 6, c.r * 0.8, ok, 3);
+    for (let i = 0; i < 2; i++) { const a = rnd() * 6.28, x = c.x + Math.sin(a) * 9, z = c.z + Math.cos(a) * 9; put(barrelG, x, z, 1, 1, 0); SMOKE_SRC.push({ x, z, y: heightAt(x, z) + 1.1, t: rnd(), barrel: true }); }
   }
-  imD.count = k; scene.add(imD);
-  // burnt-out vehicle hulks
-  const metal = new THREE.MeshStandardMaterial({ color: 0x2b2a28, roughness: 0.75, metalness: 0.45 });
-  const rust = new THREE.MeshStandardMaterial({ color: 0x3b2a20, roughness: 0.95, metalness: 0.1 });
-  const hullG = mergeG([new THREE.BoxGeometry(4.2, 1.3, 7).translate(0, 0.9, 0), new THREE.BoxGeometry(3.6, 0.9, 3.4).translate(0, 1.9, -0.6),
-    new THREE.CylinderGeometry(0.22, 0.28, 4, 8).rotateX(Math.PI / 2 - 0.25).translate(0.2, 2.3, 2.4), new THREE.BoxGeometry(1.1, 1.0, 7.4).translate(-2.4, 0.6, 0), new THREE.BoxGeometry(1.1, 1.0, 7.4).translate(2.4, 0.6, 0)]);
-  const debrisG = mergeG([new THREE.BoxGeometry(2.4, 0.3, 1.6).rotateZ(0.4).translate(3, 0.3, 1), new THREE.BoxGeometry(1.2, 0.25, 2).rotateY(0.7).translate(-3.2, 0.2, -2.5), new THREE.BoxGeometry(0.8, 0.8, 0.8).rotateY(0.3).translate(1.5, 0.4, -4)]);
-  const imH = new THREE.InstancedMesh(hullG, metal, 20), imR = new THREE.InstancedMesh(debrisG, rust, 20);
-  imH.castShadow = imR.castShadow = true; imH.receiveShadow = true;
-  k = 0;
-  for (let i = 0; i < 200 && k < 18; i++) {
-    const a = rnd() * 6.28, r = 70 + rnd() * (MAP_HALF - 90);
-    const x = HQ_POS.x + Math.sin(a) * r, z = HQ_POS.z + Math.cos(a) * r;
-    if (Math.abs(x) > MAP_HALF - 30 || Math.abs(z) > MAP_HALF - 30) continue;
-    partM(_m1, x, heightAt(x, z) - 0.3, z, (rnd() - 0.5) * 0.25, rnd() * 6.28, (rnd() - 0.5) * 0.3);
-    imH.setMatrixAt(k, _m1); imR.setMatrixAt(k, _m1); k++;
-    if (k % 3 === 1) SMOKE_SRC.push({ x, z, y: heightAt(x, z) + 2.2, t: rnd() });
+  // the rest of the valley: abandoned kit and old observation posts out in the grass
+  const far = (x, z) => clearOf(x, z) && dist2(x, z, HQ_POS.x, HQ_POS.z) > 70 * 70;
+  tryPut(CONT[0], 12, 2.5, 0, 0, 60, MAP_HALF, far, 6); tryPut(CONT[1], 12, 2.5, 0, 0, 60, MAP_HALF, far, 4); tryPut(CONT[3], 12, 2.5, 0, 0, 60, MAP_HALF, far, 4);
+  tryPut(truckG, 2.6, 7.8, 0, 0, 60, MAP_HALF, far, 5);
+  tryPut(crateG, 3, 2, 0, 0, 40, MAP_HALF, far, 26);
+  tryPut(netG, 5, 4, 0, 0, 60, MAP_HALF, far, 7);
+  tryPut(bagsG, 4.4, 1.2, 0, 0, 50, MAP_HALF, far, 14);
+  tryPut(jerseyG, 3.6, 0.8, 0, 0, 50, MAP_HALF, far, 12);
+  tryPut(hvacG, 5, 4, 0, 0, 80, MAP_HALF, far, 3);
+  for (const [geo, L] of lists) {
+    const im = new THREE.InstancedMesh(geo, VC, L.length); im.castShadow = true; im.receiveShadow = true;
+    L.forEach(([x, y, z, a], i) => { partM(_m1, x, y, z, 0, a, 0); im.setMatrixAt(i, _m1); });
+    scene.add(im);
   }
-  imH.count = imR.count = k; scene.add(imH, imR);
-  // tank traps ringing the firebase, with gaps on the lanes
-  const trapG = mergeG([new THREE.BoxGeometry(0.25, 0.25, 2.6).rotateX(0.75), new THREE.BoxGeometry(0.25, 0.25, 2.6).rotateX(-0.75), new THREE.BoxGeometry(2.6, 0.25, 0.25).rotateZ(0.75)]).translate(0, 0.9, 0);
-  const imT = new THREE.InstancedMesh(trapG, metal, 80); imT.castShadow = true;
-  k = 0;
-  for (let i = 0; i < 80; i++) {
-    const a = i / 80 * Math.PI * 2, r = 60 + Math.sin(i * 1.7) * 3;
-    const x = HQ_POS.x + Math.sin(a) * r, z = HQ_POS.z + Math.cos(a) * r;
-    if (nearLane(x, z, 9) || i % 7 === 0) continue;
-    partM(_m1, x, heightAt(x, z), z, 0, a + rnd(), 0);
-    imT.setMatrixAt(k++, _m1);
-  }
-  imT.count = k; scene.add(imT);
 }
 // persistent smoke columns from wrecks + drifting ash / embers near the camera
 function updateAmbient(dt) {
+  GRASS.wind.value += dt;
   for (const s of SMOKE_SRC) {
-    if (dist2(s.x, s.z, CAM.x, CAM.z) > 320 * 320) continue;
-    s.t += dt * (QUALITY.level >= 2 ? 5 : 2.5);
+    if (dist2(s.x, s.z, CAM.x, CAM.z) > 240 * 240) continue;
+    s.t += dt * (QUALITY.level >= 2 ? 3 : 1.5);
     while (s.t > 1) {
       s.t -= 1;
-      SMOKE.spawn(s.x + rand(-0.8, 0.8), s.y, s.z + rand(-0.8, 0.8), rand(0.3, 1.2), rand(2.2, 3.6), rand(-0.4, 0.4), rand(5, 8), rand(1.5, 2.5), rand(7, 11), COL.smokeD, COL.smoke, 0.5, -0.05, 0.08);
-      if (Math.random() < 0.4) FX.spawn(s.x + rand(-1, 1), s.y - 0.5, s.z + rand(-1, 1), rand(-0.5, 0.5), rand(1, 3), rand(-0.5, 0.5), rand(0.5, 1), rand(0.8, 1.6), 0.2, COL.fire, COL.fire2, 0.8);
+      SMOKE.spawn(s.x + rand(-0.3, 0.3), s.y + 0.3, s.z + rand(-0.3, 0.3), rand(-0.2, 0.4), rand(1.2, 2.2), rand(-0.3, 0.3), rand(2, 3.5), rand(0.6, 1.2), rand(3, 5), COL.smokeD, COL.smoke, 0.35, -0.05, 0.08);
+      if (Math.random() < 0.8) FX.spawn(s.x + rand(-0.3, 0.3), s.y, s.z + rand(-0.3, 0.3), rand(-0.3, 0.3), rand(1.5, 3.5), rand(-0.3, 0.3), rand(0.6, 1.2), rand(0.25, 0.45), 0.15, COL.fire, COL.fire2, 0.9);
     }
   }
-  // night air: fireflies and moths drifting low, the odd wisp of ground mist (as NightWatch's atmofx)
-  const n = QUALITY.level >= 2 ? 2 : 1;
-  for (let i = 0; i < n; i++) if (Math.random() < 0.55) {
-    const x = CAM.x + rand(-CAM.dist, CAM.dist), z = CAM.z + rand(-CAM.dist * 0.8, CAM.dist * 0.5);
-    if (Math.random() < 0.45) FX.spawn(x, heightAt(x, z) + rand(0.5, 3.5), z, rand(-0.5, 0.5), rand(-0.1, 0.3), rand(-0.5, 0.5), rand(2.5, 5), 0.22, 0.12, COL.firefly, COL.firefly2, 0.95);
-    else SMOKE.spawn(x, heightAt(x, z) + rand(0.4, 2.5), z, rand(0.3, 1.0), rand(-0.05, 0.08), rand(-0.3, 0.3), rand(6, 10), rand(4, 7), rand(7, 11), COL.mist, COL.mist2, 0.16, -0.01, 0.02);
+  // night air: fireflies low over the grass, moths round the lamps, dust motes, wisps of ground mist
+  const n = QUALITY.level >= 2 ? 4 : 2, R = CAM.dist * 1.1;
+  for (let i = 0; i < n; i++) {
+    const x = CAM.x + rand(-R, R), z = CAM.z + rand(-R * 0.8, R * 0.6), gy = heightAt(x, z);
+    const r = Math.random();
+    if (r < 0.45) FX.spawn(x, gy + rand(0.4, 3), z, rand(-0.6, 0.6), rand(-0.15, 0.35), rand(-0.6, 0.6), rand(2, 4.5), rand(0.18, 0.3), 0.1, COL.firefly, COL.firefly2, 0.95);
+    else if (r < 0.62) FX.spawn(x, gy + rand(1, 8), z, rand(0.2, 0.8), rand(-0.1, 0.1), rand(-0.3, 0.3), rand(4, 7), 0.12, 0.08, COL.mote, COL.mist, 0.5);
+    else if (r < 0.8) SMOKE.spawn(x, gy + rand(0.3, 1.8), z, rand(0.3, 1.0), rand(-0.05, 0.06), rand(-0.3, 0.3), rand(7, 11), rand(5, 8), rand(8, 12), COL.mist, COL.mist2, 0.14, -0.01, 0.02);
+  }
+  for (let k = 0; k < (QUALITY.level >= 2 ? 2 : 1); k++) {
+    const L = LIGHT_POOLS[Math.floor(Math.random() * LIGHT_POOLS.length)];
+    if (!L || dist2(L.x, L.z, CAM.x, CAM.z) > R * R * 1.5 || Math.random() < 0.4) continue;
+    const a = rand(0, 6.28), y = heightAt(L.x, L.z) + rand(6.5, 9);
+    FX.spawn(L.x + Math.sin(a) * 1.2, y, L.z + Math.cos(a) * 1.2, Math.cos(a) * 1.8, rand(-0.6, 0.6), -Math.sin(a) * 1.8, rand(0.8, 1.6), 0.16, 0.08, COL.moth, COL.mote, 0.9);
   }
 }
 
@@ -2052,15 +2257,15 @@ function techifyHiveGround() {
     for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(i * w, 0); g.lineTo(i * w, S); g.stroke(); g.beginPath(); g.moveTo(0, i * w); g.lineTo(S, i * w); g.stroke(); }
   });
   panel.wrapS = panel.wrapT = THREE.RepeatWrapping; panel.repeat.set(14, 14); panel.colorSpace = THREE.SRGBColorSpace;
-  const R = 74, size = R * 2 + 10;
+  const R = 52, size = R * 2 + 10;
   // trim + channels painted in platform space (one texture over the whole octagon)
   const deco = (glow) => tex((g, S) => {
     g.fillStyle = '#000'; g.fillRect(0, 0, S, S);
     const c = S / 2, k = S / size, oct = (r) => { g.beginPath(); for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8; g.lineTo(c + Math.cos(a) * r * k, c + Math.sin(a) * r * k); } };
     g.lineWidth = glow ? 2.5 : 8;
     g.strokeStyle = glow ? '#5fd8ff' : '#fff';
-    if (glow) { for (const r of [24, 46]) { oct(r); g.stroke(); } for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8; g.beginPath(); g.moveTo(c + Math.cos(a) * 24 * k, c + Math.sin(a) * 24 * k); g.lineTo(c + Math.cos(a) * (R - 6) * k, c + Math.sin(a) * (R - 6) * k); g.stroke(); } }
-    else { oct(R - 2.5); g.stroke(); oct(35); g.stroke(); }
+    if (glow) { for (const r of [17, 33]) { oct(r); g.stroke(); } for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8; g.beginPath(); g.moveTo(c + Math.cos(a) * 17 * k, c + Math.sin(a) * 17 * k); g.lineTo(c + Math.cos(a) * (R - 6) * k, c + Math.sin(a) * (R - 6) * k); g.stroke(); } }
+    else { oct(R - 2.5); g.stroke(); oct(25); g.stroke(); }
   }, 1024);
   const alpha = tex((g, S) => { g.fillStyle = '#000'; g.fillRect(0, 0, S, S); const c = S / 2, k = S / size; g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8; g.lineTo(c + Math.cos(a) * R * k, c + Math.sin(a) * R * k); } g.fill(); }, 1024);
   const geo = new THREE.PlaneGeometry(size, size, 80, 80); geo.rotateX(-Math.PI / 2);
@@ -2087,7 +2292,7 @@ function techifyHiveGround() {
   const imP = new THREE.InstancedMesh(postG, stdMat(0x2a2d33, 0.4, 0.6), 24), imL = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.36), glowMat(0xff2a4a, 2), 24);
   imP.castShadow = true;
   for (let i = 0; i < 24; i++) {
-    const a = i / 24 * Math.PI * 2, x = HIVE_POS.x + Math.sin(a) * 76, z = HIVE_POS.z + Math.cos(a) * 76;
+    const a = i / 24 * Math.PI * 2, x = HIVE_POS.x + Math.sin(a) * 54, z = HIVE_POS.z + Math.cos(a) * 54;
     partM(_m1, x, heightAt(x, z), z); imP.setMatrixAt(i, _m1);
     partM(_m1, x, heightAt(x, z) + 3.7, z); imL.setMatrixAt(i, _m1);
   }
@@ -2334,7 +2539,7 @@ let FX, TR;
 const C = (h) => new THREE.Color(h);
 const COL = { fire: C(0xffb04a), fire2: C(0xff4a10), smoke: C(0x4d4945), smokeD: C(0x25221f), dust: C(0x77777a), dust2: C(0x505054), flash: C(0xfff0c0),
   plasma: C(0xff2a6d), plasma2: C(0x6a0a24), bio: C(0xff4a3a), bio2: C(0x6a1a10), purple: C(0x30e0ff), purple2: C(0x0a4a5a), blood: C(0x3a0a10), white: C(0xffffff), cyan: C(0x46d3ff),
-  firefly: C(0xd8ff70), firefly2: C(0x6a8a20), mist: C(0x2a3442), mist2: C(0x161c26), vapor: C(0xe8f0ff), vapor2: C(0x8aa0c0) };
+  firefly: C(0xd8ff70), firefly2: C(0x6a8a20), mist: C(0x2a3442), mist2: C(0x161c26), mote: C(0x8fa4b8), moth: C(0xf0e6c8), vapor: C(0xe8f0ff), vapor2: C(0x8aa0c0) };
 let SMOKE;
 function initFX() {
   FX = new Particles(4000, true);
@@ -2546,6 +2751,7 @@ function initStructMats() {
   SMAT.ghost = new THREE.MeshStandardMaterial({ color: 0x30e0ff, transparent: true, opacity: 0.18, depthWrite: false, emissive: 0x30e0ff, emissiveIntensity: 0.4 });
   SMAT.sandbag = celMat(0x857a62);
   SMAT.window = new THREE.MeshBasicMaterial({ color: 0x8fdcff });
+  SMAT.gravel = celMat(0x3b3d3e);
 }
 function M(geo, mat, x = 0, y = 0, z = 0, ry = 0) {
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; return m;
@@ -2586,18 +2792,27 @@ function sandbags(g, r, a0, a1, y = 0.6) {
     for (let k = 0; k < 2; k++) g.add(M(rbox(1.15, 0.42, 0.62, 0.15, 1), SMAT.sandbag, Math.sin(a + k * 0.02) * r, y + k * 0.4, Math.cos(a + k * 0.02) * r, a + Math.PI / 2 + (k ? 0.08 : 0)));
   }
 }
-function buildHQModel() {
+// Scale: bases are compact and units big (Running With Rifles proportions rather than Hell Pods').
+// shrink() wraps a built model in a scaled group, keeping its animated parts and muzzle points.
+const BASE_K = 0.6, MOD_K = 0.72, TUR_K = 0.8;
+function shrink(g, k) {
+  const o = new THREE.Group(); g.scale.setScalar(k); o.add(g); o.userData = g.userData;
+  if (g.userData.muzzles) o.userData.muzzles = g.userData.muzzles.map(v => v.clone().multiplyScalar(k));
+  return o;
+}
+function buildHQModel() { return shrink(buildHQModelFull(), BASE_K); }
+function buildHQModelFull() {
   const g = new THREE.Group();
   // octagonal gravel-and-concrete pad with amber hazard edging
-  g.add(M(new THREE.CylinderGeometry(31, 33, 1.6, 8), SMAT.concreteD, 0, 0.2, 0, Math.PI / 8));
-  g.add(M(new THREE.CylinderGeometry(26, 26.5, 0.3, 8), SMAT.concrete, 0, 1.1, 0, Math.PI / 8));
+  // a low gravel-and-concrete hardstand, flush with the ground, amber hazard paint at the edge
+  g.add(M(new THREE.CylinderGeometry(27, 27.6, 0.9, 8), SMAT.gravel, 0, 0.75, 0, Math.PI / 8));
   for (let i = 0; i < 8; i++) {
     const a = i * Math.PI / 4;
-    g.add(M(new THREE.BoxGeometry(4, 0.35, 0.6), SMAT.hazard, Math.sin(a) * 30.5, 1.05, Math.cos(a) * 30.5, a));
+    g.add(M(new THREE.BoxGeometry(4, 0.12, 0.6), SMAT.hazard, Math.sin(a) * 26.2, 1.22, Math.cos(a) * 26.2, a));
   }
   // the ops block: two storeys of dark concrete, cyan-lit ops windows, a roof parapet
   g.add(M(rbox(17, 7.5, 17, 0.6, 2), SMAT.metal, 0, 4.9, 0));
-  g.add(M(rbox(18.2, 1.0, 18.2, 0.3, 2), SMAT.metalD, 0, 1.7, 0));
+  g.add(M(rbox(18.2, 1.0, 18.2, 0.3, 2), SMAT.metalD, 0, 1.6, 0));
   g.add(M(rbox(17.6, 0.7, 17.6, 0.2, 1), SMAT.concreteD, 0, 8.9, 0));
   for (let i = 0; i < 4; i++) {
     const a = i * Math.PI / 2;
@@ -2644,7 +2859,8 @@ function buildHQModel() {
   return bakeStatic(g, [dish, beacon]);
 }
 
-function moduleModel(type) {
+function moduleModel(type) { return shrink(moduleModelFull(type), MOD_K); }
+function moduleModelFull(type) {
   const g = new THREE.Group();
   g.add(M(new THREE.CylinderGeometry(5.2, 5.4, 0.5, 6), SMAT.concreteD, 0, 0.25, 0));
   if (type === 'depot') {
@@ -2717,7 +2933,8 @@ function moduleModel(type) {
   return bakeStatic(g, g.userData.spin || []);
 }
 
-function turretModel(type) {
+function turretModel(type) { return shrink(turretModelFull(type), TUR_K); }
+function turretModelFull(type) {
   const g = new THREE.Group();
   g.add(M(new THREE.CylinderGeometry(3.4, 3.8, 0.8, 10), SMAT.concreteD, 0, 0.4, 0));
   const ring = M(new THREE.TorusGeometry(3.1, 0.55, 6, 16), SMAT.sandbag, 0, 1.0, 0); ring.rotation.x = Math.PI / 2; ring.scale.z = 1.2; g.add(ring);
@@ -2758,8 +2975,8 @@ function turretModel(type) {
 let BASE;      // the HQ structure entity
 const BASES = [];   // the HQ plus any outposts (Skirmish expansions); each has its own slots and sockets
 function slotCount(b) { return b === BASE ? TIERS[BASE.tier].slots : (b.ready ? b.nSlots : 0); }
-const MODULE_SLOT_R = 21;
-const TURRET_SOCKET_R = 44;
+const MODULE_SLOT_R = 13.5;
+const TURRET_SOCKET_R = 28;
 // the firebase sits ~35 degrees off the compass grid so it reads at an angle (Halo Wars / SC2 style)
 const BASE_ROT = 0.62;
 function slotPos(i) { const a = Math.PI / 8 + i * Math.PI / 4 + Math.PI + BASE_ROT; return { x: HQ_POS.x + Math.sin(a) * MODULE_SLOT_R, z: HQ_POS.z + Math.cos(a) * MODULE_SLOT_R, a }; }
@@ -2780,25 +2997,25 @@ function makeStructure(kind, x, z, hp, radius, team = TEAM_P) {
 
 function initBase() {
   const y = heightAt(HQ_POS.x, HQ_POS.z);
-  const model = buildHQModel(); model.position.set(HQ_POS.x, y - 0.4, HQ_POS.z); model.rotation.y = BASE_ROT; scene.add(model);
+  const model = buildHQModel(); model.position.set(HQ_POS.x, y - 0.5, HQ_POS.z); model.rotation.y = BASE_ROT; scene.add(model);
   // the compound's own sodium light: warm against the cold moon, so the post reads as the one lit place in the valley
-  const sodium = new THREE.PointLight(0xffa258, 420, 110, 1.6); sodium.position.set(HQ_POS.x + 8, y + 34, HQ_POS.z + 10); scene.add(sodium);
-  BASE = makeStructure('hq', HQ_POS.x, HQ_POS.z, TIERS[0].hp, 16);
+  const sodium = new THREE.PointLight(0xffa258, 140, 70, 1.6); sodium.position.set(HQ_POS.x + 5, y + 24, HQ_POS.z + 6); scene.add(sodium);
+  BASE = makeStructure('hq', HQ_POS.x, HQ_POS.z, TIERS[0].hp, 10);
   BASE.members[0].y = 6;
   BASE.model = model; BASE.tier = 0; BASE.tierBuild = null;
   BASE.slots = []; BASE.sockets = [];
   for (let i = 0; i < 7; i++) {
     const p = slotPos(i);
-    const plate = M(new THREE.CylinderGeometry(5, 5, 0.12, 6), SMAT.ghost, p.x, y + 1.3, p.z);
+    const plate = M(new THREE.CylinderGeometry(3.7, 3.7, 0.12, 6), SMAT.ghost, p.x, y + 1.3, p.z);
     plate.castShadow = false; scene.add(plate);
     BASE.slots.push({ i, x: p.x, z: p.z, a: p.a, type: null, build: 0, buildTime: 0, model: null, plate, research: null });
   }
   for (let i = 0; i < 4; i++) {
     const p = socketPos(i);
     const sy = heightAt(p.x, p.z);
-    const plate = M(new THREE.CylinderGeometry(3.4, 3.6, 0.5, 10), SMAT.concreteD, p.x, sy + 0.1, p.z); scene.add(plate);
+    const plate = M(new THREE.CylinderGeometry(2.7, 2.9, 0.5, 10), SMAT.concreteD, p.x, sy + 0.1, p.z); scene.add(plate);
     (BASE.extra = BASE.extra || []).push(plate);
-    const ring = M(new THREE.RingGeometry(3.6, 3.9, 32).rotateX(-Math.PI / 2), SMAT.ghost, p.x, sy + 0.4, p.z); scene.add(ring);
+    const ring = M(new THREE.RingGeometry(2.9, 3.15, 32).rotateX(-Math.PI / 2), SMAT.ghost, p.x, sy + 0.4, p.z); scene.add(ring);
     BASE.sockets.push({ i, x: p.x, z: p.z, a: p.a, type: null, build: 0, buildTime: 0, model: null, ring, turret: null });
   }
   for (const s of [...BASE.slots, ...BASE.sockets]) s.base = BASE;
@@ -3042,7 +3259,7 @@ function dropOutpost(site) {
   if (G.supply < OUTPOST.cost) return say('Insufficient supply.', true);
   G.supply -= OUTPOST.cost;
   const y = heightAt(site.x, site.z), rot = rand(0, Math.PI * 2);
-  const model = buildHQModel(); model.scale.setScalar(0.62); model.rotation.y = rot; model.position.set(site.x, y - 0.3 + 160, site.z); scene.add(model);
+  const model = buildHQModel(); model.scale.setScalar(0.7); model.rotation.y = rot; model.position.set(site.x, y - 0.3 + 160, site.z); scene.add(model);
   const b = makeStructure('outpost', site.x, site.z, OUTPOST.hp, 10);
   Object.assign(b, { model, site, nSlots: OUTPOST.slots, dropT: 0, ready: false, dropping: true, gy: y - 0.3, slots: [], sockets: [], extra: [] });
   b.members[0].y = 4;
@@ -3202,7 +3419,7 @@ function canDeployBunker(x, z, quiet) {
   if (!G.research.bunkers) return fail('Research Fortified Positions at the Armory first.');
   if (BUNKERS.filter(b => b.alive).length >= BUNKER.max) return fail(`Bunker limit reached (${BUNKER.max}).`);
   if (G.supply < BUNKER.cost) return fail('Insufficient supply.');
-  if (dist2(x, z, BASE.x, BASE.z) < 40 * 40) return fail('Too close to the command post.');
+  if (dist2(x, z, BASE.x, BASE.z) < 26 * 26) return fail('Too close to the command post.');
   for (const s of STRUCTS) if (s.alive && dist2(x, z, s.x, s.z) < (s.radius + 6) ** 2) return fail('Too close to another structure.');
   return true;
 }
@@ -3435,10 +3652,10 @@ function makeSquad(def, team, x, z, dir = Math.PI) {
   const s = {
     id: ++SQUAD_ID, def, team, x, z, tx: x, tz: z, ax: x, az: z, dir, hpPer: def.hp, count: def.count, members: [],
     order: 'idle', target: null, engage: null, lastHit: -99, xp: 0, rank: 0, selected: false, air: !!def.air, alive: true,
-    cand: [], scan: 0, fragCd: 0, reinCd: 0, grenCd: rand(4, 10), panic: 0, radius: def.spacing * 1.3, path: null,
+    cand: [], scan: 0, fragCd: 0, reinCd: 0, grenCd: rand(4, 10), panic: 0, radius: def.spacing * spaceK() * 1.3, path: null,
   };
   s.hp = s.hpPer * s.count;
-  const offs = formation(def.count, def.spacing);
+  const offs = formation(def.count, def.spacing * spaceK());
   for (let i = 0; i < def.count; i++) {
     const m = makeMember(s, i, offs[i]);
     const c = Math.cos(dir), sn = Math.sin(dir);
@@ -3732,7 +3949,7 @@ function memberFire(s, m) {
 function fireWeapon(s, m, W, t, v) {
   m.shots = ((m.shots || 0) + 1) & 0x7fff; m.lastW = W; m.fair = !!t.air; s.lastShot = G.time;
   m.cd = W.cd * rand(0.85, 1.15); m.recoil = 1; m.aimT = 1.4; m.fx = v.x; m.fz = v.z;
-  const sc = s.def.scale || 1;
+  const sc = (s.def.scale || 1) * visK();
   const h = (MUZ_H[s.def.rig] || 1) * sc;
   const fy = Math.sin(m.yaw), fz = Math.cos(m.yaw);
   const mx = m.x + fy * 0.6 * sc, my = m.y + h, mz = m.z + fz * 0.6 * sc;
@@ -4214,8 +4431,8 @@ function separateSquads(dt) {
     // keep ground units off the HQ footprint
     if (!a.air && BASE.alive) {
       const d = Math.sqrt(dist2(a.x, a.z, BASE.x, BASE.z));
-      if (d < 24 && d > 0.01) { a.x = BASE.x + (a.x - BASE.x) / d * 24; a.z = BASE.z + (a.z - BASE.z) / d * 24; }
-      if (HIVEST.on) { const h = Math.sqrt(dist2(a.x, a.z, HIVE_POS.x, HIVE_POS.z)); if (h < 17 && h > 0.01) { a.x = HIVE_POS.x + (a.x - HIVE_POS.x) / h * 17; a.z = HIVE_POS.z + (a.z - HIVE_POS.z) / h * 17; } }
+      if (d < 15 && d > 0.01) { a.x = BASE.x + (a.x - BASE.x) / d * 15; a.z = BASE.z + (a.z - BASE.z) / d * 15; }
+      if (HIVEST.on) { const h = Math.sqrt(dist2(a.x, a.z, HIVE_POS.x, HIVE_POS.z)); if (h < 12 && h > 0.01) { a.x = HIVE_POS.x + (a.x - HIVE_POS.x) / h * 12; a.z = HIVE_POS.z + (a.z - HIVE_POS.z) / h * 12; } }
     }
   }
 }
@@ -4228,7 +4445,7 @@ function renderUnits() {
   for (const k in RIGS) RIGS[k].begin();
   for (const s of SQUADS) {
     const rig = RIGS[s.def.rig];
-    const sc = s.def.scale || 1;
+    const sc = (s.def.scale || 1) * visK();
     const fogged = s.team === TEAM_E;
     if (fogged && !s.spotted && G.running && s.alive && s.members.some(m => m.alive && !m.hidden && fowVisible(m.x, m.z))) { s.spotted = true; NW_SPOT.push(s); }
     for (const m of s.members) {
@@ -4250,7 +4467,7 @@ function renderUnits() {
       _p.set(m.x, y, m.z); _s.set(sc * sxz, sc * sy, sc * sxz);
       _m2.compose(_p, _q, _s);
       ANIM.atint = PLAYER_COL[s.owner || 0]; ANIM.ptint = NET.role === 'solo' && !SPLIT.on ? PLATE_COL : PAULD_COL[s.owner || 0];
-      ANIM.idx = m.i; ANIM.moving = m.alive ? m.moving : 0; ANIM.walk = m.walk; ANIM.aim = m.alive ? m.aim : 0; ANIM.recoil = m.recoil; ANIM.bank = m.bank;
+      ANIM.idx = m.i; ANIM.sid = s.id; ANIM.moving = m.alive ? m.moving : 0; ANIM.walk = m.walk; ANIM.aim = m.alive ? m.aim : 0; ANIM.recoil = m.recoil; ANIM.bank = m.bank;
       ANIM.weapon = m.aim > 0.3 && m.tmSquad && m.tmSquad.air && m.weapons[0] === 'aa' ? 'aa' : (m.weapons[0] === 'aa' && !(m.tmSquad && m.tmSquad.air) ? m.weapons[1] : m.weapons[0]);
       if (m.aim > 0.3 && m.lastW && m.lastW._k !== 'aa' && m.weapons.includes(m.lastW._k)) ANIM.weapon = m.lastW._k;
       ANIM.weapon = WEAPON_LOOK[ANIM.weapon] || ANIM.weapon;
@@ -4264,7 +4481,7 @@ function renderUnits() {
       _d.set(p.tx - p.sx, p.ty - p.sy, p.tz - p.sz).normalize();
       _q.setFromUnitVectors(DOWN, _d);
     } else { _e.set(p.tilt.x, p.yaw, p.tilt.z, 'YXZ'); _q.setFromEuler(_e); }
-    _p.set(p.x, p.y, p.z); const ps = p.scale || 1; _s.set(ps, ps, ps);
+    _p.set(p.x, p.y, p.z); const ps = (p.scale || 1) * (G.gameMode === 'specops' ? 1 : 1.3); _s.set(ps, ps, ps);
     _mBase.compose(_p, _q, _s);
     ANIM.heat = p.landed ? p.heat : 1; ANIM.open = p.open; ANIM.fall = p.landed ? 1 : Math.min(1, p.t / p.dur);
     pr.push(_mBase, ANIM);
@@ -4311,7 +4528,8 @@ function initAscMats() {
   HM.portal = new THREE.MeshStandardMaterial({ color: 0x061418, emissive: 0x30e0ff, emissiveIntensity: 1.5, transparent: true, opacity: 0.75, side: THREE.DoubleSide });
   HM.crystal = new THREE.MeshStandardMaterial({ color: 0x3a0810, emissive: 0xff2a4a, emissiveIntensity: 1.5, roughness: 0.15, metalness: 0.3, flatShading: true });
 }
-function ascCoreModel() {
+function ascCoreModel() { return shrink(ascCoreModelFull(), 0.72); }
+function ascCoreModelFull() {
   const g = new THREE.Group();
   const tiers = [[17, 3.2], [13.5, 3.2], [10, 3.4], [6.5, 3.6]];
   let y = 0;
@@ -4326,7 +4544,8 @@ function ascCoreModel() {
   g.userData = { orb, ring };
   return bakeStatic(g, [orb, ring]);
 }
-function ascModuleModel(type) {
+function ascModuleModel(type) { return shrink(ascModuleModelFull(type), 0.75); }
+function ascModuleModelFull(type) {
   const g = new THREE.Group();
   g.add(hM(new THREE.CylinderGeometry(5.6, 6, 1, 8), HM.metalD, 0, 0.4, 0, 0, Math.PI / 8, 0));
   g.add(hM(new THREE.CylinderGeometry(5.7, 5.7, 0.2, 8, 1, true), HM.gold, 0, 0.95, 0, 0, Math.PI / 8, 0));
@@ -4349,7 +4568,8 @@ function ascModuleModel(type) {
   }
   return bakeStatic(g);
 }
-function ascTowerModel(type) {
+function ascTowerModel(type) { return shrink(ascTowerModelFull(type), 0.85); }
+function ascTowerModelFull(type) {
   const g = new THREE.Group();
   g.add(hM(new THREE.CylinderGeometry(3.2, 3.5, 0.8, 8), HM.metalD, 0, 0.4, 0, 0, Math.PI / 8, 0));
   g.add(hM(new THREE.CylinderGeometry(0.8, 1.2, 4.2, 6), HM.metal, 0, 2.6, 0));
@@ -4375,7 +4595,8 @@ function ascTowerModel(type) {
 }
 // the SENTINEL core: a data-center tower, dark office glass storeys with lit windows, a rooftop plant deck,
 // red aviation lights. `orb` is the rooftop beacon (it pulses).
-function hiveCoreModel() {
+function hiveCoreModel() { return shrink(hiveCoreModelFull(), 0.68); }
+function hiveCoreModelFull() {
   const g = new THREE.Group();
   g.add(hM(new THREE.CylinderGeometry(17, 18, 1.2, 8), HM.flesh, 0, 0, 0, 0, Math.PI / 8, 0));
   g.add(hM(new THREE.BoxGeometry(16, 4.5, 14), HM.chitinL, 0, 2.6, 0));                 // lobby
@@ -4400,7 +4621,8 @@ function hiveCoreModel() {
   g.userData = { orb };
   return bakeStatic(g, [orb]);
 }
-function hiveModuleModel(type) {
+function hiveModuleModel(type) { return shrink(hiveModuleModelFull(type), 0.75); }
+function hiveModuleModelFull(type) {
   const g = new THREE.Group();
   g.add(hM(new THREE.CylinderGeometry(6, 6.3, 0.5, 8), HM.flesh, 0, 0.1, 0, 0, Math.PI / 8, 0));
   if (type === 'well') {
@@ -4434,7 +4656,8 @@ function hiveModuleModel(type) {
   return bakeStatic(g);
 }
 // watchtowers (searchlight + gun cab on stilts) and flak nests
-function hiveTowerModel(type) {
+function hiveTowerModel(type) { return shrink(hiveTowerModelFull(type), 0.85); }
+function hiveTowerModelFull(type) {
   const g = new THREE.Group();
   g.add(hM(new THREE.CylinderGeometry(3.4, 3.6, 0.5, 8), HM.flesh, 0, 0.2, 0));
   const muzzles = [];
@@ -4477,10 +4700,10 @@ function initHive(diffKey, facKey = 'brood') {
   const core = makeStructure('hive', HIVE_POS.x, HIVE_POS.z, FAC.core.hp, FAC.core.radius, TEAM_E);
   core.name = FAC.core.name;
   core.members[0].y = y + 8; core.model = FAC_KEY === 'ascendancy' ? ascCoreModel() : hiveCoreModel(); core.model.position.set(HIVE_POS.x, y, HIVE_POS.z); core.model.rotation.y = 0.45; scene.add(core.model);
-  { const fl = new THREE.PointLight(0xdfe8ff, 380, 120, 1.6); fl.position.set(HIVE_POS.x - 10, y + 40, HIVE_POS.z + 6); scene.add(fl); }
+  { const fl = new THREE.PointLight(0xdfe8ff, 260, 85, 1.6); fl.position.set(HIVE_POS.x - 7, y + 28, HIVE_POS.z + 4); scene.add(fl); }
   HIVEST.core = core; STRUCTS.push(core);
-  for (let i = 0; i < 8; i++) HIVEST.slots.push({ ...hiveSlotPos(i, 8, 32), s: null });
-  for (let i = 0; i < 6; i++) HIVEST.towers.push({ ...hiveSlotPos(i + 0.5, 6, 54), s: null });
+  for (let i = 0; i < 8; i++) HIVEST.slots.push({ ...hiveSlotPos(i, 8, 23), s: null });
+  for (let i = 0; i < 6; i++) HIVEST.towers.push({ ...hiveSlotPos(i + 0.5, 6, 38), s: null });
   if (FAC_KEY === 'ascendancy') { techifyHiveGround(); buildMinimapBg(); }
   // the hive starts with a well, a brood chamber and two spine spitters facing the firebase
   hiveBuild('well', true); hiveBuild('brood', true);
@@ -5483,7 +5706,7 @@ function soMinimap(c) {
 
 // ===== 70_input.js =====
 // ---------- camera ----------
-const CAM = { x: HQ_POS.x, z: HQ_POS.z - 30, dist: 150, pitch: 0.95, shake: 0, minD: 45, maxD: 260, yaw: 0, tilt: 0 };
+const CAM = { x: HQ_POS.x, z: HQ_POS.z - 30, dist: 150, pitch: 0.95, shake: 0, minD: 30, maxD: 240, yaw: 0, tilt: 0, ir: false };
 // convert a screen-space pan (right / down) into world movement for the current camera heading
 function camPan(baseX, baseZ, sx, sy) {
   const c = Math.cos(CAM.yaw), s = Math.sin(CAM.yaw);
@@ -5594,10 +5817,16 @@ function pickBaseThing(cx, cy, tight = false) {
 let SELECTION = [];
 const GROUPS = {};
 let SEL_BASE = null; // null | {kind:'hq'|'slot'|'socket', i}
+let SELECTION_PREV = [];
 function setSelection(list, add = false) {
   if (!add) { for (const s of SELECTION) s.selected = false; SELECTION = []; }
+  const before = new Set(SELECTION_PREV);
   for (const s of list) if (s.alive && s.team === TEAM_P && !SELECTION.includes(s)) { SELECTION.push(s); s.selected = true; }
   if (list.length) SEL_BASE = null;
+  // a freshly picked team answers on the net
+  const fresh = SELECTION.find(s => !before.has(s) && (s.owner || 0) === G.me && !s.isStruct);
+  if (fresh && G.running) nwVoice('select', { s: fresh });
+  SELECTION_PREV = SELECTION.slice();
   UI.dirty = true;
 }
 function selectBase(thing) { setSelection([]); SEL_BASE = thing || { kind: 'hq' }; UI.dirty = true; sfx('click'); }
@@ -5618,7 +5847,7 @@ function issueMove(x, z, amove) {
   if (!list.length) return;
   act('move', { ids: list.map(s => s.id), x, z, amove });
   MARKS.push({ x, z, t: 0, c: amove ? '#ff2a4a' : '#30e0ff' });
-  nwVoice(amove ? 'attack' : 'move');
+  nwVoice(amove ? 'attack' : 'move', { s: list[0] });
   if (Math.random() < 0.25) radio(amove ? ['Moving to engage.', 'Weapons free, advancing.', 'Hunting.'][Math.floor(rand(0, 3))] : ['Copy, moving.', 'On the way.', 'Roger that.', 'Relocating.'][Math.floor(rand(0, 4))]);
 }
 function doMove(list, x, z, amove) {
@@ -5639,10 +5868,10 @@ function issueAttack(t) {
   const list = myOrders(); if (!list.length) return;
   act('attack', { ids: list.map(s => s.id), t: t.id });
   MARKS.push({ x: t.x, z: t.z, t: 0, c: '#ff2a4a' });
-  nwVoice('attack');
+  nwVoice('attack', { s: list[0] });
   if (Math.random() < 0.3) radio(['Target acquired.', 'Engaging!', 'Light \'em up!'][Math.floor(rand(0, 3))]);
 }
-function stopSelection() { const list = myOrders(); if (list.length) { act('stop', { ids: list.map(s => s.id) }); nwVoice('hold'); } }
+function stopSelection() { const list = myOrders(); if (list.length) { act('stop', { ids: list.map(s => s.id) }); nwVoice('hold', { s: list[0] }); } }
 function enterBunker(b) { const list = myOrders().filter(s => s.def === UNITS.odst); if (!list.length) return false; act('enter', { ids: list.map(s => s.id), b: b.id }); MARKS.push({ x: b.x, z: b.z, t: 0, c: '#30e0ff' }); nwVoice('garrison'); return true; }
 
 // ---------- modes ----------
@@ -5919,6 +6148,7 @@ addEventListener('keydown', e => {
     case 'e': beginLance(); break;
     case 'b': beginBunker(); break;
     case 'z': beginVehicle('drone'); break;
+    case 'i': toggleIR(); break;
     case 'v': beginVehicle('tank'); break;
     case 'u': if (SEL_BASE && SEL_BASE.kind === 'bunker') act('unload', { b: SEL_BASE.b.id }); break;
     case 'h': selectBase({ kind: 'hq' }); CAM.x = BASE.x; CAM.z = BASE.z - 20; break;
@@ -6075,6 +6305,7 @@ $('btnQuit').onclick = () => location.reload();
 $('tbPause').onclick = () => { G.paused = !G.paused; banner(G.paused ? 'PAUSED' : '', G.paused ? 'Tap pause again to resume' : '', G.paused ? 1e9 : 0); };
 $('modeTip').onclick = () => setMode(null);
 $('tbCompass').onclick = () => { CAM.yaw = 0; CAM.tilt = 0; sfx('click'); };
+$('tbIR').onclick = () => toggleIR();
 $('btnBase').onclick = () => { selectBase({ kind: 'hq' }); CAM.x = BASE.x; CAM.z = BASE.z - 20; };
 
 function fmt(n) { return Math.floor(n).toLocaleString(); }
@@ -6352,7 +6583,7 @@ function drawOverlay(dt) {
     let cx = 0, cz = 0, cy = 0;
     for (const m of vis) { cx += m.x; cz += m.z; cy = Math.max(cy, m.y); }
     cx /= vis.length; cz /= vis.length;
-    const hTop = s.air ? 2 : (s.def.rig === 'warden' ? 3.1 : s.def.rig === 'beast' ? 3.3 : 2.5) * (s.def.scale || 1);
+    const hTop = s.air ? 2 : (s.def.rig === 'warden' ? 3.1 : s.def.rig === 'beast' ? 3.3 : 2.5) * (s.def.scale || 1) * visK();
     const p = toScreen(cx, cy + hTop, cz);
     if (!p.vis || !inView(p)) continue;
     const damaged = s.hp < s.count * s.hpPer - 0.5;
@@ -6680,7 +6911,7 @@ function updateSelRings() {
     cx /= k; cz /= k;
     let r = 0;
     for (const m of s.members) if (m.alive && !m.hidden) r = Math.max(r, Math.sqrt(dist2(m.x, m.z, cx, cz)));
-    add(cx, cz, r + 0.9 * (s.def.scale || 1) * (s.def.rig === 'warden' || s.def.rig === 'beast' ? 1.8 : 1) + (s.air ? 2.5 : 0), col);
+    add(cx, cz, r + 0.9 * (s.def.scale || 1) * visK() * (s.def.rig === 'warden' || s.def.rig === 'beast' ? 1.8 : 1) + (s.air ? 2.5 : 0), col);
   };
   for (const s of SELECTION) squadRing(s, canCtrl(s) ? RING_COL.sel : RING_COL.ally);
   if (MS.hoverSquad && MS.hoverSquad.alive && !MS.hoverSquad.selected) squadRing(MS.hoverSquad, MS.hoverSquad.team === TEAM_E ? RING_COL.enemy : RING_COL.own);
@@ -7037,7 +7268,7 @@ function guestPresent(dt) {
 function shotFx(s, m, wkey, fx, fz, air) {
   const W = WEAPONS[wkey]; if (!W) return;
   m.recoil = 1;
-  const sc = s.def.scale || 1, h = (MUZ_H[s.def.rig] || 1) * sc;
+  const sc = (s.def.scale || 1) * visK(), h = (MUZ_H[s.def.rig] || 1) * sc;
   const fy = Math.sin(m.yaw), fzz = Math.cos(m.yaw);
   const mx = m.x + fy * 0.6 * sc, my = m.y + h, mz = m.z + fzz * 0.6 * sc;
   const ty = heightAt(fx, fz) + (air ? 11 : 1.1);
@@ -7185,7 +7416,7 @@ function enableSplit() {
   // fresh copies of the dynamic panels (they're rebuilt per view)
   for (const id of ['cmd', 'soRoster', 'radio']) { const e = v1.querySelector('#' + id); if (e) e.innerHTML = ''; }
   document.body.appendChild(v1);
-  for (const [v, n, c] of [[v0, 1, '#e9a23b'], [v1, 2, '#5ab4ff']]) {
+  for (const [v, n, c] of [[v0, 1, '#f2b35b'], [v1, 2, '#30e0ff']]) {
     const t = document.createElement('div'); t.className = 'tag-p'; t.textContent = `PLAYER ${n}`; t.style.setProperty('--pc', c); v.appendChild(t);
   }
   SPLIT.roots = [v0, v1];
@@ -7198,7 +7429,7 @@ function enableSplit() {
   bindMinimap(mm1, 1);
   for (const [id, mode, panel] of BAY_BINDS) bindDropButton(v1.querySelector('#' + id), 1, mode, panel);
   document.body.classList.add('split', 'coop');
-  setPlayerColors(PLAYER_COL[0].getHex(), 0x3fa0ff);
+  setPlayerColors(PLAYER_COL[0].getHex(), 0x30e0ff);
   onResize();
 }
 // each HUD copy is a full player screen, turned to face its end of the tablet
@@ -7228,6 +7459,7 @@ function renderSplit(dt) {
     if (G.running) updateSelRings();
     const y = innerHeight - r.y - r.h;
     renderer.setViewport(r.x, y, r.w, r.h); renderer.setScissor(r.x, y, r.w, r.h); renderer.setScissorTest(true);
+    irPrep();
     composer.render();
     renderer.setScissorTest(false);
     if (!G.running) continue;
@@ -7248,7 +7480,7 @@ if (/[?&]split\b/.test(location.search)) document.body.classList.add('allowSplit
 $('btnSplit').onclick = () => {
   SPLIT.want = !SPLIT.want;
   $('btnSplit').classList.toggle('active', SPLIT.want);
-  $('splitTxt').textContent = SPLIT.want ? 'On: lay the tablet flat between you and pick a mode. Each half faces its own end.' : 'Two players, one tablet';
+  $('splitTxt').textContent = SPLIT.want ? 'On: lay the tablet flat between you (or sit across the screen) and pick a mode. Each half faces its own end, like a chess board.' : 'Two players, one screen, face to face like a chess board';
   sfx('click');
 };
 
@@ -7303,8 +7535,8 @@ function menuCamera(now) {
   if (camera.near !== 0.1) { camera.near = 0.1; camera.updateProjectionMatrix(); }
   const right = { x: Math.cos(a), z: -Math.sin(a) };
   const off = innerWidth > innerHeight * 1.6 ? 2.6 : innerWidth > innerHeight * 1.2 ? 1.7 : 0.4;   // push the squad to the right of the menu on wide screens
-  camera.position.set(c.x + Math.sin(a) * 9.5, y + 2.6, c.z + Math.cos(a) * 9.5);
-  camera.lookAt(c.x - right.x * off, y + 1.0, c.z - right.z * off);
+  camera.position.set(c.x + Math.sin(a) * 15, y + 4.2, c.z + Math.cos(a) * 15);
+  camera.lookAt(c.x - right.x * off * 1.5, y + 1.6, c.z - right.z * off * 1.5);
   SKY.position.copy(camera.position);
 }
 applyQuality();
@@ -7327,9 +7559,9 @@ function startGame(mode, diff, fac) {
   camera.near = 2; camera.updateProjectionMatrix();
   G.running = true;
   fowPass.uniforms.uOn.value = 1; FOW.t = 0;
-  CAM.x = HQ_POS.x; CAM.z = HQ_POS.z - 25; CAM.zoomT = 150; CAM.yaw = 0; CAM.tilt = 0;
+  CAM.x = HQ_POS.x; CAM.z = HQ_POS.z - 25; CAM.zoomT = 105; CAM.yaw = 0; CAM.tilt = 0;
   if (SPLIT.on) for (const v of SPLIT.views) Object.assign(v.cam, { yaw: 0, tilt: 0 });
-  splitStartCams(HQ_POS.x, HQ_POS.z - 25, 165);
+  splitStartCams(HQ_POS.x, HQ_POS.z - 25, 120);
   if (mode === 'specops') {
     G.nextWaveT = Infinity;
     document.body.classList.add('specops');
@@ -7460,6 +7692,7 @@ function frame(now) {
   frameN++;
   if (!G.paused && !SO_NAV) updateAmbient(dt);
   updateFXObjects(simDt || (G.running ? 0 : dt));
+  irPrep();
   composer.render();
   if (G.running && G.gameMode === 'specops') { renderFeed(dt); if (!G.paused) updateSOHud(); }
   if (G.running) { drawOverlay(dt); updateHUD(dt); drawMinimap(dt); }

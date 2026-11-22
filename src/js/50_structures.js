@@ -18,6 +18,7 @@ function initStructMats() {
   SMAT.ghost = new THREE.MeshStandardMaterial({ color: 0x30e0ff, transparent: true, opacity: 0.18, depthWrite: false, emissive: 0x30e0ff, emissiveIntensity: 0.4 });
   SMAT.sandbag = celMat(0x857a62);
   SMAT.window = new THREE.MeshBasicMaterial({ color: 0x8fdcff });
+  SMAT.gravel = celMat(0x3b3d3e);
 }
 function M(geo, mat, x = 0, y = 0, z = 0, ry = 0) {
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; return m;
@@ -58,18 +59,27 @@ function sandbags(g, r, a0, a1, y = 0.6) {
     for (let k = 0; k < 2; k++) g.add(M(rbox(1.15, 0.42, 0.62, 0.15, 1), SMAT.sandbag, Math.sin(a + k * 0.02) * r, y + k * 0.4, Math.cos(a + k * 0.02) * r, a + Math.PI / 2 + (k ? 0.08 : 0)));
   }
 }
-function buildHQModel() {
+// Scale: bases are compact and units big (Running With Rifles proportions rather than Hell Pods').
+// shrink() wraps a built model in a scaled group, keeping its animated parts and muzzle points.
+const BASE_K = 0.6, MOD_K = 0.72, TUR_K = 0.8;
+function shrink(g, k) {
+  const o = new THREE.Group(); g.scale.setScalar(k); o.add(g); o.userData = g.userData;
+  if (g.userData.muzzles) o.userData.muzzles = g.userData.muzzles.map(v => v.clone().multiplyScalar(k));
+  return o;
+}
+function buildHQModel() { return shrink(buildHQModelFull(), BASE_K); }
+function buildHQModelFull() {
   const g = new THREE.Group();
   // octagonal gravel-and-concrete pad with amber hazard edging
-  g.add(M(new THREE.CylinderGeometry(31, 33, 1.6, 8), SMAT.concreteD, 0, 0.2, 0, Math.PI / 8));
-  g.add(M(new THREE.CylinderGeometry(26, 26.5, 0.3, 8), SMAT.concrete, 0, 1.1, 0, Math.PI / 8));
+  // a low gravel-and-concrete hardstand, flush with the ground, amber hazard paint at the edge
+  g.add(M(new THREE.CylinderGeometry(27, 27.6, 0.9, 8), SMAT.gravel, 0, 0.75, 0, Math.PI / 8));
   for (let i = 0; i < 8; i++) {
     const a = i * Math.PI / 4;
-    g.add(M(new THREE.BoxGeometry(4, 0.35, 0.6), SMAT.hazard, Math.sin(a) * 30.5, 1.05, Math.cos(a) * 30.5, a));
+    g.add(M(new THREE.BoxGeometry(4, 0.12, 0.6), SMAT.hazard, Math.sin(a) * 26.2, 1.22, Math.cos(a) * 26.2, a));
   }
   // the ops block: two storeys of dark concrete, cyan-lit ops windows, a roof parapet
   g.add(M(rbox(17, 7.5, 17, 0.6, 2), SMAT.metal, 0, 4.9, 0));
-  g.add(M(rbox(18.2, 1.0, 18.2, 0.3, 2), SMAT.metalD, 0, 1.7, 0));
+  g.add(M(rbox(18.2, 1.0, 18.2, 0.3, 2), SMAT.metalD, 0, 1.6, 0));
   g.add(M(rbox(17.6, 0.7, 17.6, 0.2, 1), SMAT.concreteD, 0, 8.9, 0));
   for (let i = 0; i < 4; i++) {
     const a = i * Math.PI / 2;
@@ -116,7 +126,8 @@ function buildHQModel() {
   return bakeStatic(g, [dish, beacon]);
 }
 
-function moduleModel(type) {
+function moduleModel(type) { return shrink(moduleModelFull(type), MOD_K); }
+function moduleModelFull(type) {
   const g = new THREE.Group();
   g.add(M(new THREE.CylinderGeometry(5.2, 5.4, 0.5, 6), SMAT.concreteD, 0, 0.25, 0));
   if (type === 'depot') {
@@ -189,7 +200,8 @@ function moduleModel(type) {
   return bakeStatic(g, g.userData.spin || []);
 }
 
-function turretModel(type) {
+function turretModel(type) { return shrink(turretModelFull(type), TUR_K); }
+function turretModelFull(type) {
   const g = new THREE.Group();
   g.add(M(new THREE.CylinderGeometry(3.4, 3.8, 0.8, 10), SMAT.concreteD, 0, 0.4, 0));
   const ring = M(new THREE.TorusGeometry(3.1, 0.55, 6, 16), SMAT.sandbag, 0, 1.0, 0); ring.rotation.x = Math.PI / 2; ring.scale.z = 1.2; g.add(ring);
@@ -230,8 +242,8 @@ function turretModel(type) {
 let BASE;      // the HQ structure entity
 const BASES = [];   // the HQ plus any outposts (Skirmish expansions); each has its own slots and sockets
 function slotCount(b) { return b === BASE ? TIERS[BASE.tier].slots : (b.ready ? b.nSlots : 0); }
-const MODULE_SLOT_R = 21;
-const TURRET_SOCKET_R = 44;
+const MODULE_SLOT_R = 13.5;
+const TURRET_SOCKET_R = 28;
 // the firebase sits ~35 degrees off the compass grid so it reads at an angle (Halo Wars / SC2 style)
 const BASE_ROT = 0.62;
 function slotPos(i) { const a = Math.PI / 8 + i * Math.PI / 4 + Math.PI + BASE_ROT; return { x: HQ_POS.x + Math.sin(a) * MODULE_SLOT_R, z: HQ_POS.z + Math.cos(a) * MODULE_SLOT_R, a }; }
@@ -252,25 +264,25 @@ function makeStructure(kind, x, z, hp, radius, team = TEAM_P) {
 
 function initBase() {
   const y = heightAt(HQ_POS.x, HQ_POS.z);
-  const model = buildHQModel(); model.position.set(HQ_POS.x, y - 0.4, HQ_POS.z); model.rotation.y = BASE_ROT; scene.add(model);
+  const model = buildHQModel(); model.position.set(HQ_POS.x, y - 0.5, HQ_POS.z); model.rotation.y = BASE_ROT; scene.add(model);
   // the compound's own sodium light: warm against the cold moon, so the post reads as the one lit place in the valley
-  const sodium = new THREE.PointLight(0xffa258, 420, 110, 1.6); sodium.position.set(HQ_POS.x + 8, y + 34, HQ_POS.z + 10); scene.add(sodium);
-  BASE = makeStructure('hq', HQ_POS.x, HQ_POS.z, TIERS[0].hp, 16);
+  const sodium = new THREE.PointLight(0xffa258, 140, 70, 1.6); sodium.position.set(HQ_POS.x + 5, y + 24, HQ_POS.z + 6); scene.add(sodium);
+  BASE = makeStructure('hq', HQ_POS.x, HQ_POS.z, TIERS[0].hp, 10);
   BASE.members[0].y = 6;
   BASE.model = model; BASE.tier = 0; BASE.tierBuild = null;
   BASE.slots = []; BASE.sockets = [];
   for (let i = 0; i < 7; i++) {
     const p = slotPos(i);
-    const plate = M(new THREE.CylinderGeometry(5, 5, 0.12, 6), SMAT.ghost, p.x, y + 1.3, p.z);
+    const plate = M(new THREE.CylinderGeometry(3.7, 3.7, 0.12, 6), SMAT.ghost, p.x, y + 1.3, p.z);
     plate.castShadow = false; scene.add(plate);
     BASE.slots.push({ i, x: p.x, z: p.z, a: p.a, type: null, build: 0, buildTime: 0, model: null, plate, research: null });
   }
   for (let i = 0; i < 4; i++) {
     const p = socketPos(i);
     const sy = heightAt(p.x, p.z);
-    const plate = M(new THREE.CylinderGeometry(3.4, 3.6, 0.5, 10), SMAT.concreteD, p.x, sy + 0.1, p.z); scene.add(plate);
+    const plate = M(new THREE.CylinderGeometry(2.7, 2.9, 0.5, 10), SMAT.concreteD, p.x, sy + 0.1, p.z); scene.add(plate);
     (BASE.extra = BASE.extra || []).push(plate);
-    const ring = M(new THREE.RingGeometry(3.6, 3.9, 32).rotateX(-Math.PI / 2), SMAT.ghost, p.x, sy + 0.4, p.z); scene.add(ring);
+    const ring = M(new THREE.RingGeometry(2.9, 3.15, 32).rotateX(-Math.PI / 2), SMAT.ghost, p.x, sy + 0.4, p.z); scene.add(ring);
     BASE.sockets.push({ i, x: p.x, z: p.z, a: p.a, type: null, build: 0, buildTime: 0, model: null, ring, turret: null });
   }
   for (const s of [...BASE.slots, ...BASE.sockets]) s.base = BASE;

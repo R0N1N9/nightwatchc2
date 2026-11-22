@@ -44,10 +44,10 @@ function makeSquad(def, team, x, z, dir = Math.PI) {
   const s = {
     id: ++SQUAD_ID, def, team, x, z, tx: x, tz: z, ax: x, az: z, dir, hpPer: def.hp, count: def.count, members: [],
     order: 'idle', target: null, engage: null, lastHit: -99, xp: 0, rank: 0, selected: false, air: !!def.air, alive: true,
-    cand: [], scan: 0, fragCd: 0, reinCd: 0, grenCd: rand(4, 10), panic: 0, radius: def.spacing * 1.3, path: null,
+    cand: [], scan: 0, fragCd: 0, reinCd: 0, grenCd: rand(4, 10), panic: 0, radius: def.spacing * spaceK() * 1.3, path: null,
   };
   s.hp = s.hpPer * s.count;
-  const offs = formation(def.count, def.spacing);
+  const offs = formation(def.count, def.spacing * spaceK());
   for (let i = 0; i < def.count; i++) {
     const m = makeMember(s, i, offs[i]);
     const c = Math.cos(dir), sn = Math.sin(dir);
@@ -341,7 +341,7 @@ function memberFire(s, m) {
 function fireWeapon(s, m, W, t, v) {
   m.shots = ((m.shots || 0) + 1) & 0x7fff; m.lastW = W; m.fair = !!t.air; s.lastShot = G.time;
   m.cd = W.cd * rand(0.85, 1.15); m.recoil = 1; m.aimT = 1.4; m.fx = v.x; m.fz = v.z;
-  const sc = s.def.scale || 1;
+  const sc = (s.def.scale || 1) * visK();
   const h = (MUZ_H[s.def.rig] || 1) * sc;
   const fy = Math.sin(m.yaw), fz = Math.cos(m.yaw);
   const mx = m.x + fy * 0.6 * sc, my = m.y + h, mz = m.z + fz * 0.6 * sc;
@@ -823,8 +823,8 @@ function separateSquads(dt) {
     // keep ground units off the HQ footprint
     if (!a.air && BASE.alive) {
       const d = Math.sqrt(dist2(a.x, a.z, BASE.x, BASE.z));
-      if (d < 24 && d > 0.01) { a.x = BASE.x + (a.x - BASE.x) / d * 24; a.z = BASE.z + (a.z - BASE.z) / d * 24; }
-      if (HIVEST.on) { const h = Math.sqrt(dist2(a.x, a.z, HIVE_POS.x, HIVE_POS.z)); if (h < 17 && h > 0.01) { a.x = HIVE_POS.x + (a.x - HIVE_POS.x) / h * 17; a.z = HIVE_POS.z + (a.z - HIVE_POS.z) / h * 17; } }
+      if (d < 15 && d > 0.01) { a.x = BASE.x + (a.x - BASE.x) / d * 15; a.z = BASE.z + (a.z - BASE.z) / d * 15; }
+      if (HIVEST.on) { const h = Math.sqrt(dist2(a.x, a.z, HIVE_POS.x, HIVE_POS.z)); if (h < 12 && h > 0.01) { a.x = HIVE_POS.x + (a.x - HIVE_POS.x) / h * 12; a.z = HIVE_POS.z + (a.z - HIVE_POS.z) / h * 12; } }
     }
   }
 }
@@ -837,7 +837,7 @@ function renderUnits() {
   for (const k in RIGS) RIGS[k].begin();
   for (const s of SQUADS) {
     const rig = RIGS[s.def.rig];
-    const sc = s.def.scale || 1;
+    const sc = (s.def.scale || 1) * visK();
     const fogged = s.team === TEAM_E;
     if (fogged && !s.spotted && G.running && s.alive && s.members.some(m => m.alive && !m.hidden && fowVisible(m.x, m.z))) { s.spotted = true; NW_SPOT.push(s); }
     for (const m of s.members) {
@@ -859,7 +859,7 @@ function renderUnits() {
       _p.set(m.x, y, m.z); _s.set(sc * sxz, sc * sy, sc * sxz);
       _m2.compose(_p, _q, _s);
       ANIM.atint = PLAYER_COL[s.owner || 0]; ANIM.ptint = NET.role === 'solo' && !SPLIT.on ? PLATE_COL : PAULD_COL[s.owner || 0];
-      ANIM.idx = m.i; ANIM.moving = m.alive ? m.moving : 0; ANIM.walk = m.walk; ANIM.aim = m.alive ? m.aim : 0; ANIM.recoil = m.recoil; ANIM.bank = m.bank;
+      ANIM.idx = m.i; ANIM.sid = s.id; ANIM.moving = m.alive ? m.moving : 0; ANIM.walk = m.walk; ANIM.aim = m.alive ? m.aim : 0; ANIM.recoil = m.recoil; ANIM.bank = m.bank;
       ANIM.weapon = m.aim > 0.3 && m.tmSquad && m.tmSquad.air && m.weapons[0] === 'aa' ? 'aa' : (m.weapons[0] === 'aa' && !(m.tmSquad && m.tmSquad.air) ? m.weapons[1] : m.weapons[0]);
       if (m.aim > 0.3 && m.lastW && m.lastW._k !== 'aa' && m.weapons.includes(m.lastW._k)) ANIM.weapon = m.lastW._k;
       ANIM.weapon = WEAPON_LOOK[ANIM.weapon] || ANIM.weapon;
@@ -873,7 +873,7 @@ function renderUnits() {
       _d.set(p.tx - p.sx, p.ty - p.sy, p.tz - p.sz).normalize();
       _q.setFromUnitVectors(DOWN, _d);
     } else { _e.set(p.tilt.x, p.yaw, p.tilt.z, 'YXZ'); _q.setFromEuler(_e); }
-    _p.set(p.x, p.y, p.z); const ps = p.scale || 1; _s.set(ps, ps, ps);
+    _p.set(p.x, p.y, p.z); const ps = (p.scale || 1) * (G.gameMode === 'specops' ? 1 : 1.3); _s.set(ps, ps, ps);
     _mBase.compose(_p, _q, _s);
     ANIM.heat = p.landed ? p.heat : 1; ANIM.open = p.open; ANIM.fall = p.landed ? 1 : Math.min(1, p.t / p.dur);
     pr.push(_mBase, ANIM);

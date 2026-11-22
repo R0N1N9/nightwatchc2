@@ -138,6 +138,7 @@ $('btnQuit').onclick = () => location.reload();
 $('tbPause').onclick = () => { G.paused = !G.paused; banner(G.paused ? 'PAUSED' : '', G.paused ? 'Tap pause again to resume' : '', G.paused ? 1e9 : 0); };
 $('modeTip').onclick = () => setMode(null);
 $('tbCompass').onclick = () => { CAM.yaw = 0; CAM.tilt = 0; sfx('click'); };
+$('tbIR').onclick = () => toggleIR();
 $('btnBase').onclick = () => { selectBase({ kind: 'hq' }); CAM.x = BASE.x; CAM.z = BASE.z - 20; };
 
 function fmt(n) { return Math.floor(n).toLocaleString(); }
@@ -415,7 +416,7 @@ function drawOverlay(dt) {
     let cx = 0, cz = 0, cy = 0;
     for (const m of vis) { cx += m.x; cz += m.z; cy = Math.max(cy, m.y); }
     cx /= vis.length; cz /= vis.length;
-    const hTop = s.air ? 2 : (s.def.rig === 'warden' ? 3.1 : s.def.rig === 'beast' ? 3.3 : 2.5) * (s.def.scale || 1);
+    const hTop = s.air ? 2 : (s.def.rig === 'warden' ? 3.1 : s.def.rig === 'beast' ? 3.3 : 2.5) * (s.def.scale || 1) * visK();
     const p = toScreen(cx, cy + hTop, cz);
     if (!p.vis || !inView(p)) continue;
     const damaged = s.hp < s.count * s.hpPer - 0.5;
@@ -743,7 +744,7 @@ function updateSelRings() {
     cx /= k; cz /= k;
     let r = 0;
     for (const m of s.members) if (m.alive && !m.hidden) r = Math.max(r, Math.sqrt(dist2(m.x, m.z, cx, cz)));
-    add(cx, cz, r + 0.9 * (s.def.scale || 1) * (s.def.rig === 'warden' || s.def.rig === 'beast' ? 1.8 : 1) + (s.air ? 2.5 : 0), col);
+    add(cx, cz, r + 0.9 * (s.def.scale || 1) * visK() * (s.def.rig === 'warden' || s.def.rig === 'beast' ? 1.8 : 1) + (s.air ? 2.5 : 0), col);
   };
   for (const s of SELECTION) squadRing(s, canCtrl(s) ? RING_COL.sel : RING_COL.ally);
   if (MS.hoverSquad && MS.hoverSquad.alive && !MS.hoverSquad.selected) squadRing(MS.hoverSquad, MS.hoverSquad.team === TEAM_E ? RING_COL.enemy : RING_COL.own);

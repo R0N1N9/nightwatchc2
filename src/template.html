@@ -280,8 +280,7 @@ body.specops #top,body.specops #drop,body.specops #cmd{display:none!important}
 /* ---------- split screen (two players on one tablet) ---------- */
 .view{position:fixed;inset:0;pointer-events:none;transform:translateZ(0);z-index:3}
 .view>*{pointer-events:auto}
-#splitRow{display:none}
-body.touch #splitRow,body.allowSplit #splitRow{display:flex}
+#splitRow{display:flex}
 #btnSplit.active{box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
 #splitBar{display:none}
 body.split #splitBar{display:block;position:fixed;z-index:4;pointer-events:none;background:#07090b;box-shadow:0 0 0 1px rgba(233,162,59,.35)}
@@ -384,6 +383,17 @@ body{font-size:12px}
 #cell-subs .cur{display:inline-block;width:7px;height:12px;margin-left:2px;vertical-align:-1px;background:var(--c,#8dff9e);animation:subs-blink .8s steps(1) infinite}
 @keyframes subs-blink{50%{opacity:0}}
 body.menu #cell-subs{display:none}
+/* thermal view: the Predator feed's frame */
+#irHud{position:absolute;inset:0;pointer-events:none;display:none;font:600 11px/1.5 var(--body);color:#e8e2d8;letter-spacing:.14em;text-shadow:0 0 4px #000}
+#irHud.on{display:block}
+#irHud .br{position:absolute;width:38px;height:38px;border:2px solid rgba(232,226,216,.7)}
+#irHud .tl{left:24px;top:64px;border-right:0;border-bottom:0} #irHud .tr{right:24px;top:64px;border-left:0;border-bottom:0}
+#irHud .bl{left:24px;bottom:24px;border-right:0;border-top:0} #irHud .br2{right:24px;bottom:24px;border-left:0;border-top:0}
+#irHud .rt{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border:1px solid rgba(232,226,216,.55);border-radius:50%}
+#irHud .rt::before,#irHud .rt::after{content:"";position:absolute;background:rgba(232,226,216,.6)} #irHud .rt::before{left:-22px;right:-22px;top:31px;height:1px} #irHud .rt::after{top:-22px;bottom:-22px;left:31px;width:1px}
+#irHud .tl-t{position:absolute;left:72px;top:70px} #irHud .tr-t{position:absolute;right:72px;top:70px;text-align:right}
+#irHud .tr-t b{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff2a4a;animation:subs-blink 1s steps(1) infinite}
+#tbIR.on{box-shadow:inset 0 0 0 1px var(--accent2), inset 0 0 18px rgba(48,224,255,.25)}
 </style>
 <script type="importmap">
 {"imports":{
@@ -411,6 +421,7 @@ body.menu #cell-subs{display:none}
   <button class="btn" id="tbClear"><i data-ic="clear"></i>Clear</button>
   <button class="btn" id="tbPause"><i data-ic="pause"></i></button>
   <button class="btn" id="tbShare"><i data-ic="army"></i><span id="tbShareTxt">Share control</span></button>
+  <button class="btn" id="tbIR" title="Thermal view (I)"><span style="font-weight:700;color:var(--accent2)">IR</span></button>
   <button class="btn" id="tbCompass" title="Reset view"><span id="compassN" style="display:inline-block;font-weight:700;color:var(--accent)">N</span></button>
 </div>
 <div id="soHud">
@@ -422,6 +433,8 @@ body.menu #cell-subs{display:none}
     <div id="soBtns" class="panel"><button class="btn" id="soSupplyBtn">Supply pod<span class="key">R</span></button><button class="btn" id="soFocusBtn">Focus<span class="key">␣</span></button></div>
   </div>
 </div>
+<div id="irHud"><i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br br2"></i><div class="rt"></div>
+  <div class="tl-t">OVERWATCH ISR · FLIR · WHT HOT<br><span id="irClock"></span> · KESTREL RIDGE</div><div class="tr-t">REC <b></b><br>NFOV · 4.0×</div></div>
 <div id="banner" class="hud"></div>
 <div id="quitBox" class="hud panel"><div class="ptitle">Paused</div><button class="btn primary" id="btnResume">Resume</button><button class="btn" id="btnQuit">Quit to main menu</button><div class="small" id="quitNote"></div></div>
 <div id="radio" class="hud"></div>
@@ -482,7 +495,7 @@ body.menu #cell-subs{display:none}
       <div class="row" id="coopHostRow"><button class="btn" id="btnCoopHost">Host a game</button>
         <span id="coopCodeWrap"><span class="small">Code</span><span id="coopCode"></span><button class="btn primary dis" id="btnCoopStart">START ONSLAUGHT</button></span></div>
       <div class="row"><input id="coopInput" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="btnCoopJoin">Join</button></div>
-      <div class="row" id="splitRow"><button class="btn" id="btnSplit">Split screen · this device</button><span class="small" id="splitTxt">Two players, one tablet</span></div>
+      <div class="row" id="splitRow"><button class="btn" id="btnSplit">Split screen · this device</button><span class="small" id="splitTxt">Two players, one screen, face to face like a chess board</span></div>
       <div id="coopStatus">Host a game and send your friend the code, or type theirs to join. Best with the stronger device hosting.</div>
     </div>
     <div class="seg-ctl">Graphics
@@ -504,7 +517,7 @@ body.menu #cell-subs{display:none}
       <b>Ctrl+1-9</b> set group · <b>1-9</b> recall<br>
       <b>Arrows / edges / middle drag</b> pan · <b>wheel</b> zoom<br>
       <b>Touch:</b> tap · drag squads · hold to ring-select · pinch zoom · twist rotate · 2-finger drag tilt<br>
-      <b>[ ]</b> rotate · <b>, .</b> tilt · <b>N</b> button resets<br>
+      <b>[ ]</b> rotate · <b>, .</b> tilt · <b>N</b> button resets · <b>I</b> IR thermal view<br>
       <b>Space</b> focus · <b>Tab</b> army · <b>P</b> pause
     </div>
   </div>

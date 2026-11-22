@@ -31,7 +31,7 @@ function canDeployBunker(x, z, quiet) {
   if (!G.research.bunkers) return fail('Research Fortified Positions at the Armory first.');
   if (BUNKERS.filter(b => b.alive).length >= BUNKER.max) return fail(`Bunker limit reached (${BUNKER.max}).`);
   if (G.supply < BUNKER.cost) return fail('Insufficient supply.');
-  if (dist2(x, z, BASE.x, BASE.z) < 40 * 40) return fail('Too close to the command post.');
+  if (dist2(x, z, BASE.x, BASE.z) < 26 * 26) return fail('Too close to the command post.');
   for (const s of STRUCTS) if (s.alive && dist2(x, z, s.x, s.z) < (s.radius + 6) ** 2) return fail('Too close to another structure.');
   return true;
 }

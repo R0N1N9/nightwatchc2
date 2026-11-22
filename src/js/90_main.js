@@ -48,8 +48,8 @@ function menuCamera(now) {
   if (camera.near !== 0.1) { camera.near = 0.1; camera.updateProjectionMatrix(); }
   const right = { x: Math.cos(a), z: -Math.sin(a) };
   const off = innerWidth > innerHeight * 1.6 ? 2.6 : innerWidth > innerHeight * 1.2 ? 1.7 : 0.4;   // push the squad to the right of the menu on wide screens
-  camera.position.set(c.x + Math.sin(a) * 9.5, y + 2.6, c.z + Math.cos(a) * 9.5);
-  camera.lookAt(c.x - right.x * off, y + 1.0, c.z - right.z * off);
+  camera.position.set(c.x + Math.sin(a) * 15, y + 4.2, c.z + Math.cos(a) * 15);
+  camera.lookAt(c.x - right.x * off * 1.5, y + 1.6, c.z - right.z * off * 1.5);
   SKY.position.copy(camera.position);
 }
 applyQuality();
@@ -72,9 +72,9 @@ function startGame(mode, diff, fac) {
   camera.near = 2; camera.updateProjectionMatrix();
   G.running = true;
   fowPass.uniforms.uOn.value = 1; FOW.t = 0;
-  CAM.x = HQ_POS.x; CAM.z = HQ_POS.z - 25; CAM.zoomT = 150; CAM.yaw = 0; CAM.tilt = 0;
+  CAM.x = HQ_POS.x; CAM.z = HQ_POS.z - 25; CAM.zoomT = 105; CAM.yaw = 0; CAM.tilt = 0;
   if (SPLIT.on) for (const v of SPLIT.views) Object.assign(v.cam, { yaw: 0, tilt: 0 });
-  splitStartCams(HQ_POS.x, HQ_POS.z - 25, 165);
+  splitStartCams(HQ_POS.x, HQ_POS.z - 25, 120);
   if (mode === 'specops') {
     G.nextWaveT = Infinity;
     document.body.classList.add('specops');
@@ -205,6 +205,7 @@ function frame(now) {
   frameN++;
   if (!G.paused && !SO_NAV) updateAmbient(dt);
   updateFXObjects(simDt || (G.running ? 0 : dt));
+  irPrep();
   composer.render();
   if (G.running && G.gameMode === 'specops') { renderFeed(dt); if (!G.paused) updateSOHud(); }
   if (G.running) { drawOverlay(dt); updateHUD(dt); drawMinimap(dt); }

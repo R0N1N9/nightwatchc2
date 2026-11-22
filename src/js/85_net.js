@@ -328,7 +328,7 @@ function guestPresent(dt) {
 function shotFx(s, m, wkey, fx, fz, air) {
   const W = WEAPONS[wkey]; if (!W) return;
   m.recoil = 1;
-  const sc = s.def.scale || 1, h = (MUZ_H[s.def.rig] || 1) * sc;
+  const sc = (s.def.scale || 1) * visK(), h = (MUZ_H[s.def.rig] || 1) * sc;
   const fy = Math.sin(m.yaw), fzz = Math.cos(m.yaw);
   const mx = m.x + fy * 0.6 * sc, my = m.y + h, mz = m.z + fzz * 0.6 * sc;
   const ty = heightAt(fx, fz) + (air ? 11 : 1.1);

@@ -25,6 +25,8 @@ python3 -m http.server 8080      # then open http://localhost:8080
 | ![Main menu: NIGHT WATCH title, Onslaught, Skirmish and Spec Ops, the staging-area fireteam in the background](docs/screenshots/main-menu.png) | ![Command post at night: sodium-lit pad, ops block with cyan windows, uplink array, drone bay, motor pool and turrets](docs/screenshots/command-post.png) |
 | **Skirmish: SENTINEL Garrison** | **Skirmish: SENTINEL Augments** |
 | ![The Garrison compound: a data-center tower with lit office windows, helipad, barracks, titan armory and substation](docs/screenshots/skirmish-garrison-compound.png) | ![The Augment core: a hard-light temple of gunmetal, amber trim, cyan channels and red crystals](docs/screenshots/skirmish-augment-core.png) |
+| **IR thermal view** | **Split screen, face to face** |
+| ![The Predator-style thermal feed: bodies burn white-hot against a cold slate night](docs/screenshots/ir-thermal.png) | ![Split screen: each half turned to face its player, one on the thermal view](docs/screenshots/split-screen.png) |
 | **Spec Ops: Operation Cold Archive** | **NightWatch operators** |
 | ![Spec Ops inside a SENTINEL data center: dark raised floor, server racks, helmet-cam feed](docs/screenshots/spec-ops-cold-archive.png) | ![Close-up of a fireteam: hooded shooter, ball-cap spotter and helmeted assaulter in Multicam Black](docs/screenshots/operators.png) |
 
@@ -54,8 +56,15 @@ face-to-face split screen.
 
 ## Look
 
-- **Night**: a cold moon, navy haze and a starfield over Kestrel Ridge; dark meadow grass, bare tracks and
-  grey rock, stands of pines along the draws. The compounds light themselves: sodium poles round the
+- **Scale**: Running With Rifles proportions: the figures are drawn half again as big as Hell Pods'
+  troopers and the bases are compact (the command post is about 60% of a Hell Pods firebase), so the
+  fight reads at RTS height.
+- **Night**: a cold moon, navy haze and a starfield over Kestrel Ridge; green meadow grass in tufts that
+  sway in the night wind, knolls and ridges, grey rock, stands of pines along the draws with bushes and
+  fallen logs under them.
+- **NightWatch's yard clutter** everywhere: shipping containers, trucks, HVAC units, generators, crate
+  stacks, sandbag nests, jersey barriers and camo-net observation posts, all sitting level on the ground.
+  SENTINEL's staging areas are motor pools with burn barrels; the command post has a forward yard. The compounds light themselves: sodium poles round the
   command post (warm pools of light and light cones), cold floodlights on SENTINEL ground, red hazard
   beacons, fireflies and low mist drifting through the valley.
 - **Inked**: Sniper Cell's comic ink lines are drawn from the depth buffer (wherever 1/z bends:
@@ -63,6 +72,12 @@ face-to-face split screen.
   the menu switches between **Inked** and **OG** graphics, like NightWatch.
 - **Interface**: NightWatch's palette and type: near-black glass panels with cyan lines, amber buttons and
   accents, red for SENTINEL, Rajdhani headings over JetBrains Mono, and the title in white, red and cyan.
+- **IR thermal view (I, or the IR button)**: the commander's camera switches to the Predator UAV feed from
+  NightWatch: cold slate world, bodies burning orange to white, scan lines, static and rolling bands, the
+  ISR frame and reticle. Lamp light disappears (a thermal camera doesn't see it) and the operators' **IR
+  strobes** (blinking on the back of the head, each on its own rhythm) and **IR lasers** (off every
+  rifle) light up. Without it the lasers show faintly only while a team is aiming. In split screen each
+  player has their own toggle.
 - **IR marks**: each operator's armband and patch glow in their commander's colour (amber by default;
   pick another on the menu), like IR markers under night vision.
 
@@ -78,6 +93,10 @@ face-to-face split screen.
     drop, "Backup inbound on your position." as waves come in (and "Night shift's augmented. Watch the
     towers." the first time the Augments attack), "You're spotted. Fight it out." when the command post is
     hit, "You're clear." when a wave is cleared, "Intel's out. Get to the van." on victory.
+  - Every team answers when you pick it ("Eyes on.", "Got you covered.", "Camo's good.") and when you give
+    it an order: move ("Copy, moving to your mark."), attack ("Weapons free.", "Going loud."), stop ("Hold
+    position."). Acknowledgements jump the queue so they come back straight away, and each team keeps its
+    voice (Ra or Rōnin).
   - Ra and Rōnin: order acknowledgements ("Copy.", "Moving to my mark.", "Weapons free.", "Hold
     position."), contact calls with a compass bearing and range when a SENTINEL squad is first seen
     ("Multiple contacts north east, long range", "Eyes on a juggernaut west"), kill confirms ("Tango
@@ -106,7 +125,16 @@ Same as Hell Pods:
 | Arrows, screen edges, middle drag | Pan · Wheel: zoom · [ ] / , . rotate / tilt |
 | Space / Tab / P | Center on selection / select army / pause |
 
-Touch works as in Hell Pods (tap, drag squads, hold to ring-select, pinch, twist, two-finger tilt).
+Touch works as in Hell Pods (tap, drag squads, hold to ring-select, pinch, twist, two-finger tilt). **I**
+toggles the IR thermal view.
+
+## Split screen (two players, one screen, like a chess match)
+
+On the menu, **Split screen · this device** (now offered on every device, not only tablets), then pick
+any mode. Lay the tablet flat between you, or sit across the screen: each half is turned to face the
+player at its end, like a chess board. Each half has its own camera, selection, HUD, minimap, drop rack,
+population and IR toggle; in Onslaught and Skirmish you share the command post (Share control lets your
+partner order your teams), and in Spec Ops each of you stages and drops your own six operators.
 
 ## Code
 

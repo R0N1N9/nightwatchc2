@@ -160,13 +160,28 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight 
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 const gradePass = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: 0.03 }, uVig: { value: 0.25 } },
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: 0.03 }, uVig: { value: 0.25 }, uThermal: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uGrain, uVig; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime, uGrain, uVig, uThermal; uniform vec2 uRes; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
     void main(){
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       float l = dot(c, vec3(.299,.587,.114));
+      if (uThermal > .5) {
+        // the Predator feed (Sniper Cell's UAV thermal): cold slate world, warm bodies burn orange to white,
+        // with scan lines, static, rolling bands and the odd tear
+        float cold = smoothstep(0., .42, l);
+        vec3 th = mix(vec3(.02,.026,.05), vec3(.2,.22,.3), cold);
+        th = mix(th, vec3(1.25,.62,.22), smoothstep(.5, .7, l));
+        th = mix(th, vec3(1.6,1.55,1.4), smoothstep(.72, .92, l));
+        float row = floor(vUv.y * uRes.y / 3.);
+        float n = h(vec2(row, floor(uTime * 24.))) - .5, px = h(vUv * uRes + fract(uTime * 7.) * 113.) - .5;
+        float band = smoothstep(.96, 1., sin(vUv.y * 6. - uTime * 1.7));
+        float tear = step(.988, h(vec2(row * .37, floor(uTime * 8.))));
+        th += px * .07 + n * .03 + band * .05 + tear * .25 + sin(vUv.y * uRes.y * 1.5) * .02;
+        vec2 q = vUv - .5; th *= 1. - .9 * dot(q, q);
+        gl_FragColor = vec4(clamp(th, 0., 1.), 1.); return;
+      }
       c = mix(vec3(l), c, 1.08);                                  // Inked: fuller colour
       c = (c - .5) * 1.05 + .5;                                     // contrast
       c *= mix(vec3(.94,.98,1.06), vec3(1.06,1.0,.92), smoothstep(.05,.6,l)); // cool shadows, warm highlights

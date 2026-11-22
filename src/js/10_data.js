@@ -112,6 +112,10 @@ const UNITS = {
 };
 
 for (const k in UNITS) UNITS[k].key = k;
+// Drawn scale of the units (bigger figures on a tighter map, Running With Rifles style) and the matching
+// formation spacing. Spec Ops keeps them closer to life size so they still fit the data-center corridors.
+const visK = () => (typeof G !== 'undefined' && G.gameMode === 'specops' ? 1.15 : 1.55);
+const spaceK = () => (typeof G !== 'undefined' && G.gameMode === 'specops' ? 1 : 1.3);
 
 // firebase
 const TIERS = [
@@ -181,7 +185,7 @@ if (BOOT && BOOT.mode === 'skirmish') {
 const FACTIONS = {
   brood: {
     name: 'SENTINEL Garrison', short: 'Garrison', arrive: 'burrow',
-    core: { name: 'SENTINEL Core', hp: 12000, radius: 15 },
+    core: { name: 'SENTINEL Core', hp: 12000, radius: 11 },
     modules: {
       well:  { name: 'Power Substation', hp: 1800, cost: 150, time: 18 },      // income
       brood: { name: 'Barracks', hp: 2200, cost: 150, time: 20 },    // skitter broods + spitter packs
@@ -198,7 +202,7 @@ const FACTIONS = {
   },
   ascendancy: {
     name: 'SENTINEL Augments', short: 'Augments', arrive: 'warp',
-    core: { name: 'Augment Core', hp: 12000, radius: 15 },
+    core: { name: 'Augment Core', hp: 12000, radius: 11 },
     modules: {
       well:  { name: 'Server Farm', hp: 1800, cost: 150, time: 18 },
       brood: { name: 'Hard-light Gate', hp: 2200, cost: 150, time: 20 },        // thrall packs

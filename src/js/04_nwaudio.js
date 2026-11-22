@@ -44,6 +44,19 @@ function nwSay(who, text, opts = {}) {
   NWA.radio.say(who, text, !!opts.prio, !!opts.keep, !!opts.low);
 }
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
+// a team keeps its voice: even squads are Ra (shooter), odd ones Rōnin (spotter)
+const teamVoice = (s) => (s && s.id % 2 ? 'spotter' : 'shooter');
+const ORDER_LINES = new Set();
+function nwOrder(s, lines, cd) {
+  if (!NWA.radio) return;
+  if ((NWA.cd.order || 0) > 0) return;
+  NWA.cd.order = cd;
+  for (const l of lines) ORDER_LINES.add(l);
+  const R = NWA.radio;
+  R.q = R.q.filter(q => !ORDER_LINES.has(q.text));   // stale acknowledgements make way
+  let line = pick(lines); if (line === NWA.lastOrder) line = pick(lines); NWA.lastOrder = line;
+  R.say(teamVoice(s), line, true);
+}
 const opVoice = () => (Math.random() < 0.5 ? 'shooter' : 'spotter');
 // compass words for a direction from the command post (the radio calls them like NightWatch)
 function nwBearing(x, z, ox = HQ_POS.x, oz = HQ_POS.z) {
@@ -61,9 +74,11 @@ function nwVoice(ev, a = {}) {
     case 'start': nwSay('isr', 'Sniper cell, Overwatch. ISR on station.', { keep: true }); break;
     case 'startSpec': nwSay('isr', 'Target archive server, data floor up top.', { keep: true }); break;
     case 'drop': if (!NWA.dropped) { NWA.dropped = true; nwSay('isr', 'Green light. Jump.', { prio: true }); } else nwSay(opVoice(), pick(['Canopy good.', 'On the ground.']), { cd: 14, key: 'drop', chance: 0.5 }); break;
-    case 'move': nwSay(opVoice(), pick(['Copy.', 'Roger.', 'Moving to my mark.', 'Copy, moving to your mark.', 'On me.']), { cd: 5, key: 'order', low: true }); break;
-    case 'attack': nwSay(opVoice(), pick(['Weapons free.', 'On target.', 'Eyes on.', 'Marked.']), { cd: 5, key: 'order', low: true }); break;
-    case 'hold': nwSay(opVoice(), pick(['Hold position.', 'Holding fire.']), { cd: 5, key: 'order', low: true }); break;
+    // orders: the selected team answers right away (jumping the queue, replacing an older acknowledgement)
+    case 'select': nwOrder(a.s, ['Eyes on.', 'On me.', 'Roger.', 'Copy.', 'Got you covered.', "Rifle's cold and quiet.", "Camo's good.", 'Sync ready.', 'Already here.'], 2.5); break;
+    case 'move': nwOrder(a.s, ['Copy.', 'Roger.', 'Moving to my mark.', 'Copy, moving to your mark.', 'On me.', 'Copy, on its way.'], 1.2); break;
+    case 'attack': nwOrder(a.s, ['Weapons free.', 'On target.', 'Eyes on.', 'Marked.', 'Going loud.', 'Sync target, get on him.', 'Enemy marked.'], 1.2); break;
+    case 'hold': nwOrder(a.s, ['Hold position.', 'Holding fire.', 'Going quiet, stay low.'], 1.2); break;
     case 'garrison': nwSay(opVoice(), 'Set up there. Good sightline.', { cd: 10, key: 'gar' }); break;
     case 'kill': nwSay(opVoice(), pick(['Tango down.', 'X-ray down.', 'Target down.', "He's down.", 'X-ray down, confirmed.']), { cd: 10, key: 'kill', chance: 0.45, low: true }); break;
     case 'contact': {

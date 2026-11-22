@@ -33,7 +33,8 @@ function initAscMats() {
   HM.portal = new THREE.MeshStandardMaterial({ color: 0x061418, emissive: 0x30e0ff, emissiveIntensity: 1.5, transparent: true, opacity: 0.75, side: THREE.DoubleSide });
   HM.crystal = new THREE.MeshStandardMaterial({ color: 0x3a0810, emissive: 0xff2a4a, emissiveIntensity: 1.5, roughness: 0.15, metalness: 0.3, flatShading: true });
 }
-function ascCoreModel() {
+function ascCoreModel() { return shrink(ascCoreModelFull(), 0.72); }
+function ascCoreModelFull() {
   const g = new THREE.Group();
   const tiers = [[17, 3.2], [13.5, 3.2], [10, 3.4], [6.5, 3.6]];
   let y = 0;
@@ -48,7 +49,8 @@ function ascCoreModel() {
   g.userData = { orb, ring };
   return bakeStatic(g, [orb, ring]);
 }
-function ascModuleModel(type) {
+function ascModuleModel(type) { return shrink(ascModuleModelFull(type), 0.75); }
+function ascModuleModelFull(type) {
   const g = new THREE.Group();
   g.add(hM(new THREE.CylinderGeometry(5.6, 6, 1, 8), HM.metalD, 0, 0.4, 0, 0, Math.PI / 8, 0));
   g.add(hM(new THREE.CylinderGeometry(5.7, 5.7, 0.2, 8, 1, true), HM.gold, 0, 0.95, 0, 0, Math.PI / 8, 0));
@@ -71,7 +73,8 @@ function ascModuleModel(type) {
   }
   return bakeStatic(g);
 }
-function ascTowerModel(type) {
+function ascTowerModel(type) { return shrink(ascTowerModelFull(type), 0.85); }
+function ascTowerModelFull(type) {
   const g = new THREE.Group();
   g.add(hM(new THREE.CylinderGeometry(3.2, 3.5, 0.8, 8), HM.metalD, 0, 0.4, 0, 0, Math.PI / 8, 0));
   g.add(hM(new THREE.CylinderGeometry(0.8, 1.2, 4.2, 6), HM.metal, 0, 2.6, 0));
@@ -97,7 +100,8 @@ function ascTowerModel(type) {
 }
 // the SENTINEL core: a data-center tower, dark office glass storeys with lit windows, a rooftop plant deck,
 // red aviation lights. `orb` is the rooftop beacon (it pulses).
-function hiveCoreModel() {
+function hiveCoreModel() { return shrink(hiveCoreModelFull(), 0.68); }
+function hiveCoreModelFull() {
   const g = new THREE.Group();
   g.add(hM(new THREE.CylinderGeometry(17, 18, 1.2, 8), HM.flesh, 0, 0, 0, 0, Math.PI / 8, 0));
   g.add(hM(new THREE.BoxGeometry(16, 4.5, 14), HM.chitinL, 0, 2.6, 0));                 // lobby
@@ -122,7 +126,8 @@ function hiveCoreModel() {
   g.userData = { orb };
   return bakeStatic(g, [orb]);
 }
-function hiveModuleModel(type) {
+function hiveModuleModel(type) { return shrink(hiveModuleModelFull(type), 0.75); }
+function hiveModuleModelFull(type) {
   const g = new THREE.Group();
   g.add(hM(new THREE.CylinderGeometry(6, 6.3, 0.5, 8), HM.flesh, 0, 0.1, 0, 0, Math.PI / 8, 0));
   if (type === 'well') {
@@ -156,7 +161,8 @@ function hiveModuleModel(type) {
   return bakeStatic(g);
 }
 // watchtowers (searchlight + gun cab on stilts) and flak nests
-function hiveTowerModel(type) {
+function hiveTowerModel(type) { return shrink(hiveTowerModelFull(type), 0.85); }
+function hiveTowerModelFull(type) {
   const g = new THREE.Group();
   g.add(hM(new THREE.CylinderGeometry(3.4, 3.6, 0.5, 8), HM.flesh, 0, 0.2, 0));
   const muzzles = [];
@@ -199,10 +205,10 @@ function initHive(diffKey, facKey = 'brood') {
   const core = makeStructure('hive', HIVE_POS.x, HIVE_POS.z, FAC.core.hp, FAC.core.radius, TEAM_E);
   core.name = FAC.core.name;
   core.members[0].y = y + 8; core.model = FAC_KEY === 'ascendancy' ? ascCoreModel() : hiveCoreModel(); core.model.position.set(HIVE_POS.x, y, HIVE_POS.z); core.model.rotation.y = 0.45; scene.add(core.model);
-  { const fl = new THREE.PointLight(0xdfe8ff, 380, 120, 1.6); fl.position.set(HIVE_POS.x - 10, y + 40, HIVE_POS.z + 6); scene.add(fl); }
+  { const fl = new THREE.PointLight(0xdfe8ff, 260, 85, 1.6); fl.position.set(HIVE_POS.x - 7, y + 28, HIVE_POS.z + 4); scene.add(fl); }
   HIVEST.core = core; STRUCTS.push(core);
-  for (let i = 0; i < 8; i++) HIVEST.slots.push({ ...hiveSlotPos(i, 8, 32), s: null });
-  for (let i = 0; i < 6; i++) HIVEST.towers.push({ ...hiveSlotPos(i + 0.5, 6, 54), s: null });
+  for (let i = 0; i < 8; i++) HIVEST.slots.push({ ...hiveSlotPos(i, 8, 23), s: null });
+  for (let i = 0; i < 6; i++) HIVEST.towers.push({ ...hiveSlotPos(i + 0.5, 6, 38), s: null });
   if (FAC_KEY === 'ascendancy') { techifyHiveGround(); buildMinimapBg(); }
   // the hive starts with a well, a brood chamber and two spine spitters facing the firebase
   hiveBuild('well', true); hiveBuild('brood', true);

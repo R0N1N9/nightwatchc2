@@ -84,7 +84,7 @@ function enableSplit() {
   // fresh copies of the dynamic panels (they're rebuilt per view)
   for (const id of ['cmd', 'soRoster', 'radio']) { const e = v1.querySelector('#' + id); if (e) e.innerHTML = ''; }
   document.body.appendChild(v1);
-  for (const [v, n, c] of [[v0, 1, '#e9a23b'], [v1, 2, '#5ab4ff']]) {
+  for (const [v, n, c] of [[v0, 1, '#f2b35b'], [v1, 2, '#30e0ff']]) {
     const t = document.createElement('div'); t.className = 'tag-p'; t.textContent = `PLAYER ${n}`; t.style.setProperty('--pc', c); v.appendChild(t);
   }
   SPLIT.roots = [v0, v1];
@@ -97,7 +97,7 @@ function enableSplit() {
   bindMinimap(mm1, 1);
   for (const [id, mode, panel] of BAY_BINDS) bindDropButton(v1.querySelector('#' + id), 1, mode, panel);
   document.body.classList.add('split', 'coop');
-  setPlayerColors(PLAYER_COL[0].getHex(), 0x3fa0ff);
+  setPlayerColors(PLAYER_COL[0].getHex(), 0x30e0ff);
   onResize();
 }
 // each HUD copy is a full player screen, turned to face its end of the tablet
@@ -127,6 +127,7 @@ function renderSplit(dt) {
     if (G.running) updateSelRings();
     const y = innerHeight - r.y - r.h;
     renderer.setViewport(r.x, y, r.w, r.h); renderer.setScissor(r.x, y, r.w, r.h); renderer.setScissorTest(true);
+    irPrep();
     composer.render();
     renderer.setScissorTest(false);
     if (!G.running) continue;
@@ -147,6 +148,6 @@ if (/[?&]split\b/.test(location.search)) document.body.classList.add('allowSplit
 $('btnSplit').onclick = () => {
   SPLIT.want = !SPLIT.want;
   $('btnSplit').classList.toggle('active', SPLIT.want);
-  $('splitTxt').textContent = SPLIT.want ? 'On: lay the tablet flat between you and pick a mode. Each half faces its own end.' : 'Two players, one tablet';
+  $('splitTxt').textContent = SPLIT.want ? 'On: lay the tablet flat between you (or sit across the screen) and pick a mode. Each half faces its own end, like a chess board.' : 'Two players, one screen, face to face like a chess board';
   sfx('click');
 };

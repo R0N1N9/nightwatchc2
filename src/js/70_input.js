@@ -1,5 +1,5 @@
 // ---------- camera ----------
-const CAM = { x: HQ_POS.x, z: HQ_POS.z - 30, dist: 150, pitch: 0.95, shake: 0, minD: 45, maxD: 260, yaw: 0, tilt: 0 };
+const CAM = { x: HQ_POS.x, z: HQ_POS.z - 30, dist: 150, pitch: 0.95, shake: 0, minD: 30, maxD: 240, yaw: 0, tilt: 0, ir: false };
 // convert a screen-space pan (right / down) into world movement for the current camera heading
 function camPan(baseX, baseZ, sx, sy) {
   const c = Math.cos(CAM.yaw), s = Math.sin(CAM.yaw);
@@ -110,10 +110,16 @@ function pickBaseThing(cx, cy, tight = false) {
 let SELECTION = [];
 const GROUPS = {};
 let SEL_BASE = null; // null | {kind:'hq'|'slot'|'socket', i}
+let SELECTION_PREV = [];
 function setSelection(list, add = false) {
   if (!add) { for (const s of SELECTION) s.selected = false; SELECTION = []; }
+  const before = new Set(SELECTION_PREV);
   for (const s of list) if (s.alive && s.team === TEAM_P && !SELECTION.includes(s)) { SELECTION.push(s); s.selected = true; }
   if (list.length) SEL_BASE = null;
+  // a freshly picked team answers on the net
+  const fresh = SELECTION.find(s => !before.has(s) && (s.owner || 0) === G.me && !s.isStruct);
+  if (fresh && G.running) nwVoice('select', { s: fresh });
+  SELECTION_PREV = SELECTION.slice();
   UI.dirty = true;
 }
 function selectBase(thing) { setSelection([]); SEL_BASE = thing || { kind: 'hq' }; UI.dirty = true; sfx('click'); }
@@ -134,7 +140,7 @@ function issueMove(x, z, amove) {
   if (!list.length) return;
   act('move', { ids: list.map(s => s.id), x, z, amove });
   MARKS.push({ x, z, t: 0, c: amove ? '#ff2a4a' : '#30e0ff' });
-  nwVoice(amove ? 'attack' : 'move');
+  nwVoice(amove ? 'attack' : 'move', { s: list[0] });
   if (Math.random() < 0.25) radio(amove ? ['Moving to engage.', 'Weapons free, advancing.', 'Hunting.'][Math.floor(rand(0, 3))] : ['Copy, moving.', 'On the way.', 'Roger that.', 'Relocating.'][Math.floor(rand(0, 4))]);
 }
 function doMove(list, x, z, amove) {
@@ -155,10 +161,10 @@ function issueAttack(t) {
   const list = myOrders(); if (!list.length) return;
   act('attack', { ids: list.map(s => s.id), t: t.id });
   MARKS.push({ x: t.x, z: t.z, t: 0, c: '#ff2a4a' });
-  nwVoice('attack');
+  nwVoice('attack', { s: list[0] });
   if (Math.random() < 0.3) radio(['Target acquired.', 'Engaging!', 'Light \'em up!'][Math.floor(rand(0, 3))]);
 }
-function stopSelection() { const list = myOrders(); if (list.length) { act('stop', { ids: list.map(s => s.id) }); nwVoice('hold'); } }
+function stopSelection() { const list = myOrders(); if (list.length) { act('stop', { ids: list.map(s => s.id) }); nwVoice('hold', { s: list[0] }); } }
 function enterBunker(b) { const list = myOrders().filter(s => s.def === UNITS.odst); if (!list.length) return false; act('enter', { ids: list.map(s => s.id), b: b.id }); MARKS.push({ x: b.x, z: b.z, t: 0, c: '#30e0ff' }); nwVoice('garrison'); return true; }
 
 // ---------- modes ----------
@@ -435,6 +441,7 @@ addEventListener('keydown', e => {
     case 'e': beginLance(); break;
     case 'b': beginBunker(); break;
     case 'z': beginVehicle('drone'); break;
+    case 'i': toggleIR(); break;
     case 'v': beginVehicle('tank'); break;
     case 'u': if (SEL_BASE && SEL_BASE.kind === 'bunker') act('unload', { b: SEL_BASE.b.id }); break;
     case 'h': selectBase({ kind: 'hq' }); CAM.x = BASE.x; CAM.z = BASE.z - 20; break;
