@@ -20,6 +20,8 @@ function initStructMats() {
   SMAT.window = new THREE.MeshBasicMaterial({ color: 0x8fdcff });
   SMAT.gravel = celMat(0x3b3d3e);
 }
+// rotate one mesh about X and hand it back (so `parent.add(rotX(...))` turns the part, not the parent)
+function rotX(m, a) { m.rotation.x = a; return m; }
 function M(geo, mat, x = 0, y = 0, z = 0, ry = 0) {
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; return m;
 }
@@ -100,7 +102,7 @@ function buildHQModelFull() {
   // lattice comms mast with a red aviation beacon
   g.add(M(new THREE.CylinderGeometry(0.9, 1.4, 2, 6), SMAT.metal, 2, 14, -1));
   for (const [dx, dz] of [[-0.6, -0.6], [0.6, -0.6], [0, 0.7]]) g.add(M(new THREE.CylinderGeometry(0.09, 0.12, 14, 4), SMAT.metalD, 2 + dx * (1 - 0), 21, -1 + dz));
-  for (let k = 0; k < 6; k++) g.add(M(new THREE.TorusGeometry(0.72 - k * 0.05, 0.05, 3, 3), SMAT.metalD, 2, 15 + k * 2.2, -1)).rotation.x = Math.PI / 2;
+  for (let k = 0; k < 6; k++) g.add(rotX(M(new THREE.TorusGeometry(0.72 - k * 0.05, 0.05, 3, 3), SMAT.metalD, 2, 15 + k * 2.2, -1), Math.PI / 2));
   g.add(M(new THREE.CylinderGeometry(0.06, 0.06, 4, 4), SMAT.metalD, 2, 30, -1));
   const beacon = M(sph(0.4), SMAT.red, 2, 32.1, -1); g.add(beacon);
   // satellite dish (turns slowly)
@@ -147,7 +149,7 @@ function moduleModelFull(type) {
     for (let i = -1; i <= 1; i++) {
       g.add(M(new THREE.CylinderGeometry(0.62, 0.95, 2.6, 6), SMAT.metal, i * 2.4, 2.8, 0));
       g.add(M(new THREE.ConeGeometry(0.62, 0.8, 6), SMAT.metalD, i * 2.4, 4.5, 0));
-      g.add(M(new THREE.TorusGeometry(1.05, 0.08, 4, 6), SMAT.glow, i * 2.4, 1.7, 0)).rotation.x = Math.PI / 2;
+      g.add(rotX(M(new THREE.TorusGeometry(1.05, 0.08, 4, 6), SMAT.glow, i * 2.4, 1.7, 0), Math.PI / 2));
     }
     for (const sx of [-4.2, 4.2]) g.add(M(new THREE.BoxGeometry(0.35, 7, 0.35), SMAT.metalD, sx, 4.5, 1.2));
     g.add(M(new THREE.BoxGeometry(8.8, 0.45, 0.45), SMAT.hazard, 0, 8.0, 1.2));
@@ -227,7 +229,7 @@ function turretModelFull(type) {
     const pod = new THREE.Group(); pod.rotation.x = -0.6; head.add(pod);
     for (const s of [-1, 1]) {
       pod.add(M(rbox(0.9, 1.1, 1.8, 0.15), SMAT.olive, s * 1.05, 0.4, 0.2));
-      for (let i = 0; i < 4; i++) pod.add(M(new THREE.CylinderGeometry(0.14, 0.14, 0.1, 8), SMAT.metalD, s * 1.05 + ((i % 2) - 0.5) * 0.4, 0.4 + (Math.floor(i / 2) - 0.5) * 0.45, 1.12)).rotation.x = Math.PI / 2;
+      for (let i = 0; i < 4; i++) pod.add(rotX(M(new THREE.CylinderGeometry(0.14, 0.14, 0.1, 8), SMAT.metalD, s * 1.05 + ((i % 2) - 0.5) * 0.4, 0.4 + (Math.floor(i / 2) - 0.5) * 0.45, 1.12), Math.PI / 2));
     }
     muzzles.push(new THREE.Vector3(-1.05, 3.6, 1.2), new THREE.Vector3(1.05, 3.6, 1.2));
   }

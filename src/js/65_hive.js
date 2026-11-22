@@ -174,7 +174,7 @@ function hiveTowerModelFull(type) {
     head.add(hM(new THREE.BoxGeometry(2.6, 1.6, 2.6), HM.chitin, 0, 0.2, 0));
     head.add(hM(new THREE.BoxGeometry(2.9, 0.25, 2.9), HM.chitinL, 0, 1.15, 0));
     head.add(hM(new THREE.BoxGeometry(0.6, 0.4, 0.6), HM.glowG, 0, 1.45, 0.9));        // searchlight
-    head.add(hM(new THREE.CylinderGeometry(0.08, 0.1, 1.8, 6), HM.chitin, 0, 0.0, 1.9)).rotation.x = Math.PI / 2;
+    head.add(rotX(hM(new THREE.CylinderGeometry(0.08, 0.1, 1.8, 6), HM.chitin, 0, 0.0, 1.9), Math.PI / 2));
     const beam = hM(new THREE.ConeGeometry(2.8, 14, 14, 1, true).translate(0, -7, 0), new THREE.MeshBasicMaterial({ color: 0xfff2d0, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), 0, 1.45, 1.1, -Math.PI / 2 - 0.5);
     beam.castShadow = false; head.add(beam);
     muzzles.push(new THREE.Vector3(0, 7.2, 2.8));
