@@ -54,7 +54,7 @@ function updateObjectives(dt) {
     if (o.hold >= OBJ.hold) {
       if (o.type === 'cache') G.supply += 150;
       else { const P = G.pl[o.by]; P.charges = Math.min(POD_MAX, P.charges + 3); if (P.charges >= POD_MAX) P.reloading = false; }
-      say(`${OBJ_TYPES[o.type].name} secured: ${OBJ_TYPES[o.type].desc}.`); sfx('done');
+      say(`${OBJ_TYPES[o.type].name} secured: ${OBJ_TYPES[o.type].desc}.`); sfx('done'); nwVoice('supply');
       explosionlessPuff(o.x, o.z); removeObjective(o);
     }
   }

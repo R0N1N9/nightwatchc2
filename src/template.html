@@ -6,26 +6,27 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>NightWatch Command</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Chakra+Petch:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg0: rgba(9,12,15,.94);
-  --bg1: rgba(19,24,29,.92);
-  --bg2: rgba(30,37,44,.95);
-  --line: rgba(150,172,188,.16);
-  --line2: rgba(150,172,188,.28);
-  --text: #d6dee4;
-  --dim: #7e8c96;
-  --dim2: #56626b;
-  --accent: #e9a23b;
-  --accent-d: rgba(233,162,59,.18);
-  --accent2: #45c6ec;
-  --good: #79d97a;
-  --bad: #ff5b4b;
-  --enemy: #c06bff;
+  /* NightWatch: near-black glass, cyan lines, red for SENTINEL, amber accents */
+  --bg0: rgba(4,9,12,.9);
+  --bg1: rgba(6,12,16,.9);
+  --bg2: rgba(10,18,24,.95);
+  --line: rgba(0,255,224,.13);
+  --line2: rgba(0,255,224,.28);
+  --text: #e8e6f0;
+  --dim: #7f8f98;
+  --dim2: #4f5e66;
+  --accent: #f2b35b;
+  --accent-d: rgba(242,179,91,.18);
+  --accent2: #30e0ff;
+  --good: #3cf28a;
+  --bad: #ff2a4a;
+  --enemy: #ff2a4a;
   --cut: 10px;
-  --font: "Rajdhani", "Chakra Petch", system-ui, sans-serif;
-  --body: "Chakra Petch", "Rajdhani", system-ui, sans-serif;
+  --font: "Rajdhani", "Barlow Semi Condensed", system-ui, sans-serif;
+  --body: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#07090b;color:var(--text);font-family:var(--body);
@@ -337,6 +338,52 @@ body.menu .tag-p{display:none!important}
   .ib{height:60px}
   .slot{height:54px}
 }
+
+/* ================= NightWatch Command skin ================= */
+html,body{background:#05070a}
+body{font-size:12px}
+.panel{background:linear-gradient(180deg, rgba(0,255,224,.03), rgba(0,0,0,0) 45%), repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px), var(--bg0);
+  border:1px solid var(--line); box-shadow:0 0 0 1px rgba(0,0,0,.4), 0 8px 28px rgba(0,0,0,.35)}
+.panel::before{background:var(--accent2);box-shadow:0 0 10px rgba(48,224,255,.6)}
+.ptitle{color:#9fb6bd;font-family:var(--body);font-weight:600;font-size:10px;letter-spacing:.22em}
+.ptitle::before{content:"//";color:var(--accent2);letter-spacing:0;margin-right:-2px}
+#top .seg svg, .ib svg{color:var(--accent2)}
+#waveBox .v{color:var(--bad);text-shadow:0 0 12px rgba(255,42,74,.45)}
+#hqbar{background:linear-gradient(90deg,#1fb8a8,#30e0ff)}
+.btn{background:linear-gradient(180deg,#0d171c,#081014);box-shadow:inset 0 0 0 1px var(--line2);font-family:var(--font);letter-spacing:.12em;text-transform:uppercase}
+.btn:hover{box-shadow:inset 0 0 0 1px rgba(0,255,224,.7), inset 0 0 18px rgba(0,255,224,.1)}
+.btn.active{box-shadow:inset 0 0 0 1px var(--accent), inset 0 0 22px rgba(242,179,91,.22);color:#fff}
+.btn.primary{background:linear-gradient(180deg,#f2b35b,#c98a3a);color:#120d06;box-shadow:inset 0 0 0 1px rgba(255,220,160,.7), 0 0 24px rgba(242,179,91,.18);font-weight:700}
+.btn.primary:hover{background:linear-gradient(180deg,#ffc574,#d99644)}
+.btn.primary .key{color:#3a2408;border-color:rgba(58,36,8,.45)}
+.btn.primary svg{color:#120d06}
+.card{background:linear-gradient(180deg,#0e181d,#081014)}
+.card .top svg{color:var(--accent2)}
+.pips i{background:#3a1018}
+.pips i.f{background:var(--accent2)}
+.pips i.h{background:linear-gradient(90deg,var(--accent2) var(--p),#3a1018 var(--p))}
+/* radio log: a terminal of callsigns */
+#radio div{background:linear-gradient(90deg,rgba(2,8,10,.82),rgba(2,8,10,.35));border-left:2px solid var(--accent2);font-family:var(--body);font-size:11px;color:#dff7ee}
+#radio div b{font-family:var(--body);color:var(--accent2);letter-spacing:.08em}
+#radio div b::before{content:"> "}
+#radio div.warn{border-color:var(--bad)} #radio div.warn b{color:var(--bad)}
+/* menu title: NIGHT (white) WATCH (red), COMMAND (cyan) */
+#menu h1.nwt{letter-spacing:.14em;text-shadow:none;display:flex;gap:.18em}
+#menu h1.nwt .t-w{color:#f4f2fa;text-shadow:0 0 28px rgba(255,255,255,.18)}
+#menu h1.nwt .t-r{color:#ff2a4a;text-shadow:0 0 26px rgba(255,42,74,.55)}
+#menu .tag{color:#9fb6bd;font-family:var(--body);letter-spacing:.28em;font-size:11px}
+#menu .tag .t-c{color:var(--accent2);font-family:var(--font);font-weight:700;font-size:15px;letter-spacing:.42em;text-shadow:0 0 18px rgba(48,224,255,.6)}
+#menu .mode h3{font-family:var(--font);letter-spacing:.24em;color:#f4f2fa}
+#menu .mode p{font-family:var(--body);font-size:11.5px;color:#9aa9b0;line-height:1.55}
+#menu .help{font-family:var(--body);font-size:11px;color:#7f8f98}
+#menu .help b{color:#dfe9ee}
+/* the voiced radio line (Sniper Cell's Radio subtitles) */
+#cell-subs{position:fixed;right:10px;top:70px;z-index:30;width:min(330px,calc(100vw - 32px));padding:5px 9px;background:rgba(2,8,10,.72);border-left:2px solid var(--c,#8dff9e);color:#dff7ee;font:500 11.5px/1.4 var(--body);text-align:left;text-shadow:0 0 6px rgba(0,0,0,.9);opacity:0;transition:opacity .35s;pointer-events:none}
+#cell-subs.on{opacity:1}
+#cell-subs b{letter-spacing:.08em;margin-right:8px;font-weight:700}
+#cell-subs .cur{display:inline-block;width:7px;height:12px;margin-left:2px;vertical-align:-1px;background:var(--c,#8dff9e);animation:subs-blink .8s steps(1) infinite}
+@keyframes subs-blink{50%{opacity:0}}
+body.menu #cell-subs{display:none}
 </style>
 <script type="importmap">
 {"imports":{
@@ -426,7 +473,7 @@ body.menu .tag-p{display:none!important}
       </div>
       <div class="mode panel" id="specCard">
         <h3>SPEC OPS</h3>
-        <p>Six operators, one drop pod each. Break into a SENTINEL data center, wire the archive server and get out in the van.</p>
+        <p>Six operators, one drop pod each. Break into a SENTINEL data center, wire the archive server and get out before it blows.</p>
         <span class="btn primary go" id="btnSpecOps"><i data-ic="odst"></i>BRIEFING</span>
       </div>
     </div>
@@ -463,18 +510,16 @@ body.menu .tag-p{display:none!important}
   </div>
   <div id="loadout" class="panel">
     <div class="ptitle">Staging area · fireteam</div>
-    <div class="lrow"><span>Helmet</span><div class="sw" id="lo-helmet"></div></div>
-    <div class="lrow"><span>Armor</span><div class="sw" id="lo-armor"></div><b class="lname" id="lo-armor-n"></b></div>
-    <div class="lrow"><span>Visor</span><div class="sw" id="lo-visor"></div><b class="lname" id="lo-visor-n"></b></div>
-    <div class="lrow"><span>Markings</span><div class="sw" id="lo-accent"></div><b class="lname" id="lo-accent-n"></b></div>
-    <div class="lrow"><span>Skin</span><div class="sw" id="lo-skin"></div><b class="lname" id="lo-skin-n"></b></div>
+    <div class="lrow"><span>Kit</span><b class="lname" style="flex:1;text-align:left">Multicam Black · FDE carriers · KR-50 / K9 Hush</b></div>
+    <div class="lrow"><span>IR marks</span><div class="sw" id="lo-accent"></div><b class="lname" id="lo-accent-n"></b></div>
+    <div class="lrow"><span>Graphics</span><div class="sw" id="lo-look"><button class="btn tbtn" data-l="inked">Inked</button><button class="btn tbtn" data-l="og">OG</button></div></div>
   </div>
   <div id="staging">
     <h1 style="font-size:min(52px,9vw)">SPEC OPS</h1>
     <div class="tag">OPERATION · COLD ARCHIVE</div>
     <p class="brief">SENTINEL's archive sits in a hardened data center. <b>Breach the roof with six drop pods</b>, one operator each, anywhere on the floor except the
       server vault. Work through its corridors and cable runs, use the server racks as <b>cover</b>, and plant charges on the <b>archive server</b>. Every site is laid out differently: ISR marks the vault in orange on your tactical map.
-      Then you have <b>75 seconds</b> to reach the loading dock, where the van picks you up.
+      Then you have <b>75 seconds</b> to reach the loading dock, where the exfil bird picks you up.
       Every operator carries a loaded magazine plus one in the chamber, three spares and a sidearm. Supply pods restock anyone who reaches them.</p>
     <div class="ptitle">Operator loadouts</div>
     <div id="soCards"></div>

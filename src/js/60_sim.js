@@ -97,8 +97,8 @@ function damageSquad(s, amt, src) {
   }
   if (keep === 0) {
     s.alive = false; s.selected = false;
-    if (s.team === TEAM_E) { G.kills++; G.supply += s.def.bounty || 0; }
-    else say(`${s.def.short} team lost.`, true);
+    if (s.team === TEAM_E) { G.kills++; G.supply += s.def.bounty || 0; nwVoice('kill'); }
+    else { say(`${s.def.short} team lost.`, true); nwVoice('lost'); }
   } else if (s.def.panics && keep <= 2 && s.panic <= 0 && Math.random() < 0.6) {
     s.panic = 4.5; s.panicFrom = src ? { x: src.x, z: src.z } : { x: s.x, z: s.z + 10 };
   }
@@ -499,6 +499,7 @@ function tryDrop(x, z) {
     later(k * 0.16 + rand(0, 0.08), () => launchPod(px, pz, s, m, false, Math.atan2(x - px, z - pz)));
   });
   if (Math.random() < 0.5) radio(['Green light. Jump.', 'Pods away!', 'Drop drop drop!', 'Pods inbound. Clear the LZ!', 'Team deploying, stand by.'][Math.floor(rand(0, 5))]);
+  if ((s.owner || 0) === G.me) nwVoice('drop');
   return true;
 }
 // Air Pad / Vehicle Bay: orbital drops that cost supply instead of pod charges
@@ -520,7 +521,7 @@ function tryVehicleDrop(kind, x, z) {
     for (const m of s.members) { m.hidden = true; m.x = x; m.z = z; }
     launchPod(x, z, null, null, false, rand(0, 6.28));
     const p = PODS[PODS.length - 1]; p.hive = s; p.scale = 1.75;
-    radio('Copy, drone overwatch inbound. Swarm launches on landing.');
+    radio('Copy, drone overwatch inbound. Swarm launches on landing.'); nwVoice('drones');
   }
   return true;
 }
@@ -572,9 +573,9 @@ function updatePods(dt) {
           } else m.hidden = false;
         }
       }
-      if (p.crate && p.lt > 20) p.lt = 20;   // supply pods stay until emptied
-      if (p.lt > 22) p.y -= dt * 1.5;
-      if (p.lt > 25) PODS.splice(i, 1);
+      if (p.crate && p.lt > 10) p.lt = 10;   // supply pods stay until emptied
+      if (p.lt > 12) p.y -= dt * 1.5;
+      if (p.lt > 15) PODS.splice(i, 1);
     }
   }
 }
@@ -696,6 +697,7 @@ function spawnWave() {
       });
     }
   }
+  nwVoice('wave', { augments: lanes.some(l => LANE_FAC[l] === 'ascendancy') });
   banner(boss ? `WAVE ${n} — HEAVY ASSAULT` : `WAVE ${n}`, lanes.map(l => `${FACTIONS[LANE_FAC[l]].short} from the ${LANES[l].name}`).join(' · ') + (G.threat > 1.01 ? ` · threat ×${G.threat.toFixed(2)}` : ''));
   sfx('alert');
   G.nextWaveT = Math.max(40, 72 - n * 1.5);
@@ -714,7 +716,7 @@ function updateWaves(dt) {
     G.clearedWave = true;
     const bonus = 60 + G.wave * 12;
     G.supply += bonus;
-    radio(`Wave ${G.wave} cleared. Logistics bonus +${bonus} supply.`);
+    radio(`Wave ${G.wave} cleared. Logistics bonus +${bonus} supply.`); nwVoice('clear');
     sfx('done');
   }
   if (G.waveSpawning) G.clearedWave = false;
@@ -734,7 +736,7 @@ function fireLance(x, z) {
   const y = heightAt(x, z);
   lanceFx(x, z);
   netEv(['lance', x, z]);
-  radio('Overwatch strike authorized. Danger close, impact in 3!');
+  radio('Overwatch strike authorized. Danger close, impact in 3!'); nwVoice('strike');
   sfx('alert');
   later(2.6, () => areaDamage(x, z, 13, 700, 'blast', TEAM_P, null, true));
 }
@@ -829,12 +831,15 @@ function separateSquads(dt) {
 
 // ---------- render units into rigs ----------
 const ANIM = { idx: 0, fall: 1, moving: 0, walk: 0, aim: 0, recoil: 0, weapon: null, bank: 0, heat: 0, open: 0, atint: null, ptint: null };
+const NW_SPOT = [];
 function renderUnits() {
+  if (NW_SPOT.length) { const s = NW_SPOT[0]; nwVoice('contact', { x: s.x, z: s.z, key: s.def.key, n: NW_SPOT.length }); NW_SPOT.length = 0; }
   for (const k in RIGS) RIGS[k].begin();
   for (const s of SQUADS) {
     const rig = RIGS[s.def.rig];
     const sc = s.def.scale || 1;
     const fogged = s.team === TEAM_E;
+    if (fogged && !s.spotted && G.running && s.alive && s.members.some(m => m.alive && !m.hidden && fowVisible(m.x, m.z))) { s.spotted = true; NW_SPOT.push(s); }
     for (const m of s.members) {
       if (m.hidden || m.gone) continue;
       if (fogged && !fowVisible(m.x, m.z)) continue;

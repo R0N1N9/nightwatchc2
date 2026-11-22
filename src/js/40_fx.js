@@ -164,7 +164,7 @@ function updateRingsDecals(dt) {
 let FX, TR;
 const C = (h) => new THREE.Color(h);
 const COL = { fire: C(0xffb04a), fire2: C(0xff4a10), smoke: C(0x4d4945), smokeD: C(0x25221f), dust: C(0x77777a), dust2: C(0x505054), flash: C(0xfff0c0),
-  plasma: C(0x63ffd8), plasma2: C(0x1a7a8a), bio: C(0xb7ff4a), bio2: C(0x3a7a10), purple: C(0xd46bff), purple2: C(0x5a1a8a), blood: C(0x3a0a10), white: C(0xffffff), cyan: C(0x46d3ff),
+  plasma: C(0xff2a6d), plasma2: C(0x6a0a24), bio: C(0xff4a3a), bio2: C(0x6a1a10), purple: C(0x30e0ff), purple2: C(0x0a4a5a), blood: C(0x3a0a10), white: C(0xffffff), cyan: C(0x46d3ff),
   firefly: C(0xd8ff70), firefly2: C(0x6a8a20), mist: C(0x2a3442), mist2: C(0x161c26), vapor: C(0xe8f0ff), vapor2: C(0x8aa0c0) };
 let SMOKE;
 function initFX() {
@@ -217,13 +217,13 @@ function updateFXObjects(dt) {
 // ---------- tiny WebAudio synth ----------
 const AUDIO = { ctx: null, master: null, last: {} };
 function initAudio() {
-  if (AUDIO.ctx) { if (AUDIO.ctx.state === 'suspended') AUDIO.ctx.resume().catch(() => {}); return; }   // a context made before any tap starts muted
+  if (AUDIO.ctx) { if (AUDIO.ctx.state === 'suspended') AUDIO.ctx.resume().catch(() => {}); NWA.audio.unlock(); return; }   // a context made before any tap starts muted
+  // one context for everything: NightWatch's engine (ambience, radio) with the battle synth on a sub-bus
   try {
-    AUDIO.ctx = new (window.AudioContext || window.webkitAudioContext)();
-    AUDIO.master = AUDIO.ctx.createGain(); AUDIO.master.gain.value = 0.35; AUDIO.master.connect(AUDIO.ctx.destination);
-    const len = AUDIO.ctx.sampleRate * 1.0, b = AUDIO.ctx.createBuffer(1, len, AUDIO.ctx.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    AUDIO.noise = b;
+    const A = nwAudioStart(); if (!A) throw new Error('no audio');
+    AUDIO.ctx = A.ctx;
+    AUDIO.master = AUDIO.ctx.createGain(); AUDIO.master.gain.value = 0.32; AUDIO.master.connect(A.master);
+    AUDIO.noise = A.noise;
   } catch (e) { AUDIO.ctx = null; }
 }
 // positional attenuation by distance to camera target

@@ -133,7 +133,8 @@ function issueMove(x, z, amove) {
   const list = myOrders();
   if (!list.length) return;
   act('move', { ids: list.map(s => s.id), x, z, amove });
-  MARKS.push({ x, z, t: 0, c: amove ? '#ff7a5a' : '#7be37b' });
+  MARKS.push({ x, z, t: 0, c: amove ? '#ff2a4a' : '#30e0ff' });
+  nwVoice(amove ? 'attack' : 'move');
   if (Math.random() < 0.25) radio(amove ? ['Moving to engage.', 'Weapons free, advancing.', 'Hunting.'][Math.floor(rand(0, 3))] : ['Copy, moving.', 'On the way.', 'Roger that.', 'Relocating.'][Math.floor(rand(0, 4))]);
 }
 function doMove(list, x, z, amove) {
@@ -153,11 +154,12 @@ function doMove(list, x, z, amove) {
 function issueAttack(t) {
   const list = myOrders(); if (!list.length) return;
   act('attack', { ids: list.map(s => s.id), t: t.id });
-  MARKS.push({ x: t.x, z: t.z, t: 0, c: '#ff4a3a' });
+  MARKS.push({ x: t.x, z: t.z, t: 0, c: '#ff2a4a' });
+  nwVoice('attack');
   if (Math.random() < 0.3) radio(['Target acquired.', 'Engaging!', 'Light \'em up!'][Math.floor(rand(0, 3))]);
 }
-function stopSelection() { const list = myOrders(); if (list.length) act('stop', { ids: list.map(s => s.id) }); }
-function enterBunker(b) { const list = myOrders().filter(s => s.def === UNITS.odst); if (!list.length) return false; act('enter', { ids: list.map(s => s.id), b: b.id }); MARKS.push({ x: b.x, z: b.z, t: 0, c: '#46d3ff' }); return true; }
+function stopSelection() { const list = myOrders(); if (list.length) { act('stop', { ids: list.map(s => s.id) }); nwVoice('hold'); } }
+function enterBunker(b) { const list = myOrders().filter(s => s.def === UNITS.odst); if (!list.length) return false; act('enter', { ids: list.map(s => s.id), b: b.id }); MARKS.push({ x: b.x, z: b.z, t: 0, c: '#30e0ff' }); nwVoice('garrison'); return true; }
 
 // ---------- modes ----------
 const MODE_TIPS = {

@@ -32,7 +32,7 @@ function runAct(type, p, owner) {
       case 'vdrop': tryVehicleDrop(p.kind, p.x, p.z); break;
       case 'lance': fireLance(p.x, p.z); break;
       case 'frag': { let any = false; for (const s of list) any = fragVolley(s, p.x, p.z) || any; if (!any) say('Target out of range or volley on cooldown.', true); else radio('Frag out!'); break; }
-      case 'reinforce': { let n = 0; for (const s of list) n += reinforce(s); if (n) radio(`Medevac inbound: ${n} replacement operator${n > 1 ? 's' : ''}.`); else say('Nothing to reinforce (squads full or on cooldown).', true); break; }
+      case 'reinforce': { let n = 0; for (const s of list) n += reinforce(s); if (n) { radio(`Medevac inbound: ${n} replacement operator${n > 1 ? 's' : ''}.`); nwVoice('reinforce'); } else say('Nothing to reinforce (squads full or on cooldown).', true); break; }
       case 'bunker': deployBunker(p.x, p.z); break;
       case 'enter': { const b = findById(p.b); if (b) orderEnter(list, b); break; }
       case 'unload': { const b = findById(p.b); if (b) unloadBunker(b); break; }
@@ -68,7 +68,7 @@ function wire(send, close) { NET.send = send; NET.close = close; }
 async function netHost(onStatus) {
   NET.role = 'host'; G.me = 0; NET.code = newCode();
   if (useLocalNet()) {
-    const bc = new BroadcastChannel('hellpods-' + NET.code);
+    const bc = new BroadcastChannel('nwcmd-' + NET.code);
     bc.onmessage = (e) => { const { from, d } = e.data; if (from !== 'g') return; if (d && d.k === 'join') { wire(o => bc.postMessage({ from: 'h', d: o }), () => bc.close()); netConnected(); } else netRecv(d); };
     onStatus(`Code ${NET.code} · waiting for your teammate…`);
     return NET.code;
@@ -76,7 +76,7 @@ async function netHost(onStatus) {
   onStatus('Connecting…');
   await loadPeerJS();
   return new Promise((res, rej) => {
-    const peer = new Peer('hellpods-' + NET.code.toLowerCase(), { debug: 0 });
+    const peer = new Peer('nwcmd-' + NET.code.toLowerCase(), { debug: 0 });
     NET.peer = peer;
     peer.on('open', () => { onStatus(`Code ${NET.code} · waiting for your teammate…`); res(NET.code); });
     peer.on('error', (e) => { onStatus(netErrText(e)); rej(e); });
@@ -92,7 +92,7 @@ async function netJoin(code, onStatus) {
   code = code.trim().toUpperCase();
   NET.role = 'guest'; G.me = 1; ACTOR = 1; NET.code = code;
   if (useLocalNet()) {
-    const bc = new BroadcastChannel('hellpods-' + code);
+    const bc = new BroadcastChannel('nwcmd-' + code);
     bc.onmessage = (e) => { const { from, d } = e.data; if (from === 'h') netRecv(d); };
     wire(o => bc.postMessage({ from: 'g', d: o }), () => bc.close());
     netSend({ k: 'join' }); netSend({ k: 'hello', col: myAccent() });
@@ -105,7 +105,7 @@ async function netJoin(code, onStatus) {
     const peer = new Peer({ debug: 0 }); NET.peer = peer;
     peer.on('error', (e) => { onStatus(e.type === 'peer-unavailable' ? `No game found with code ${code}. Check the code and that the host is still waiting.` : netErrText(e)); rej(e); });
     peer.on('open', () => {
-      const conn = peer.connect('hellpods-' + code.toLowerCase(), { reliable: true, serialization: 'binary' });
+      const conn = peer.connect('nwcmd-' + code.toLowerCase(), { reliable: true, serialization: 'binary' });
       conn.on('open', () => { wire(o => conn.send(o), () => conn.close()); NET.partner = true; netSend({ k: 'hello', col: myAccent() }); onStatus('Connected · waiting for the host to start'); res(); });
       conn.on('data', netRecv);
       conn.on('close', netLost);

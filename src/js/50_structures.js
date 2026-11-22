@@ -244,6 +244,7 @@ function makeStructure(kind, x, z, hp, radius, team = TEAM_P) {
     damage(amount, src) {
       if (!this.alive) return;
       this.hp -= amount; this.lastHit = G.time;
+      if (this === BASE && amount > 0) nwVoice('baseHit');
       if (this.hp <= 0) { this.hp = 0; this.alive = false; this.members[0].alive = false; onStructureDestroyed(this); }
     },
   };

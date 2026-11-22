@@ -25,18 +25,22 @@ for (const [k, key] of [['loadout', 'hellpods.soLoadout.v2'], ['loadout2', 'hell
 const myOps = () => SO.ops.filter(o => (o.owner || 0) === G.me);   // split screen: each player has their own six
 
 // ---------- models ----------
+// the exfil bird: NightWatch's dark helicopter, red / green nav lights, a white belly light
 function dropshipModel() {
   const g = new THREE.Group();
-  const hull = stdMat(0x5a6168, 0.45, 0.55, { flatShading: true }), dark = stdMat(0x2c3136, 0.5, 0.5), glow = glowMat(0xffa64a, 2.2), glass = SMAT.glass;
-  g.add(hM(new THREE.BoxGeometry(4.2, 3.2, 13), hull, 0, 0, 0));
-  g.add(hM(new THREE.OctahedronGeometry(1, 0), hull, 0, 0.2, 7.5, 0, 0, 0, 2.1, 1.6, 3.2));
-  g.add(hM(new THREE.BoxGeometry(2.4, 0.9, 2.4), glass, 0, 1, 7.4, -0.3, 0, 0));
-  for (const sx of [-1, 1]) {
-    g.add(hM(new THREE.BoxGeometry(6.5, 0.5, 3.6), dark, sx * 5, 0.6, -1, 0, 0, sx * 0.1));
-    g.add(hM(new THREE.CylinderGeometry(1.1, 1.3, 4.2, 10), hull, sx * 8.2, 0.4, -1));
-    g.add(hM(new THREE.CircleGeometry(1.0, 12), glow, sx * 8.2, -1.75, -1, Math.PI / 2, 0, 0));
-  }
-  g.add(hM(new THREE.BoxGeometry(0.5, 3.2, 3.2), dark, 0, 2.6, -5.5, -0.3, 0, 0));
+  const hull = celMat(0x30343a), dark = celMat(0x16181b);
+  g.add(hM(new THREE.BoxGeometry(2.8, 2.4, 7.4), hull, 0, 0, 0));
+  g.add(hM(new THREE.BoxGeometry(2.3, 1.7, 2.2), dark, 0, 0.1, 4.4));
+  g.add(hM(new THREE.BoxGeometry(2.2, 0.7, 1.6), SMAT.glass, 0, 0.6, 4.9, -0.35, 0, 0));
+  g.add(hM(new THREE.BoxGeometry(0.6, 0.6, 6.4), hull, 0, 0.5, -6.6));
+  g.add(hM(new THREE.BoxGeometry(0.2, 2.2, 1.3), hull, 0, 1.5, -9.4));
+  for (const s of [-1, 1]) g.add(hM(new THREE.BoxGeometry(0.16, 0.16, 5.4), dark, s * 1.2, -1.7, 0));
+  const rotor = new THREE.Group(); rotor.position.set(0, 1.75, 0);
+  rotor.add(hM(new THREE.BoxGeometry(15, 0.06, 0.45), dark, 0, 0, 0)); rotor.add(hM(new THREE.BoxGeometry(0.45, 0.06, 15), dark, 0, 0, 0)); g.add(rotor);
+  g.add(hM(new THREE.SphereGeometry(0.16, 8, 6), glowMat(0xff2a4a, 3), -1.45, 0, 1.8)); g.add(hM(new THREE.SphereGeometry(0.16, 8, 6), glowMat(0x3cf28a, 3), 1.45, 0, 1.8));
+  g.add(hM(new THREE.SphereGeometry(0.3, 8, 6), glowMat(0xf4f8ff, 2), 0, -1.3, 1.5));
+  g.userData.rotor = rotor;
+  g.rotation.order = 'YXZ';
   return g;
 }
 
@@ -234,7 +238,7 @@ function updateSpecOps(dt) {
     }
     if (!SO.alarm && SQUADS.some(q => q.alive && q.team === TEAM_E && q.engage && q.engage.team === TEAM_P)) {
       SO.alarm = true; SO.nextReinf = G.time + 30;
-      radio('Contact! The ship knows we\'re aboard. Expect warp-ins.', true, 'COMMAND'); sfx('alert');
+      radio('You\'re spotted, fight it out! SENTINEL knows you\'re inside. Expect phase-ins.', true, 'OVERWATCH'); nwVoice('baseHit'); sfx('alert');
     }
     // reinforcements warp in on open deck near (but out of sight of) the squad
     if (SO.alarm && G.time >= SO.nextReinf) {
@@ -259,6 +263,7 @@ function updateSpecOps(dt) {
     if (SO.plant >= 8) {
       SO.phase = 'escape'; SO.boomT = 75; SO.alarm = true; SO.nextReinf = G.time + 6;
       banner('CHARGES SET', 'Get to the loading dock · the archive vault blows in 75 seconds', 5);
+      nwVoice('plant');
       radio('Charge set, get clear! Seventy-five seconds. Fall back to the loading dock, move!', true, 'OVERWATCH'); sfx('alert');
       WARN.push({ x: Z.x, z: Z.z, t: G.time, until: G.time + 80, kind: 'warp' });
     }
@@ -268,18 +273,18 @@ function updateSpecOps(dt) {
     if (SO.boomT <= 30 && !SO.dropship) {
       const d = dropshipModel(); scene.add(d);
       SO.dropship = { m: d, t: 0 };
-      radio('Van\'s on the east track. Thirty seconds, don\'t stop!', false, 'EXFIL');
+      radio('Exfil bird inbound to the loading dock. Thirty seconds, don\'t stop!', false, 'EXFIL'); nwVoice('exfil');
     }
     if (SO.dropship) {
       const D = SO.dropship; D.t += dt;
       const k = Math.min(1, D.t / 7), e = 1 - (1 - k) ** 3;
-      D.m.position.set(Z.x, lerp(70, 4.5, e) + Math.sin(G.time * 1.6) * 0.2, Z.z + 2); D.m.rotation.y = Math.PI;
+      D.m.position.set(Z.x, lerp(70, 4.5, e) + Math.sin(G.time * 1.6) * 0.2, Z.z + 2); D.m.rotation.y = Math.PI; D.m.userData.rotor.rotation.y += dt * 24;
       // once it's down, anyone who reaches the pad climbs aboard right away
       if (k >= 1) for (const o of SO.ops) {
         if (o.status !== 'field' || !o.squad || dist2(o.squad.x, o.squad.z, Z.x, Z.z) > (Z.r + 2) ** 2) continue;
         o.status = 'extracted'; SO.extracted++;
         for (const m of o.squad.members) m.hidden = true; o.squad.alive = false; o.squad.selected = false;
-        radio(`${o.name} is aboard!`, false, 'DROPSHIP');
+        radio(`${o.name} is aboard!`, false, 'EXFIL');
       }
       if (k >= 1 && Math.random() < 0.4) SMOKE.spawn(Z.x + rand(-6, 6), 0.3, Z.z + rand(-6, 6), rand(-4, 4), 0.5, rand(-4, 4), 1.2, 1, 3, COL.dust, COL.dust2, 0.35, 0, 1.5);
     }
@@ -310,7 +315,7 @@ function endSpecOps(win) {
     const time = `${Math.floor(G.time / 60)}:${String(Math.floor(G.time % 60)).padStart(2, '0')}`;
     $('endTitle').textContent = win ? 'MISSION COMPLETE' : 'MISSION FAILED';
     $('endTitle').style.color = win ? '#f3ede2' : '#ff8a7a';
-    $('endTag').textContent = win ? `SPEC OPS · WARSHIP DESTROYED · ${SO.extracted} OF 6 EXTRACTED` : 'SPEC OPS · SQUAD LOST';
+    $('endTag').textContent = win ? `SPEC OPS · ARCHIVE DESTROYED · ${SO.extracted} OF 6 EXTRACTED` : 'SPEC OPS · SQUAD LOST';
     $('endSub').innerHTML = [[`${SO.extracted}/${SO.ops.length}`, 'Extracted'], [G.kills, 'Kills'], [SO.deaths, 'Casualties'], [time, 'Time']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   }, 1500);
 }
@@ -340,7 +345,7 @@ function opCardTap(i) {
 }
 function updateSOHud() {
   const obj = SO.phase === 'infil' ? (SO.plant > 0 ? `Planting charges… ${Math.round(SO.plant / 8 * 100)}%` : 'Fight to the archive server and plant charges')
-    : SO.phase === 'escape' ? (SO.boomT > 30 ? 'Fall back to the loading dock' : 'Van at the dock: get aboard!') : 'Mission over';
+    : SO.phase === 'escape' ? (SO.boomT > 30 ? 'Fall back to the loading dock' : 'Exfil bird at the dock: get aboard!') : 'Mission over';
   $('soObjT').textContent = obj;
   $('soTimer').textContent = SO.phase === 'escape' ? `${Math.floor(SO.boomT / 60)}:${String(Math.max(0, Math.floor(SO.boomT % 60))).padStart(2, '0')}` : '';
   $('soReinf').textContent = SO.reinf; $('soSupply').textContent = SO.supply;

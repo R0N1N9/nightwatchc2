@@ -6,26 +6,27 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>NightWatch Command</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Chakra+Petch:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg0: rgba(9,12,15,.94);
-  --bg1: rgba(19,24,29,.92);
-  --bg2: rgba(30,37,44,.95);
-  --line: rgba(150,172,188,.16);
-  --line2: rgba(150,172,188,.28);
-  --text: #d6dee4;
-  --dim: #7e8c96;
-  --dim2: #56626b;
-  --accent: #e9a23b;
-  --accent-d: rgba(233,162,59,.18);
-  --accent2: #45c6ec;
-  --good: #79d97a;
-  --bad: #ff5b4b;
-  --enemy: #c06bff;
+  /* NightWatch: near-black glass, cyan lines, red for SENTINEL, amber accents */
+  --bg0: rgba(4,9,12,.9);
+  --bg1: rgba(6,12,16,.9);
+  --bg2: rgba(10,18,24,.95);
+  --line: rgba(0,255,224,.13);
+  --line2: rgba(0,255,224,.28);
+  --text: #e8e6f0;
+  --dim: #7f8f98;
+  --dim2: #4f5e66;
+  --accent: #f2b35b;
+  --accent-d: rgba(242,179,91,.18);
+  --accent2: #30e0ff;
+  --good: #3cf28a;
+  --bad: #ff2a4a;
+  --enemy: #ff2a4a;
   --cut: 10px;
-  --font: "Rajdhani", "Chakra Petch", system-ui, sans-serif;
-  --body: "Chakra Petch", "Rajdhani", system-ui, sans-serif;
+  --font: "Rajdhani", "Barlow Semi Condensed", system-ui, sans-serif;
+  --body: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#07090b;color:var(--text);font-family:var(--body);
@@ -337,6 +338,52 @@ body.menu .tag-p{display:none!important}
   .ib{height:60px}
   .slot{height:54px}
 }
+
+/* ================= NightWatch Command skin ================= */
+html,body{background:#05070a}
+body{font-size:12px}
+.panel{background:linear-gradient(180deg, rgba(0,255,224,.03), rgba(0,0,0,0) 45%), repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px), var(--bg0);
+  border:1px solid var(--line); box-shadow:0 0 0 1px rgba(0,0,0,.4), 0 8px 28px rgba(0,0,0,.35)}
+.panel::before{background:var(--accent2);box-shadow:0 0 10px rgba(48,224,255,.6)}
+.ptitle{color:#9fb6bd;font-family:var(--body);font-weight:600;font-size:10px;letter-spacing:.22em}
+.ptitle::before{content:"//";color:var(--accent2);letter-spacing:0;margin-right:-2px}
+#top .seg svg, .ib svg{color:var(--accent2)}
+#waveBox .v{color:var(--bad);text-shadow:0 0 12px rgba(255,42,74,.45)}
+#hqbar{background:linear-gradient(90deg,#1fb8a8,#30e0ff)}
+.btn{background:linear-gradient(180deg,#0d171c,#081014);box-shadow:inset 0 0 0 1px var(--line2);font-family:var(--font);letter-spacing:.12em;text-transform:uppercase}
+.btn:hover{box-shadow:inset 0 0 0 1px rgba(0,255,224,.7), inset 0 0 18px rgba(0,255,224,.1)}
+.btn.active{box-shadow:inset 0 0 0 1px var(--accent), inset 0 0 22px rgba(242,179,91,.22);color:#fff}
+.btn.primary{background:linear-gradient(180deg,#f2b35b,#c98a3a);color:#120d06;box-shadow:inset 0 0 0 1px rgba(255,220,160,.7), 0 0 24px rgba(242,179,91,.18);font-weight:700}
+.btn.primary:hover{background:linear-gradient(180deg,#ffc574,#d99644)}
+.btn.primary .key{color:#3a2408;border-color:rgba(58,36,8,.45)}
+.btn.primary svg{color:#120d06}
+.card{background:linear-gradient(180deg,#0e181d,#081014)}
+.card .top svg{color:var(--accent2)}
+.pips i{background:#3a1018}
+.pips i.f{background:var(--accent2)}
+.pips i.h{background:linear-gradient(90deg,var(--accent2) var(--p),#3a1018 var(--p))}
+/* radio log: a terminal of callsigns */
+#radio div{background:linear-gradient(90deg,rgba(2,8,10,.82),rgba(2,8,10,.35));border-left:2px solid var(--accent2);font-family:var(--body);font-size:11px;color:#dff7ee}
+#radio div b{font-family:var(--body);color:var(--accent2);letter-spacing:.08em}
+#radio div b::before{content:"> "}
+#radio div.warn{border-color:var(--bad)} #radio div.warn b{color:var(--bad)}
+/* menu title: NIGHT (white) WATCH (red), COMMAND (cyan) */
+#menu h1.nwt{letter-spacing:.14em;text-shadow:none;display:flex;gap:.18em}
+#menu h1.nwt .t-w{color:#f4f2fa;text-shadow:0 0 28px rgba(255,255,255,.18)}
+#menu h1.nwt .t-r{color:#ff2a4a;text-shadow:0 0 26px rgba(255,42,74,.55)}
+#menu .tag{color:#9fb6bd;font-family:var(--body);letter-spacing:.28em;font-size:11px}
+#menu .tag .t-c{color:var(--accent2);font-family:var(--font);font-weight:700;font-size:15px;letter-spacing:.42em;text-shadow:0 0 18px rgba(48,224,255,.6)}
+#menu .mode h3{font-family:var(--font);letter-spacing:.24em;color:#f4f2fa}
+#menu .mode p{font-family:var(--body);font-size:11.5px;color:#9aa9b0;line-height:1.55}
+#menu .help{font-family:var(--body);font-size:11px;color:#7f8f98}
+#menu .help b{color:#dfe9ee}
+/* the voiced radio line (Sniper Cell's Radio subtitles) */
+#cell-subs{position:fixed;right:10px;top:70px;z-index:30;width:min(330px,calc(100vw - 32px));padding:5px 9px;background:rgba(2,8,10,.72);border-left:2px solid var(--c,#8dff9e);color:#dff7ee;font:500 11.5px/1.4 var(--body);text-align:left;text-shadow:0 0 6px rgba(0,0,0,.9);opacity:0;transition:opacity .35s;pointer-events:none}
+#cell-subs.on{opacity:1}
+#cell-subs b{letter-spacing:.08em;margin-right:8px;font-weight:700}
+#cell-subs .cur{display:inline-block;width:7px;height:12px;margin-left:2px;vertical-align:-1px;background:var(--c,#8dff9e);animation:subs-blink .8s steps(1) infinite}
+@keyframes subs-blink{50%{opacity:0}}
+body.menu #cell-subs{display:none}
 </style>
 <script type="importmap">
 {"imports":{
@@ -426,7 +473,7 @@ body.menu .tag-p{display:none!important}
       </div>
       <div class="mode panel" id="specCard">
         <h3>SPEC OPS</h3>
-        <p>Six operators, one drop pod each. Break into a SENTINEL data center, wire the archive server and get out in the van.</p>
+        <p>Six operators, one drop pod each. Break into a SENTINEL data center, wire the archive server and get out before it blows.</p>
         <span class="btn primary go" id="btnSpecOps"><i data-ic="odst"></i>BRIEFING</span>
       </div>
     </div>
@@ -463,18 +510,16 @@ body.menu .tag-p{display:none!important}
   </div>
   <div id="loadout" class="panel">
     <div class="ptitle">Staging area · fireteam</div>
-    <div class="lrow"><span>Helmet</span><div class="sw" id="lo-helmet"></div></div>
-    <div class="lrow"><span>Armor</span><div class="sw" id="lo-armor"></div><b class="lname" id="lo-armor-n"></b></div>
-    <div class="lrow"><span>Visor</span><div class="sw" id="lo-visor"></div><b class="lname" id="lo-visor-n"></b></div>
-    <div class="lrow"><span>Markings</span><div class="sw" id="lo-accent"></div><b class="lname" id="lo-accent-n"></b></div>
-    <div class="lrow"><span>Skin</span><div class="sw" id="lo-skin"></div><b class="lname" id="lo-skin-n"></b></div>
+    <div class="lrow"><span>Kit</span><b class="lname" style="flex:1;text-align:left">Multicam Black · FDE carriers · KR-50 / K9 Hush</b></div>
+    <div class="lrow"><span>IR marks</span><div class="sw" id="lo-accent"></div><b class="lname" id="lo-accent-n"></b></div>
+    <div class="lrow"><span>Graphics</span><div class="sw" id="lo-look"><button class="btn tbtn" data-l="inked">Inked</button><button class="btn tbtn" data-l="og">OG</button></div></div>
   </div>
   <div id="staging">
     <h1 style="font-size:min(52px,9vw)">SPEC OPS</h1>
     <div class="tag">OPERATION · COLD ARCHIVE</div>
     <p class="brief">SENTINEL's archive sits in a hardened data center. <b>Breach the roof with six drop pods</b>, one operator each, anywhere on the floor except the
       server vault. Work through its corridors and cable runs, use the server racks as <b>cover</b>, and plant charges on the <b>archive server</b>. Every site is laid out differently: ISR marks the vault in orange on your tactical map.
-      Then you have <b>75 seconds</b> to reach the loading dock, where the van picks you up.
+      Then you have <b>75 seconds</b> to reach the loading dock, where the exfil bird picks you up.
       Every operator carries a loaded magazine plus one in the chamber, three spares and a sidearm. Supply pods restock anyone who reaches them.</p>
     <div class="ptitle">Operator loadouts</div>
     <div id="soCards"></div>
@@ -786,6 +831,10 @@ const NW_RAMP = (() => {
   const t = new THREE.DataTexture(new Uint8Array([120, 185, 235, 255]), 4, 1, THREE.RedFormat);
   t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t;
 })();
+const NW_RAMP_UNIT = (() => {
+  const t = new THREE.DataTexture(new Uint8Array([155, 205, 240, 255]), 4, 1, THREE.RedFormat);
+  t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t;
+})();
 const toonMat = (extra = {}) => new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: NW_RAMP, ...extra });
 const glowVC = () => new THREE.MeshBasicMaterial({ vertexColors: true });
 const addMat = (color, opacity = 0.3) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
@@ -892,7 +941,9 @@ const pivotOf = (o) => o.getWorldPosition(new THREE.Vector3());
 // rig parts for a baked group: solid (cel), glow (unlit), tint (per-instance colour), clear (rotor discs)
 const MAT_NW = { solid: null, glow: null, tint: null };
 function nwMats() {
-  if (!MAT_NW.solid) { MAT_NW.solid = toonMat(); MAT_NW.glow = glowVC(); MAT_NW.tint = toonMat(); MAT_NW.clear = new THREE.MeshBasicMaterial({ color: 0x8a90a0, transparent: true, opacity: 0.28, depthWrite: false }); }
+  // units: a brighter cel ramp and a faint cool lift, so Multicam Black still reads at night from RTS height;
+  // the per-player marks (armbands, IR patches, drone stripes) are unlit, like IR markers under NODs
+  if (!MAT_NW.solid) { MAT_NW.solid = toonMat({ gradientMap: NW_RAMP_UNIT, emissive: 0x1a2129 }); MAT_NW.glow = glowVC(); MAT_NW.tint = new THREE.MeshBasicMaterial({ vertexColors: true }); MAT_NW.clear = new THREE.MeshBasicMaterial({ color: 0x8a90a0, transparent: true, opacity: 0.28, depthWrite: false }); }
   return MAT_NW;
 }
 function partsOf(baked, fn, o = {}) {
@@ -1191,7 +1242,7 @@ function buildNWPodRig() {
   const P = (geo, hex) => bakeGeo(geo, new THREE.Matrix4(), C(hex));
   // inner core (seen once the petals fold out): dark frame, seat rails, a cyan-lit interior
   const core = mergeGeometries([
-    P(new THREE.CylinderGeometry(0.5, 0.7, 2.3, 6).translate(0, 1.55, 0), 0x0f1013),
+    P(new THREE.CylinderGeometry(0.5, 0.7, 2.3, 6).translate(0, 1.55, 0), 0x2c3036),
     P(new THREE.CylinderGeometry(1.02, 1.0, 0.36, 6).translate(0, 0.32, 0), 0x24272c),
     P(new THREE.ConeGeometry(0.62, 0.8, 6).translate(0, 3.1, 0), 0x15161a),
     P(new THREE.CylinderGeometry(0.2, 0.28, 0.5, 6).translate(0, 3.6, 0), 0x0f1012),
@@ -1205,7 +1256,7 @@ function buildNWPodRig() {
   // six carbon petals make the outer shell; each hinges outward at its base after landing
   const R0 = 0.97;
   const petal = mergeGeometries([
-    P(new THREE.CylinderGeometry(0.64, 0.97, 2.3, 1, 1, true, -Math.PI / 6, Math.PI / 3).translate(0, 1.15, 0), 0x1d2024),
+    P(new THREE.CylinderGeometry(0.64, 0.97, 2.3, 1, 1, true, -Math.PI / 6, Math.PI / 3).translate(0, 1.15, 0), 0x3a3f46),
   ]);
   const petalGlow = P(new THREE.BoxGeometry(0.045, 1.9, 0.04).translate(0, 1.1, 0.84).rotateX(-0.14), 0x30e0ff);
   { const c = petalGlow.attributes.color; for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * 2.2, c.getY(i) * 2.2, c.getZ(i) * 2.2); }
@@ -1236,6 +1287,99 @@ function buildNWPodRig() {
     parts.push({ geo: i % 3 === 0 ? petalRed : petalGlow, mat: M.glow, shadow: false, minor: true, fn: (a, m) => petalM(m, i, a.open) });
   }
   return new Rig(parts, 260);
+}
+
+// ===== 04_nwaudio.js =====
+// ---------- NightWatch sound: the night, the radio net, SENTINEL's voices ----------
+// Sniper Cell's audio engine runs everything: its WebAudio context and master bus (Hell Pods' little
+// battle synth plays into it), the night soundscape (wind, crickets, katydids, a frog, the odd owl,
+// dog or high aircraft), the radio net with its recorded voice lines (audio/vo, Kokoro voices with
+// the Codec2 radio treatment: mic click, static bed, squelch tail, Overwatch's talk-permit chirp,
+// typed subtitles), and SENTINEL's synthesized barks.
+import { Audio as SCAudio } from './sc/audio.js';
+import { Ambience as SCAmbience } from './sc/cell/ambient.js';
+import { Radio as SCRadio, primeVoice as scPrimeVoice } from './sc/cell/voice.js';
+import { Sfx as SCSfx } from './sc/cell/sfx.js';
+
+const NWA = { audio: new SCAudio(), amb: null, radio: null, sfx: null, cd: {}, seen: new Set() };
+NWA.audio.volume = 0.85;
+function nwAudioStart() {
+  const A = NWA.audio;
+  A.unlock();
+  if (!A.ctx) return null;
+  if (!NWA.amb) {
+    try { scPrimeVoice(); } catch (e) {}
+    NWA.amb = new SCAmbience(A); NWA.amb.start();
+    NWA.radio = new SCRadio(A);
+    NWA.radio.names = { shooter: 'RA', spotter: 'RŌNIN', isr: 'OVERWATCH' };
+    NWA.sfx = new SCSfx(A);
+  }
+  return A;
+}
+// per-frame: the listener rides the camera, the soundscape follows the view
+const _nwLp = new THREE.Vector3();
+function nwAudioTick(dt) {
+  const A = NWA.audio;
+  if (!A.ctx || !NWA.amb) return;
+  A.setListener(camera);
+  _nwLp.set(CAM.x, heightAt(CAM.x, CAM.z) + 2, CAM.z);
+  NWA.amb.update(dt, _nwLp, false, false);
+  for (const k in NWA.cd) NWA.cd[k] -= dt;
+}
+// ---- the radio net ----
+// who: 'isr' (Overwatch), 'shooter' (Ra) or 'spotter' (Rōnin). Lines that match a recording in
+// audio/vo play it; anything else falls back to the device's own voice (or subtitles only).
+function nwSay(who, text, opts = {}) {
+  if (!NWA.radio) return;
+  if (opts.cd) { const k = opts.key || text; if ((NWA.cd[k] || 0) > 0) return; NWA.cd[k] = opts.cd; }
+  if (opts.chance !== undefined && Math.random() > opts.chance) return;
+  NWA.radio.say(who, text, !!opts.prio, !!opts.keep, !!opts.low);
+}
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const opVoice = () => (Math.random() < 0.5 ? 'shooter' : 'spotter');
+// compass words for a direction from the command post (the radio calls them like NightWatch)
+function nwBearing(x, z, ox = HQ_POS.x, oz = HQ_POS.z) {
+  const a = Math.atan2(x - ox, -(z - oz));   // 0 = north (-z), clockwise
+  const n = ['north', 'north east', 'east', 'south east', 'south', 'south west', 'west', 'north west'];
+  return n[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8];
+}
+function nwRange(d) { return d < 45 ? 'close' : d < 110 ? 'mid range' : 'long range'; }
+// what the operators call each SENTINEL unit when they first see it
+const NW_EYES = { thrall: 'an officer', so_thrall: 'an officer', warden: 'a juggernaut', so_warden: 'a juggernaut', skitter: 'a juggernaut', carapace: 'a titan', spitter: 'a bulwark' };
+// RTS events -> radio calls
+function nwVoice(ev, a = {}) {
+  if (!NWA.radio) return;
+  switch (ev) {
+    case 'start': nwSay('isr', 'Sniper cell, Overwatch. ISR on station.', { keep: true }); break;
+    case 'startSpec': nwSay('isr', 'Target archive server, data floor up top.', { keep: true }); break;
+    case 'drop': if (!NWA.dropped) { NWA.dropped = true; nwSay('isr', 'Green light. Jump.', { prio: true }); } else nwSay(opVoice(), pick(['Canopy good.', 'On the ground.']), { cd: 14, key: 'drop', chance: 0.5 }); break;
+    case 'move': nwSay(opVoice(), pick(['Copy.', 'Roger.', 'Moving to my mark.', 'Copy, moving to your mark.', 'On me.']), { cd: 5, key: 'order', low: true }); break;
+    case 'attack': nwSay(opVoice(), pick(['Weapons free.', 'On target.', 'Eyes on.', 'Marked.']), { cd: 5, key: 'order', low: true }); break;
+    case 'hold': nwSay(opVoice(), pick(['Hold position.', 'Holding fire.']), { cd: 5, key: 'order', low: true }); break;
+    case 'garrison': nwSay(opVoice(), 'Set up there. Good sightline.', { cd: 10, key: 'gar' }); break;
+    case 'kill': nwSay(opVoice(), pick(['Tango down.', 'X-ray down.', 'Target down.', "He's down.", 'X-ray down, confirmed.']), { cd: 10, key: 'kill', chance: 0.45, low: true }); break;
+    case 'contact': {
+      // first sight of a squad: "Multiple contacts north east, long range" / "Eyes on a titan west"
+      const dir = nwBearing(a.x, a.z), rng = nwRange(Math.sqrt(dist2(a.x, a.z, HQ_POS.x, HQ_POS.z)) * 0.5);
+      const eyes = NW_EYES[a.key];
+      if (eyes && Math.random() < 0.45) nwSay(opVoice(), `Eyes on ${eyes} ${dir}.`, { cd: 9, key: 'contact' });
+      else nwSay(opVoice(), `${a.n > 1 ? 'Multiple contacts' : 'Contact'} ${dir}, ${rng}.`, { cd: 9, key: 'contact' });
+      break;
+    }
+    case 'wave': nwSay('isr', a.augments && !NWA.augWarned ? (NWA.augWarned = true, "Night shift's augmented. Watch the towers.") : 'Backup inbound on your position.', { cd: 20, key: 'wave', keep: true }); break;
+    case 'baseHit': nwSay('isr', "You're spotted. Fight it out.", { cd: 75, key: 'basehit' }); break;
+    case 'clear': nwSay('isr', "You're clear.", { cd: 20, key: 'clear' }); break;
+    case 'lost': nwSay(opVoice(), pick(["We've been made.", "I'm down, need a pickup."]), { cd: 20, key: 'lost' }); break;
+    case 'reinforce': nwSay(opVoice(), pick(['Medevac inbound.', "Medevac's on you, hang on."]), { cd: 12, key: 'rein' }); break;
+    case 'drones': nwSay(opVoice(), 'Copy, drone overwatch inbound.', { cd: 12, key: 'drones' }); break;
+    case 'supply': nwSay(opVoice(), 'Copy, supply drop inbound.', { cd: 12, key: 'supply' }); break;
+    case 'strike': nwSay(opVoice(), 'Copy, on its way.', { cd: 8, key: 'strike' }); break;
+    case 'win': nwSay('isr', "Intel's out. Get to the van.", { keep: true, prio: true }); break;
+    case 'lose': nwSay(opVoice(), "We've been made.", { keep: true, prio: true }); break;
+    case 'plant': nwSay(opVoice(), 'Charge set. Get clear.', { keep: true, prio: true }); break;
+    case 'exfil': nwSay('isr', 'Exfil bird inbound. Thirty seconds.', { keep: true }); break;
+    case 'out': nwSay(opVoice(), "We're out. Moving to the van.", { keep: true }); nwSay('isr', 'Exfil by van, east track. Overwatch out.', { keep: true }); break;
+  }
 }
 
 // ===== 05_icons.js =====
@@ -1315,23 +1459,23 @@ const WEAPONS = {
   skyguard:{ range: 42, dmg: 30, cd: 1.1, type: 'aa', fx: 'missile', ground: 0, air: 1, speed: 70, snd: 'rocket' },
   // aliens
   claw:    { range: 1.6, dmg: 14, cd: 0.7, type: 'claw', fx: 'melee', ground: 1, air: 0, snd: 'claw' },
-  plasma:  { range: 18, dmg: 8, cd: 1.0, type: 'plasma', fx: 'plasma', ground: 1, air: 1, speed: 34, color: 0x63ffd8, snd: 'plasma' },
-  cannon:  { range: 18, dmg: 34, cd: 2.4, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 3.2, speed: 30, color: 0xb7ff4a, snd: 'cannon' },
+  plasma:  { range: 18, dmg: 8, cd: 1.0, type: 'plasma', fx: 'plasma', ground: 1, air: 1, speed: 34, color: 0xff2a6d, snd: 'plasma' },
+  cannon:  { range: 18, dmg: 34, cd: 2.4, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 3.2, speed: 30, color: 0xff6a2a, snd: 'cannon' },
   // Brood (bio) + Ascendancy (tech) unit weapons
-  acid:    { range: 18, dmg: 9, cd: 0.9, type: 'plasma', fx: 'plasma', ground: 1, air: 1, speed: 30, color: 0x9cff4a, snd: 'plasma' },
-  wardenBeam: { range: 19, dmg: 36, cd: 2.3, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 3.0, speed: 40, color: 0x5fd8ff, snd: 'cannon' },
-  seraphBolt: { range: 16, dmg: 12, cd: 0.8, type: 'strafe', fx: 'plasma', ground: 1, air: 1, speed: 55, color: 0x7fc8ff, snd: 'plasma' },
-  arcLance: { range: 32, dmg: 34, cd: 1.6, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 2.4, speed: 60, color: 0x5fd8ff, snd: 'cannon' },
-  shardAA:  { range: 38, dmg: 22, cd: 0.8, type: 'aa', fx: 'plasma', ground: 0, air: 1, speed: 65, color: 0x9fe4ff, snd: 'plasma' },
+  acid:    { range: 18, dmg: 9, cd: 0.9, type: 'plasma', fx: 'plasma', ground: 1, air: 1, speed: 30, color: 0xff4a3a, snd: 'plasma' },
+  wardenBeam: { range: 19, dmg: 36, cd: 2.3, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 3.0, speed: 40, color: 0x30e0ff, snd: 'cannon' },
+  seraphBolt: { range: 16, dmg: 12, cd: 0.8, type: 'strafe', fx: 'plasma', ground: 1, air: 1, speed: 55, color: 0xff2a4a, snd: 'plasma' },
+  arcLance: { range: 32, dmg: 34, cd: 1.6, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 2.4, speed: 60, color: 0x30e0ff, snd: 'cannon' },
+  shardAA:  { range: 38, dmg: 22, cd: 0.8, type: 'aa', fx: 'plasma', ground: 0, air: 1, speed: 65, color: 0xff6a8a, snd: 'plasma' },
   // hive defences
-  spine:   { range: 30, dmg: 30, cd: 1.4, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 2.6, speed: 34, color: 0xb7ff4a, snd: 'cannon' },
-  sporeflak: { range: 38, dmg: 24, cd: 0.9, type: 'aa', fx: 'plasma', ground: 0, air: 1, speed: 50, color: 0xe58bff, snd: 'plasma' },
+  spine:   { range: 30, dmg: 30, cd: 1.4, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 2.6, speed: 34, color: 0xffb35a, snd: 'cannon' },
+  sporeflak: { range: 38, dmg: 24, cd: 0.9, type: 'aa', fx: 'plasma', ground: 0, air: 1, speed: 50, color: 0xff8a3a, snd: 'plasma' },
   // drones / tanks and the alien swarm equivalents
   droneGun:   { range: 16, dmg: 6, cd: 0.45, type: 'strafe', fx: 'tracerSoft', ground: 1, air: 0, color: 0x9fe8ff, snd: 'smg' },
   tankCannon: { range: 26, dmg: 46, cd: 2.3, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 3.2, speed: 48, color: 0xffb35a, snd: 'cannon' },
-  gnatSpit:   { range: 14, dmg: 6, cd: 0.5, type: 'strafe', fx: 'plasma', ground: 1, air: 0, speed: 40, color: 0xc6ff3a, snd: 'plasma' },
-  shardBolt:  { range: 15, dmg: 6, cd: 0.5, type: 'strafe', fx: 'plasma', ground: 1, air: 0, speed: 46, color: 0x63ffd8, snd: 'plasma' },
-  strafe:  { range: 15, dmg: 13, cd: 0.9, type: 'strafe', fx: 'plasma', ground: 1, air: 1, speed: 45, color: 0xe58bff, snd: 'plasma' },
+  gnatSpit:   { range: 14, dmg: 6, cd: 0.5, type: 'strafe', fx: 'plasma', ground: 1, air: 0, speed: 40, color: 0xff2a8a, snd: 'plasma' },
+  shardBolt:  { range: 15, dmg: 6, cd: 0.5, type: 'strafe', fx: 'plasma', ground: 1, air: 0, speed: 46, color: 0x30e0ff, snd: 'plasma' },
+  strafe:  { range: 15, dmg: 13, cd: 0.9, type: 'strafe', fx: 'plasma', ground: 1, air: 1, speed: 45, color: 0xff2a4a, snd: 'plasma' },
 };
 
 const UNITS = {
@@ -1392,6 +1536,8 @@ const UNITS = {
   },
 };
 
+for (const k in UNITS) UNITS[k].key = k;
+
 // firebase
 const TIERS = [
   { name: 'Command Post', slots: 3, hp: 6000 },
@@ -1436,13 +1582,13 @@ const CUSTOM_OPTS = {
   // [key, name, colour, emissive, metalness, roughness, reflection strength]
   visor: [['tinted', 'Tinted', 0x2a3037, 0x030406, 0.55, 0.32, 0.9], ['gunmetal', 'Gunmetal', 0x4a5664, 0x06080b, 0.55, 0.38, 0.9], ['black', 'Black', 0x1a1d21, 0x020203, 0.5, 0.3, 0.8],
     ['amber', 'Amber', 0xe8a640, 0x8a4a0c], ['cobalt', 'Cobalt', 0x2f56b8, 0x0c2260], ['ice', 'Ice', 0x8fd0f0, 0x1e5a78], ['gold', 'Gold', 0xd9bf52, 0x6a5810]],
-  accent: [['orange', 'Orange', 0xc2682a], ['red', 'Red', 0xb03a32], ['blue', 'Blue', 0x3a74c4], ['white', 'White', 0xd6dade], ['yellow', 'Yellow', 0xd2aa30]],
+  accent: [['amber', 'Amber', 0xf2b35b], ['cyan', 'Cyan', 0x30e0ff], ['red', 'Red', 0xff2a4a], ['green', 'IR green', 0x3cf28a], ['violet', 'Violet', 0x8a5cff], ['white', 'White', 0xe8e6f0]],
   skin: [['s1', 'Light', 0xe0b89a], ['s2', 'Medium', 0xc4916c], ['s3', 'Tan', 0x9c6b48], ['s4', 'Dark', 0x6a4430]],
 };
-const CUSTOM = { helmet: 'odst', armor: 'charcoal', visor: 'tinted', accent: 'orange', skin: 's2' };
+const CUSTOM = { helmet: 'odst', armor: 'charcoal', visor: 'tinted', accent: 'amber', skin: 's2' };
 // v5 key: defaults changed (drop helmet, charcoal armor, tinted visor), so older saved choices are not carried over
-try { Object.assign(CUSTOM, JSON.parse(localStorage.getItem('hellpods.custom.v5') || '{}')); } catch (e) {}
-function saveCustom() { try { localStorage.setItem('hellpods.custom.v5', JSON.stringify(CUSTOM)); } catch (e) {} }
+try { Object.assign(CUSTOM, JSON.parse(localStorage.getItem('nwc.custom.v1') || '{}')); } catch (e) {}
+function saveCustom() { try { localStorage.setItem('nwc.custom.v1', JSON.stringify(CUSTOM)); } catch (e) {} }
 
 // ---------- Skirmish: the alien hive base + AI opponent ----------
 const HIVE_POS = { x: 0, z: -262 };
@@ -1956,7 +2102,7 @@ function techifyHiveGround() {
 const ALL_RIG_MESHES = [];
 let TROOPER_MATS = null;
 // per-player colours: shoulder marking + (in co-op) pauldrons carry the owner's colour
-const PLAYER_COL = [new THREE.Color(0xc2682a), new THREE.Color(0x3fa0ff)];
+const PLAYER_COL = [new THREE.Color(0xf2b35b), new THREE.Color(0x30e0ff)];
 const PAULD_COL = [new THREE.Color(), new THREE.Color()];
 const PLATE_COL = new THREE.Color(0x56606b);
 function setPlayerColors(c0, c1) {
@@ -1965,16 +2111,8 @@ function setPlayerColors(c0, c1) {
 }
 // push the menu's customization choices onto the shared trooper materials
 function applyCustom() {
-  if (!TROOPER_MATS) return;
   const f = (k) => CUSTOM_OPTS[k].find(o => o[0] === CUSTOM[k]) || CUSTOM_OPTS[k][0];
-  const ar = f('armor'), vi = f('visor');
-  TROOPER_MATS.armor.color.setHex(ar[2]); TROOPER_MATS.plate.color.setHex(ar[3]); PLATE_COL.setHex(ar[3]);
-  for (const vm of [TROOPER_MATS.visorMat, TROOPER_MATS.visorMat2]) {
-    vm.color.setHex(vi[2]); vm.emissive.setHex(vi[3]);
-    vm.metalness = vi[4] ?? 0.9; vm.roughness = vi[5] ?? 0.1; vm.envMapIntensity = vi[6] ?? 2.2; vm.emissiveIntensity = vi[4] !== undefined ? 0.4 : 0.9;
-  }
-  if (typeof NET === 'undefined' || NET.role === 'solo') setPlayerColors(f('accent')[2], 0x3fa0ff);
-  TROOPER_MATS.skin.color.setHex(f('skin')[2]);
+  if (typeof NET === 'undefined' || NET.role === 'solo') setPlayerColors(f('accent')[2], 0x30e0ff);
 }
 const RIG_LOD = { skipMinor: false };
 function setRigShadows(on) { for (const m of ALL_RIG_MESHES) m.castShadow = on && m.userData.shadowPart; }
@@ -2013,482 +2151,7 @@ const cap = (r, len, seg = 7) => new THREE.CapsuleGeometry(r, len, 2, Math.min(s
 const sph = (r, w = 12, h = 8) => new THREE.SphereGeometry(r, Math.min(w, 14), Math.min(h, 10));
 const V = new THREE.Vector3(), V2 = new THREE.Vector3();
 
-// ---------- ODST trooper ----------
-function buildTrooperRig() {
-  const armor = stdMat(0x3c434c, 0.45, 0.45), plate = stdMat(0x56606b, 0.4, 0.5), suit = stdMat(0x1d2126, 0.8, 0.1),
-    glove = stdMat(0x232527, 0.85, 0.05), skin = stdMat(0xc4916c, 0.7, 0),
-    pauldM = stdMat(0xffffff, 0.4, 0.5, { flatShading: true }),
-    gun = stdMat(0x24282c, 0.5, 0.6), gunL = stdMat(0x4a4f55, 0.45, 0.6), accent = stdMat(0xc2682a, 0.5, 0.2),
-    visor = new THREE.MeshStandardMaterial({ color: 0x0a1418, emissive: 0x3fd8ff, emissiveIntensity: 2.3, roughness: 0.15, metalness: 0.6 }),
-    aaMat = stdMat(0x4f5a3c, 0.5, 0.3);
-  const thighG = cap(0.085, 0.32), shinG = cap(0.075, 0.33), upperG = cap(0.06, 0.2), foreG = cap(0.055, 0.2);
-  const L_THIGH = 0.32 + 0.17, L_SHIN = 0.33 + 0.15, L_UP = 0.2 + 0.12, L_FORE = 0.2 + 0.11;
-  // weapon geometries (point along +z, origin at grip)
-  const rifleG = mergeG([rbox(0.07, 0.11, 0.62, 0.02).translate(0, 0.02, 0.12), rbox(0.05, 0.14, 0.07, 0.015).translate(0, -0.08, 0.1),
-    new THREE.CylinderGeometry(0.018, 0.018, 0.3, 6).rotateX(Math.PI / 2).translate(0, 0.03, 0.55), rbox(0.05, 0.05, 0.16, 0.015).translate(0, 0.1, 0.1),
-    rbox(0.06, 0.1, 0.2, 0.02).translate(0, -0.01, -0.22)]);
-  const shotG = mergeG([rbox(0.085, 0.12, 0.6, 0.025).translate(0, 0.02, 0.1), new THREE.CylinderGeometry(0.035, 0.035, 0.3, 8).rotateX(Math.PI / 2).translate(0, -0.03, 0.42),
-    rbox(0.07, 0.11, 0.22, 0.02).translate(0, -0.02, -0.24)]);
-  const smgG = mergeG([rbox(0.07, 0.1, 0.34, 0.02).translate(0, 0.02, 0.06), new THREE.CylinderGeometry(0.035, 0.035, 0.36, 10).rotateX(Math.PI / 2).translate(0, 0.03, 0.4),
-    rbox(0.045, 0.16, 0.05, 0.015).translate(0, -0.09, 0.08), rbox(0.04, 0.04, 0.2, 0.01).translate(0, 0, -0.16)]);
-  const rocketG = mergeG([new THREE.CylinderGeometry(0.1, 0.1, 1.05, 12, 1, true).rotateX(Math.PI / 2).translate(0, 0.16, 0.12),
-    rbox(0.16, 0.18, 0.3, 0.03).translate(0, 0.08, -0.05), new THREE.TorusGeometry(0.1, 0.025, 6, 14).translate(0, 0.16, 0.64), new THREE.TorusGeometry(0.1, 0.025, 6, 14).translate(0, 0.16, -0.4)]);
-  const aaG = mergeG([rbox(0.2, 0.2, 1.0, 0.04).translate(0, 0.16, 0.12), rbox(0.08, 0.12, 0.12, 0.02).translate(0, -0.02, 0.05), rbox(0.05, 0.06, 0.18, 0.01).translate(-0.12, 0.2, 0.2)]);
-  // sniper: long free-floated barrel, big scope, muzzle brake, bipod legs folded under the handguard
-  const sniperG = mergeG([rbox(0.07, 0.11, 0.7, 0.02).translate(0, 0.02, 0.16), new THREE.CylinderGeometry(0.02, 0.02, 0.62, 6).rotateX(Math.PI / 2).translate(0, 0.035, 0.8),
-    rbox(0.045, 0.04, 0.09, 0.01).translate(0, 0.035, 1.13),                                         // muzzle brake
-    new THREE.CylinderGeometry(0.036, 0.036, 0.3, 10).rotateX(Math.PI / 2).translate(0, 0.13, 0.12),  // scope tube
-    new THREE.CylinderGeometry(0.048, 0.036, 0.07, 10).rotateX(Math.PI / 2).translate(0, 0.13, 0.3),
-    rbox(0.03, 0.05, 0.04, 0.008).translate(0, 0.085, 0.04), rbox(0.03, 0.05, 0.04, 0.008).translate(0, 0.085, 0.2),
-    rbox(0.05, 0.15, 0.07, 0.015).translate(0, -0.09, 0.1), rbox(0.04, 0.12, 0.05, 0.01).translate(0, -0.08, 0.24), // grip + mag
-    rbox(0.06, 0.13, 0.26, 0.02).translate(0, -0.02, -0.26), rbox(0.07, 0.03, 0.2, 0.008).translate(0, -0.035, 0.42)]);
-  // drawn pistol: the same compact black sidearm as the holster, held out in front
-  const pistolG = mergeG([rbox(0.03, 0.05, 0.19, 0.008).translate(0, 0.03, 0.06), rbox(0.028, 0.1, 0.045, 0.008).rotateX(0.32).translate(0, -0.03, -0.01),
-    new THREE.BoxGeometry(0.012, 0.03, 0.05).translate(0, -0.005, 0.04)]);
-  const W = { rifle: [rifleG, gun], shotgun: [shotG, gunL], smg: [smgG, gun], rocket: [rocketG, aaMat], aa: [aaG, aaMat], sniper: [sniperG, gun], pistol: [pistolG, stdMat(0x141618, 0.45, 0.5)] };
-
-  // pose cache per instance (shared by part fns, recomputed in pre())
-  const P = { hipL: new THREE.Vector3(), hipR: new THREE.Vector3(), fL: new THREE.Vector3(), fR: new THREE.Vector3(), kL: new THREE.Vector3(), kR: new THREE.Vector3(),
-    shL: new THREE.Vector3(), shR: new THREE.Vector3(), hL: new THREE.Vector3(), hR: new THREE.Vector3(), eL: new THREE.Vector3(), eR: new THREE.Vector3(),
-    torsoY: 1.25, lean: 0, gx: 0, gy: 0, gz: 0, gp: 0 };
-  function pre(a) {
-    const mv = a.moving, ph = a.walk;
-    const bob = Math.abs(Math.sin(ph)) * 0.04 * mv;
-    const crouch = a.aim * 0.08;
-    P.torsoY = 1.24 + bob - crouch; P.lean = 0.12 * mv + a.aim * 0.12 - a.recoil * 0.05;
-    const hy = 0.92 + bob - crouch;
-    P.hipL.set(-0.1, hy, 0); P.hipR.set(0.1, hy, 0);
-    const st = 0.28 * mv;
-    // note: the model's -X side is the soldier's RIGHT (gun hand, holster); +X is the soldier's left
-    // each foot lifts while it swings forward (z rising) and plants while it pushes back
-    P.fL.set(-0.12, 0.08 + Math.max(0, -Math.sin(ph)) * 0.16 * mv, Math.cos(ph) * st - a.aim * 0.1);
-    P.fR.set(0.12, 0.08 + Math.max(0, Math.sin(ph)) * 0.16 * mv, -Math.cos(ph) * st + a.aim * 0.12);
-    joint(P.kL, P.hipL.x, P.hipL.y, P.hipL.z, P.fL.x, P.fL.y, P.fL.z, 0.44, 0, 0, 1);
-    joint(P.kR, P.hipR.x, P.hipR.y, P.hipR.z, P.fR.x, P.fR.y, P.fR.z, 0.44, 0, 0, 1);
-    const ty = P.torsoY, lz = Math.sin(P.lean) * 0.2;
-    P.shL.set(-0.22, ty + 0.17, lz); P.shR.set(0.22, ty + 0.17, lz);
-    // weapon pose: lowered when idle, shouldered when aiming
-    const low = 1 - a.aim;
-    const heavy = a.weapon === 'rocket' || a.weapon === 'aa';
-    if (heavy) { P.gx = -0.17; P.gy = ty + 0.22 - low * 0.05; P.gz = 0.08 + lz; P.gp = low * 0.25 - a.recoil * 0.1; }
-    else if (a.weapon === 'pistol') { P.gx = -0.03; P.gy = ty + 0.08 - low * 0.32; P.gz = 0.42 + lz - low * 0.18 - a.recoil * 0.05; P.gp = low * 0.9 - a.recoil * 0.25; }
-    else { P.gx = -0.09; P.gy = ty + 0.03 - low * 0.16; P.gz = 0.3 + lz - low * 0.05 - a.recoil * 0.07; P.gp = low * 0.55 - a.recoil * 0.12 + Math.sin(ph) * 0.05 * mv; }
-    const cp = Math.cos(P.gp), sp = Math.sin(P.gp);
-    // right hand at grip, left hand at foregrip
-    P.hR.set(P.gx, P.gy - 0.05, P.gz);
-    const fg = heavy ? 0.42 : a.weapon === 'pistol' ? 0.0 : a.weapon === 'sniper' ? 0.4 : (a.weapon === 'smg' ? 0.2 : 0.32);
-    if (a.weapon === 'pistol') P.hL.set(P.gx + 0.05, P.gy - 0.07, P.gz - 0.01); else P.hL.set(P.gx + 0.02, P.gy - 0.03 + sp * -fg + (heavy ? -0.02 : 0), P.gz + cp * fg);
-    // grip hand (hR) hangs off the -X shoulder, support hand (hL) off the +X shoulder
-    joint(P.eR, P.shL.x, P.shL.y, P.shL.z, P.hR.x, P.hR.y, P.hR.z, 0.27, -0.6, -0.8, 0);
-    joint(P.eL, P.shR.x, P.shR.y, P.shR.z, P.hL.x, P.hL.y, P.hL.z, 0.27, 0.6, -0.8, 0);
-  }
-  // ---- hard-edged armor: chamfered extruded plates + flat shading ----
-  armor.flatShading = true; plate.flatShading = true; armor.needsUpdate = plate.needsUpdate = true;
-  // slab: w x h plate, depth d, corners cut by c (top) / cb (bottom), centred, with a tiny hard bevel
-  const slab = (w, h, d, c = 0.03, cb = c) => {
-    const sh = new THREE.Shape(), x = w / 2, y = h / 2;
-    sh.moveTo(-x + c, y); sh.lineTo(x - c, y); sh.lineTo(x, y - c); sh.lineTo(x, -y + cb); sh.lineTo(x - cb, -y); sh.lineTo(-x + cb, -y); sh.lineTo(-x, -y + cb); sh.lineTo(-x, y - c); sh.lineTo(-x + c, y);
-    const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 1, steps: 1 });
-    g.translate(0, 0, -d / 2); return g;
-  };
-  // faceted helmet: hex crown, sloped top, angular cheek/jaw guard
-  // helmet: rounded dome (faceted by flat shading), angular jaw + cheek guards, brow ridge, ear pieces
-  const helmG = mergeG([
-    new THREE.SphereGeometry(0.15, 12, 9).scale(1, 1.02, 1.12),
-    slab(0.2, 0.075, 0.09, 0.03, 0.05).rotateX(0.35).translate(0, -0.1, 0.085),            // jaw / breather guard
-    slab(0.06, 0.1, 0.12, 0.02).rotateY(0.35).translate(0.115, -0.04, 0.06),               // cheek guards
-    slab(0.06, 0.1, 0.12, 0.02).rotateY(-0.35).translate(-0.115, -0.04, 0.06),
-    slab(0.04, 0.08, 0.08, 0.015).translate(0.15, 0.0, -0.01),                              // ear pieces
-    slab(0.04, 0.08, 0.08, 0.015).translate(-0.15, 0.0, -0.01),
-    // cap brim: a hard ledge jutting forward over the glass visor, with swept side wings
-    new THREE.BoxGeometry(0.19, 0.026, 0.1).rotateX(0.28).translate(0, 0.078, 0.15),
-    new THREE.BoxGeometry(0.075, 0.024, 0.085).rotateX(0.28).rotateY(0.62).translate(0.112, 0.07, 0.115),
-    new THREE.BoxGeometry(0.075, 0.024, 0.085).rotateX(0.28).rotateY(-0.62).translate(-0.112, 0.07, 0.115),
-  ]);
-  // wraparound visor: a band cut from a slightly larger sphere covering the front of the face
-  const visorG = new THREE.SphereGeometry(0.158, 18, 8, Math.PI / 2 - 0.95, 1.9, 1.2, 0.62).scale(1, 1.02, 1.12);
-  const visorMat = new THREE.MeshStandardMaterial({ color: 0xe8a640, metalness: 0.9, roughness: 0.1, emissive: 0x8a4a0c, emissiveIntensity: 0.9, envMapIntensity: 2.2 });
-  // drop-helmet variant: no brim, narrower glass that rises higher up the dome
-  // shell: low-poly sphere pushed forward into a pointed snout (faceted by flat shading)
-  const shell2 = new THREE.SphereGeometry(0.15, 10, 7).scale(1, 1.05, 1.1);
-  { const p = shell2.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      if (z > 0) { const k = Math.max(0, 1 - Math.abs(x) / 0.15) * Math.max(0, 1 - Math.abs(y + 0.01) / 0.16); p.setZ(i, z + 0.035 * k * (z / 0.165)); }
-    }
-    shell2.computeVertexNormals(); }
-  const helmG2 = mergeG([
-    shell2,
-    slab(0.16, 0.05, 0.065, 0.025, 0.035).rotateX(0.55).translate(0, -0.11, 0.11),      // short chin guard, flush under the glass
-    slab(0.045, 0.09, 0.1, 0.02).rotateY(0.3).translate(0.122, -0.05, 0.03),
-    slab(0.045, 0.09, 0.1, 0.02).rotateY(-0.3).translate(-0.122, -0.05, 0.03),
-    slab(0.045, 0.09, 0.1, 0.015).translate(0.152, 0.01, -0.015),
-    slab(0.045, 0.09, 0.1, 0.015).translate(-0.152, 0.01, -0.015),
-    slab(0.12, 0.05, 0.08, 0.02).rotateX(-0.5).translate(0, 0.06, -0.15),
-  ]);
-  // faceted glass: a 4x2 grid of flat panels stepping around the face (angular, but no hard centre seam)
-  const visorG2 = (() => {
-    // last row angles back down so the glass seats flush onto the chin guard
-    const rows = [[0.112, 0.195, 0.098, 0.088], [0.035, 0.232, 0.118, 0.1], [-0.045, 0.224, 0.104, 0.094], [-0.092, 0.178, 0.09, 0.078]]; // y, front z, half-width, edge z-drop
-    const cols = [-1, -0.5, 0, 0.5, 1];
-    const P = rows.map(([y, zc, hw, dz]) => cols.map(c => [c * hw, y, zc - dz * Math.pow(Math.abs(c), 1.7)]));
-    const v = [];
-    const tri = (a, b, c) => v.push(...a, ...b, ...c);
-    for (let r = 0; r < rows.length - 1; r++) for (let c = 0; c < cols.length - 1; c++) {
-      const a = P[r][c], b = P[r][c + 1], d = P[r + 1][c], e = P[r + 1][c + 1];
-      tri(a, d, b); tri(b, d, e);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-    g.computeVertexNormals();
-    return g;
-  })();
-  const visorFrame2 = mergeG([
-    new THREE.BoxGeometry(0.19, 0.012, 0.045).rotateX(-0.35).translate(0, 0.12, 0.172),     // slim brow line above the glass
-  ]);
-  // fingerless gloves: padded glove back + bare fingers wrapped forward around the grip
-  const gloveG = rbox(0.065, 0.055, 0.08, 0.02, 1);
-  const fingerG = mergeG([new THREE.BoxGeometry(0.058, 0.024, 0.045).translate(0, -0.012, 0.055), new THREE.BoxGeometry(0.02, 0.022, 0.04).rotateY(-0.6).translate(-0.035, 0.0, 0.03)]);
-  const visorMat2 = visorMat.clone(); visorMat2.flatShading = true; visorMat2.side = THREE.DoubleSide;
-  accent.color.setHex(0xffffff);
-  TROOPER_MATS = { armor, plate, accent, visorMat, visorMat2, skin };
-  // drop-leg holster + compact pistol, built in the thigh bone frame (local +Y runs from hip toward knee)
-  const strap = stdMat(0x434232, 0.9, 0.05);
-  // (mounted on the soldier's right thigh, which is the -X side of the model)
-  const holsterStrapG = mergeG([new THREE.BoxGeometry(0.19, 0.02, 0.19).translate(-0.005, -0.06, 0), new THREE.BoxGeometry(0.19, 0.02, 0.19).translate(-0.005, 0.05, 0),
-    rbox(0.042, 0.13, 0.075, 0.012, 1).translate(-0.118, 0.0, 0.005)]);                     // straps + compact holster
-  // holstered pistol: barrel down in the holster, slide above it, straight grip sticking out to the rear
-  const pistolMat = stdMat(0x141618, 0.45, 0.5);
-  const holsterGunG = mergeG([
-    rbox(0.026, 0.06, 0.07, 0.008, 1).translate(-0.12, -0.088, 0.012),                    // slide + frame above the holster
-    // grip with a natural ~18 degree rake, hinged where it meets the frame
-    rbox(0.025, 0.032, 0.075, 0.008, 1).translate(0, 0, -0.0375).rotateX(-0.32).translate(-0.12, -0.1, -0.018),
-    new THREE.BoxGeometry(0.027, 0.036, 0.012).translate(0, 0, -0.078).rotateX(-0.32).translate(-0.12, -0.1, -0.018), // magazine base plate
-    new THREE.BoxGeometry(0.012, 0.014, 0.03).translate(-0.12, -0.08, -0.03),              // trigger guard
-  ]).translate(0.12, 0, 0).rotateY(Math.PI).translate(-0.12, 0, 0); // the thigh frame is flipped front-to-back: turn the gun so the grip points behind the leg
-  // radio antenna on the right side of the backpack
-  const antG = mergeG([new THREE.CylinderGeometry(0.008, 0.012, 0.62, 5).translate(0, 0.31, 0), new THREE.CylinderGeometry(0.025, 0.025, 0.05, 6).translate(0, 0.02, 0)]);
-  const chestG = mergeG([slab(0.44, 0.3, 0.09, 0.07, 0.11), slab(0.3, 0.1, 0.05, 0.03).rotateX(-0.25).translate(0, 0.08, 0.05)]);
-  const packG = mergeG([slab(0.34, 0.36, 0.14, 0.06, 0.04), slab(0.08, 0.26, 0.06, 0.02).translate(-0.12, 0, -0.08), slab(0.08, 0.26, 0.06, 0.02).translate(0.12, 0, -0.08)]);
-  const pauldG = mergeG([slab(0.17, 0.07, 0.21, 0.03), slab(0.15, 0.06, 0.18, 0.025).rotateZ(-0.35).translate(0.035, -0.07, 0)]);
-  const thighP = slab(0.15, 0.22, 0.16, 0.035, 0.05);
-  const shinP = mergeG([slab(0.14, 0.3, 0.15, 0.03, 0.04), slab(0.06, 0.26, 0.04, 0.02).translate(0, 0, 0.085)]);
-  const kneeP = slab(0.11, 0.1, 0.06, 0.035);
-  const foreP = slab(0.12, 0.18, 0.12, 0.03);
-  const bootG = mergeG([slab(0.13, 0.08, 0.27, 0.02).rotateX(Math.PI / 2).rotateX(-Math.PI / 2), slab(0.13, 0.1, 0.1, 0.03).translate(0, 0.07, -0.06)]);
-  const abG = slab(0.28, 0.13, 0.07, 0.03, 0.06);
-  const headY = () => P.torsoY + 0.37, headZ = () => 0.03 + Math.sin(P.lean) * 0.14, headR = (a) => P.lean * 0.3 - a.aim * 0.1;
-  const parts = [
-    { geo: rbox(0.3, 0.18, 0.22, 0.06), mat: suit, fn: (a, m) => { pre(a); partM(m, 0, P.hipL.y + 0.02, 0); } },
-    { geo: rbox(0.4, 0.4, 0.26, 0.08, 2), mat: suit, shadow: true, fn: (a, m) => partM(m, 0, P.torsoY, 0, P.lean) },
-    { geo: chestG, mat: armor, fn: (a, m) => partM(m, 0, P.torsoY + 0.05, 0.13 + Math.sin(P.lean) * 0.07, P.lean) },
-    { geo: packG, mat: armor, minor: true, fn: (a, m) => partM(m, 0, P.torsoY + 0.02, -0.19 - Math.sin(P.lean) * 0.03, P.lean) },
-    { geo: abG, mat: plate, minor: true, fn: (a, m) => partM(m, 0, P.torsoY - 0.17, 0.11, P.lean * 0.5) },
-    // helmet + visor
-    { geo: helmG, mat: armor, shadow: true, fn: (a, m) => CUSTOM.helmet !== 'odst' && partM(m, 0, headY(), headZ(), headR(a)) },
-    { geo: visorG, mat: visorMat, shadow: false, fn: (a, m) => CUSTOM.helmet !== 'odst' && partM(m, 0, headY(), headZ(), headR(a)) },
-    { geo: helmG2, mat: armor, shadow: true, fn: (a, m) => CUSTOM.helmet === 'odst' && partM(m, 0, headY(), headZ(), headR(a)) },
-    { geo: visorG2, mat: visorMat2, shadow: false, fn: (a, m) => CUSTOM.helmet === 'odst' && partM(m, 0, headY(), headZ(), headR(a)) },
-    { geo: visorFrame2, mat: armor, shadow: false, fn: (a, m) => CUSTOM.helmet === 'odst' && partM(m, 0, headY(), headZ(), headR(a)) },
-    { geo: antG, mat: gun, minor: false, shadow: false, fn: (a, m) => partM(m, -0.12, P.torsoY + 0.2, -0.24 - Math.sin(P.lean) * 0.12, P.lean - 0.12, 0, 0.08) },
-    // layered angular pauldrons (+ unit marking on the left)
-    { geo: pauldG, mat: pauldM, tint: 'ptint', fn: (a, m) => partM(m, P.shL.x - 0.04, P.shL.y + 0.03, P.shL.z, 0, Math.PI, 0.42) },
-    { geo: pauldG, mat: pauldM, tint: 'ptint', fn: (a, m) => partM(m, P.shR.x + 0.04, P.shR.y + 0.03, P.shR.z, 0, 0, -0.42) },
-    { geo: slab(0.06, 0.03, 0.15, 0.01), mat: accent, tint: 'atint', minor: true, shadow: false, fn: (a, m) => partM(m, P.shR.x + 0.1, P.shR.y + 0.065, P.shR.z, 0, 0, -0.42) },
-    // legs: suit underlayer + angular thigh plates, shin guards, knee caps, wedge boots
-    { geo: thighG, mat: suit, shadow: true, fn: (a, m) => boneM(m, P.hipL.x, P.hipL.y, P.hipL.z, P.kL.x, P.kL.y, P.kL.z, L_THIGH) },
-    { geo: thighG, mat: suit, shadow: true, fn: (a, m) => boneM(m, P.hipR.x, P.hipR.y, P.hipR.z, P.kR.x, P.kR.y, P.kR.z, L_THIGH) },
-    { geo: thighP, mat: armor, minor: true, fn: (a, m) => boneM(m, P.hipL.x, P.hipL.y - 0.03, P.hipL.z, P.kL.x, P.kL.y + 0.05, P.kL.z, 0.3) },
-    { geo: thighP, mat: armor, minor: true, fn: (a, m) => boneM(m, P.hipR.x, P.hipR.y - 0.03, P.hipR.z, P.kR.x, P.kR.y + 0.05, P.kR.z, 0.3) },
-    { geo: shinG, mat: suit, fn: (a, m) => boneM(m, P.kL.x, P.kL.y, P.kL.z, P.fL.x, P.fL.y, P.fL.z, L_SHIN) },
-    { geo: shinG, mat: suit, fn: (a, m) => boneM(m, P.kR.x, P.kR.y, P.kR.z, P.fR.x, P.fR.y, P.fR.z, L_SHIN) },
-    { geo: shinP, mat: armor, fn: (a, m) => boneM(m, P.kL.x, P.kL.y - 0.02, P.kL.z, P.fL.x, P.fL.y + 0.1, P.fL.z, 0.34) },
-    { geo: shinP, mat: armor, fn: (a, m) => boneM(m, P.kR.x, P.kR.y - 0.02, P.kR.z, P.fR.x, P.fR.y + 0.1, P.fR.z, 0.34) },
-    { geo: kneeP, mat: plate, minor: true, fn: (a, m) => partM(m, P.kL.x, P.kL.y, P.kL.z + 0.07, -0.2) },
-    { geo: kneeP, mat: plate, minor: true, fn: (a, m) => partM(m, P.kR.x, P.kR.y, P.kR.z + 0.07, -0.2) },
-    { geo: bootG, mat: armor, minor: true, fn: (a, m) => partM(m, P.fL.x, P.fL.y - 0.01, P.fL.z + 0.04) },
-    { geo: bootG, mat: armor, minor: true, fn: (a, m) => partM(m, P.fR.x, P.fR.y - 0.01, P.fR.z + 0.04) },
-    // arms: suit + angular forearm bracers
-    { geo: upperG, mat: suit, fn: (a, m) => boneM(m, P.shR.x, P.shR.y, P.shR.z, P.eL.x, P.eL.y, P.eL.z, L_UP) },
-    { geo: upperG, mat: suit, fn: (a, m) => boneM(m, P.shL.x, P.shL.y, P.shL.z, P.eR.x, P.eR.y, P.eR.z, L_UP) },
-    { geo: foreP, mat: armor, fn: (a, m) => boneM(m, P.eL.x, P.eL.y, P.eL.z, P.hL.x, P.hL.y, P.hL.z, 0.25) },
-    { geo: foreP, mat: armor, fn: (a, m) => boneM(m, P.eR.x, P.eR.y, P.eR.z, P.hR.x, P.hR.y, P.hR.z, 0.25) },
-    { geo: holsterStrapG, mat: strap, minor: true, fn: (a, m) => boneM(m, P.hipL.x, P.hipL.y, P.hipL.z, P.kL.x, P.kL.y, P.kL.z, 0.44) },
-    { geo: holsterGunG, mat: pistolMat, minor: true, fn: (a, m) => a.weapon === 'pistol' ? false : boneM(m, P.hipL.x, P.hipL.y, P.hipL.z, P.kL.x, P.kL.y, P.kL.z, 0.44) },
-    { geo: gloveG, mat: glove, minor: true, fn: (a, m) => partM(m, P.hL.x, P.hL.y, P.hL.z, P.gp) },
-    { geo: gloveG, mat: glove, minor: true, fn: (a, m) => partM(m, P.hR.x, P.hR.y, P.hR.z, P.gp) },
-    { geo: fingerG, mat: skin, minor: true, shadow: false, fn: (a, m) => partM(m, P.hL.x, P.hL.y, P.hL.z, P.gp) },
-    { geo: fingerG, mat: skin, minor: true, shadow: false, fn: (a, m) => partM(m, P.hR.x, P.hR.y, P.hR.z, P.gp) },
-  ];
-  for (const k in W) parts.push({ geo: W[k][0], mat: W[k][1], fn: (a, m) => a.weapon === k ? partM(m, P.gx, P.gy, P.gz, P.gp) : false });
-  return new Rig(parts, 420);
-}
-
-// ---------- Skitter (swarm beast) ----------
-function buildSkitterRig() {
-  const chitin = stdMat(0x4b2a55, 0.3, 0.25), chitinD = stdMat(0x2a1733, 0.35, 0.2), flesh = stdMat(0x8a4a6a, 0.6, 0),
-    eye = glowMat(0xc6ff3a, 2.5), bone = stdMat(0xd8c9b0, 0.5, 0.1);
-  const legG = cap(0.04, 0.4, 6), LL = 0.48;
-  const S = { by: 0.55, lunge: 0, legs: [] };
-  for (let i = 0; i < 4; i++) S.legs.push({ hip: new THREE.Vector3(), knee: new THREE.Vector3(), foot: new THREE.Vector3() });
-  function pre(a) {
-    const mv = a.moving, ph = a.walk * 1.4;
-    S.by = 0.5 + Math.abs(Math.sin(ph)) * 0.06 * mv;
-    S.lunge = a.recoil;
-    for (let i = 0; i < 4; i++) {
-      const side = i % 2 ? 1 : -1, front = i < 2 ? 1 : -1;
-      const p = ph + (i === 0 || i === 3 ? 0 : Math.PI);
-      const L = S.legs[i];
-      L.hip.set(side * 0.2, S.by, front * 0.22);
-      L.foot.set(side * 0.5, Math.max(0, -Math.sin(p)) * 0.18 * mv, front * 0.4 + Math.cos(p) * 0.22 * mv);
-      joint(L.knee, L.hip.x, L.hip.y, L.hip.z, L.foot.x, L.foot.y, L.foot.z, 0.3, side, 0.8, 0);
-    }
-  }
-  const parts = [
-    { geo: sph(0.36, 16, 12), mat: chitin, shadow: true, fn: (a, m) => { pre(a); partM(m, 0, S.by + 0.05, -0.05, -0.15, 0, 0, 0.85, 0.7, 1.45); } },
-    { geo: sph(0.3, 14, 10), mat: chitinD, fn: (a, m) => partM(m, 0, S.by - 0.05, -0.55, 0.3, 0, 0, 0.7, 0.6, 1.1) },
-    { geo: sph(0.2, 14, 10), mat: chitin, fn: (a, m) => partM(m, 0, S.by + 0.02, 0.5 + S.lunge * 0.2, 0.2 - S.lunge * 0.3, 0, 0, 1, 0.8, 1.3) },
-    { geo: sph(0.035, 6, 6), mat: eye, shadow: false, fn: (a, m) => partM(m, -0.09, S.by + 0.1, 0.68 + S.lunge * 0.2) },
-    { geo: sph(0.035, 6, 6), mat: eye, shadow: false, fn: (a, m) => partM(m, 0.09, S.by + 0.1, 0.68 + S.lunge * 0.2) },
-    // dorsal spines
-    { geo: new THREE.ConeGeometry(0.07, 0.42, 6), mat: bone, fn: (a, m) => partM(m, 0, S.by + 0.36, 0.05, -0.6) },
-    { geo: new THREE.ConeGeometry(0.06, 0.36, 6), mat: bone, minor: true, fn: (a, m) => partM(m, 0, S.by + 0.3, -0.25, -0.8) },
-    { geo: new THREE.ConeGeometry(0.05, 0.3, 6), mat: bone, minor: true, fn: (a, m) => partM(m, 0, S.by + 0.2, -0.5, -1.0) },
-    // scything claws
-    { geo: new THREE.ConeGeometry(0.05, 0.6, 6), mat: bone, fn: (a, m) => partM(m, -0.2, S.by + 0.05 + S.lunge * 0.1, 0.55 + S.lunge * 0.25, 1.2 + S.lunge * 0.8, 0, 0.3) },
-    { geo: new THREE.ConeGeometry(0.05, 0.6, 6), mat: bone, fn: (a, m) => partM(m, 0.2, S.by + 0.05 + S.lunge * 0.1, 0.55 + S.lunge * 0.25, 1.2 + S.lunge * 0.8, 0, -0.3) },
-  ];
-  for (let i = 0; i < 4; i++) {
-    parts.push({ geo: legG, mat: chitinD, fn: (a, m) => { const L = S.legs[i]; return boneM(m, L.hip.x, L.hip.y, L.hip.z, L.knee.x, L.knee.y, L.knee.z, LL); } });
-    parts.push({ geo: legG, mat: flesh, fn: (a, m) => { const L = S.legs[i]; return boneM(m, L.knee.x, L.knee.y, L.knee.z, L.foot.x, L.foot.y, L.foot.z, LL, 0.8); } });
-  }
-  return new Rig(parts, 500);
-}
-
-// ---------- Thrall (zealot alien infantry) ----------
-function buildThrallRig() {
-  const robe = stdMat(0x3a2f5e, 0.55, 0.15), armorM = stdMat(0x5b4a86, 0.3, 0.55), gold = stdMat(0xb8923e, 0.35, 0.8),
-    skin = stdMat(0x5e6a4a, 0.7, 0), eye = glowMat(0x63ffd8, 1.0), gunGlow = glowMat(0x63ffd8, 1.6);
-  const segG = cap(0.075, 0.38), SL = 0.53;
-  const T = { hip: 1.0, lean: 0.3, hipL: new THREE.Vector3(), hipR: new THREE.Vector3(), kL: new THREE.Vector3(), kR: new THREE.Vector3(),
-    fL: new THREE.Vector3(), fR: new THREE.Vector3(), sh: new THREE.Vector3(), hand: new THREE.Vector3(), el: new THREE.Vector3(), shL: new THREE.Vector3(), handL: new THREE.Vector3(), elL: new THREE.Vector3() };
-  function pre(a) {
-    const mv = a.moving, ph = a.walk;
-    T.hip = 0.86 + Math.abs(Math.sin(ph)) * 0.06 * mv; T.lean = 0.38 + 0.12 * mv;
-    T.hipL.set(-0.13, T.hip, 0); T.hipR.set(0.13, T.hip, 0);
-    T.fL.set(-0.16, Math.max(0, -Math.sin(ph)) * 0.2 * mv, Math.cos(ph) * 0.32 * mv);
-    T.fR.set(0.16, Math.max(0, Math.sin(ph)) * 0.2 * mv, -Math.cos(ph) * 0.32 * mv);
-    // reverse-jointed legs: knee bends backward
-    joint(T.kL, T.hipL.x, T.hipL.y, T.hipL.z, T.fL.x, T.fL.y, T.fL.z, 0.55, 0, 0, -1);
-    joint(T.kR, T.hipR.x, T.hipR.y, T.hipR.z, T.fR.x, T.fR.y, T.fR.z, 0.55, 0, 0, -1);
-    const sy = T.hip + 0.62, sz = Math.sin(T.lean) * 0.55;
-    T.sh.set(0.27, sy, sz); T.shL.set(-0.27, sy, sz);
-    T.hand.set(0.18, sy - 0.12 + a.aim * 0.1, sz + 0.42 * (0.4 + a.aim * 0.6) - a.recoil * 0.08);
-    T.handL.set(-0.3, sy - 0.45, sz + 0.1 + Math.sin(ph) * 0.1 * mv);
-    joint(T.el, T.sh.x, T.sh.y, T.sh.z, T.hand.x, T.hand.y, T.hand.z, 0.3, 0.7, -0.6, 0);
-    joint(T.elL, T.shL.x, T.shL.y, T.shL.z, T.handL.x, T.handL.y, T.handL.z, 0.3, -0.6, -0.2, 0.4);
-  }
-  const parts = [
-    { geo: sph(0.32, 16, 12), mat: robe, shadow: true, fn: (a, m) => { pre(a); partM(m, 0, T.hip + 0.35, Math.sin(T.lean) * 0.25, T.lean, 0, 0, 1, 1.3, 0.85); } },
-    { geo: sph(0.3, 16, 12), mat: armorM, fn: (a, m) => partM(m, 0, T.hip + 0.5, Math.sin(T.lean) * 0.35 + 0.06, T.lean, 0, 0, 1.1, 0.75, 0.7) },
-    // hooded mantle
-    { geo: new THREE.ConeGeometry(0.42, 0.7, 14, 1, true), mat: robe, fn: (a, m) => partM(m, 0, T.hip + 0.78, Math.sin(T.lean) * 0.5, T.lean + 0.35, 0, 0, 1, 1, 0.85) },
-    { geo: new THREE.TorusGeometry(0.33, 0.04, 6, 18), mat: gold, minor: true, fn: (a, m) => partM(m, 0, T.hip + 0.55, Math.sin(T.lean) * 0.38, T.lean + 1.9, 0, 0, 1, 1, 0.8) },
-    { geo: sph(0.14, 12, 10), mat: skin, fn: (a, m) => partM(m, 0, T.hip + 0.76, Math.sin(T.lean) * 0.55 + 0.12, 0.2, 0, 0, 0.9, 0.8, 1.3) },
-    { geo: sph(0.03, 6, 6), mat: eye, shadow: false, fn: (a, m) => partM(m, -0.06, T.hip + 0.79, Math.sin(T.lean) * 0.55 + 0.27) },
-    { geo: sph(0.03, 6, 6), mat: eye, shadow: false, fn: (a, m) => partM(m, 0.06, T.hip + 0.79, Math.sin(T.lean) * 0.55 + 0.27) },
-    // reliquary backpack with glowing crystal
-    { geo: rbox(0.5, 0.62, 0.32, 0.12, 3), mat: armorM, fn: (a, m) => partM(m, 0, T.hip + 0.62, Math.sin(T.lean) * 0.2 - 0.3, T.lean * 0.6) },
-    { geo: new THREE.OctahedronGeometry(0.16, 0), mat: eye, shadow: false, fn: (a, m) => partM(m, 0, T.hip + 1.02, Math.sin(T.lean) * 0.2 - 0.34, 0, a.walk * 0.5, 0, 0.8, 1.6, 0.8) },
-    { geo: new THREE.TorusGeometry(0.14, 0.03, 6, 12), mat: gold, fn: (a, m) => partM(m, 0, T.hip + 0.98, Math.sin(T.lean) * 0.2 - 0.34, Math.PI / 2) },
-    { geo: segG, mat: robe, fn: (a, m) => boneM(m, T.hipL.x, T.hipL.y, T.hipL.z, T.kL.x, T.kL.y, T.kL.z, SL, 1.2) },
-    { geo: segG, mat: robe, fn: (a, m) => boneM(m, T.hipR.x, T.hipR.y, T.hipR.z, T.kR.x, T.kR.y, T.kR.z, SL, 1.2) },
-    { geo: segG, mat: armorM, fn: (a, m) => boneM(m, T.kL.x, T.kL.y, T.kL.z, T.fL.x, T.fL.y, T.fL.z, SL) },
-    { geo: segG, mat: armorM, fn: (a, m) => boneM(m, T.kR.x, T.kR.y, T.kR.z, T.fR.x, T.fR.y, T.fR.z, SL) },
-    { geo: sph(0.14, 10, 8), mat: gold, fn: (a, m) => partM(m, T.sh.x, T.sh.y + 0.03, T.sh.z, 0, 0, -0.3, 1, 0.6, 1.1) },
-    { geo: sph(0.14, 10, 8), mat: gold, fn: (a, m) => partM(m, T.shL.x, T.shL.y + 0.03, T.shL.z, 0, 0, 0.3, 1, 0.6, 1.1) },
-    { geo: cap(0.055, 0.22), mat: skin, fn: (a, m) => boneM(m, T.sh.x, T.sh.y, T.sh.z, T.el.x, T.el.y, T.el.z, 0.33) },
-    { geo: cap(0.055, 0.22), mat: skin, fn: (a, m) => boneM(m, T.el.x, T.el.y, T.el.z, T.hand.x, T.hand.y, T.hand.z, 0.33) },
-    { geo: cap(0.055, 0.22), mat: skin, fn: (a, m) => boneM(m, T.shL.x, T.shL.y, T.shL.z, T.elL.x, T.elL.y, T.elL.z, 0.33) },
-    { geo: cap(0.055, 0.22), mat: skin, fn: (a, m) => boneM(m, T.elL.x, T.elL.y, T.elL.z, T.handL.x, T.handL.y, T.handL.z, 0.33) },
-    // plasma caster
-    { geo: mergeG([sph(0.08, 10, 8).scale(1, 0.8, 2), new THREE.TorusGeometry(0.07, 0.02, 6, 12).translate(0, 0, 0.12)]), mat: armorM, fn: (a, m) => partM(m, T.hand.x, T.hand.y, T.hand.z + 0.08, a.aim * -0.1) },
-    { geo: sph(0.045, 8, 6), mat: gunGlow, shadow: false, fn: (a, m) => partM(m, T.hand.x, T.hand.y, T.hand.z + 0.22) },
-  ];
-  return new Rig(parts, 300);
-}
-
-// ---------- Carapace (heavy armored trio) ----------
-// Warden (Ascendancy): shielded walker; violet metal plates, gold trim, energy-blue core and cannon
-function buildBruteRig() {
-  const shell = stdMat(0x3b345c, 0.3, 0.75), shell2 = stdMat(0x524a7a, 0.32, 0.7), flesh = stdMat(0x1c1a26, 0.6, 0.3),
-    glow = glowMat(0x5fd8ff, 1.6), spike = stdMat(0xc29a48, 0.3, 0.85);
-  const legG = cap(0.2, 0.7, 10), LG = 1.1, armG = cap(0.17, 0.6, 10);
-  const B = { hip: 1.5, hipL: new THREE.Vector3(), hipR: new THREE.Vector3(), kL: new THREE.Vector3(), kR: new THREE.Vector3(), fL: new THREE.Vector3(), fR: new THREE.Vector3(), lean: 0.45 };
-  function pre(a) {
-    const mv = a.moving, ph = a.walk * 0.7;
-    B.hip = 1.45 + Math.abs(Math.sin(ph)) * 0.07 * mv;
-    B.lean = 0.5 + a.recoil * -0.15;
-    B.hipL.set(-0.38, B.hip, -0.1); B.hipR.set(0.38, B.hip, -0.1);
-    B.fL.set(-0.5, Math.max(0, -Math.sin(ph)) * 0.25 * mv, Math.cos(ph) * 0.5 * mv);
-    B.fR.set(0.5, Math.max(0, Math.sin(ph)) * 0.25 * mv, -Math.cos(ph) * 0.5 * mv);
-    joint(B.kL, B.hipL.x, B.hipL.y, B.hipL.z, B.fL.x, B.fL.y, B.fL.z, 0.85, 0, 0, 1);
-    joint(B.kR, B.hipR.x, B.hipR.y, B.hipR.z, B.fR.x, B.fR.y, B.fR.z, 0.85, 0, 0, 1);
-  }
-  const parts = [
-    { geo: rbox(1.25, 1.05, 1.0, 0.3, 3), mat: flesh, fn: (a, m) => { pre(a); partM(m, 0, B.hip + 0.75, 0.2, B.lean); } },
-    { geo: rbox(1.4, 0.75, 1.25, 0.32, 3), mat: shell, shadow: true, fn: (a, m) => partM(m, 0, B.hip + 1.15, 0.0, B.lean + 0.1) },
-    { geo: rbox(0.9, 0.5, 0.5, 0.18, 3), mat: shell2, fn: (a, m) => partM(m, 0, B.hip + 0.85, 0.65, B.lean + 0.4) },
-    { geo: sph(0.12, 8, 6), mat: glow, shadow: false, fn: (a, m) => partM(m, 0, B.hip + 1.05, 0.88, 0, 0, 0, 2.2, 0.5, 0.6) },
-    { geo: new THREE.ConeGeometry(0.12, 0.9, 7), mat: spike, fn: (a, m) => partM(m, -0.35, B.hip + 1.65, -0.25, -0.8, 0, 0.3) },
-    { geo: new THREE.ConeGeometry(0.12, 0.9, 7), mat: spike, fn: (a, m) => partM(m, 0.35, B.hip + 1.65, -0.25, -0.8, 0, -0.3) },
-    { geo: new THREE.ConeGeometry(0.1, 0.7, 7), mat: spike, fn: (a, m) => partM(m, 0, B.hip + 1.5, -0.65, -1.2) },
-    { geo: legG, mat: flesh, fn: (a, m) => boneM(m, B.hipL.x, B.hipL.y, B.hipL.z, B.kL.x, B.kL.y, B.kL.z, LG) },
-    { geo: legG, mat: flesh, fn: (a, m) => boneM(m, B.hipR.x, B.hipR.y, B.hipR.z, B.kR.x, B.kR.y, B.kR.z, LG) },
-    { geo: legG, mat: shell, shadow: true, fn: (a, m) => boneM(m, B.kL.x, B.kL.y, B.kL.z, B.fL.x, B.fL.y, B.fL.z, LG, 1.15) },
-    { geo: legG, mat: shell, shadow: true, fn: (a, m) => boneM(m, B.kR.x, B.kR.y, B.kR.z, B.fR.x, B.fR.y, B.fR.z, LG, 1.15) },
-    // left arm: shield slab
-    { geo: armG, mat: flesh, fn: (a, m) => boneM(m, -0.75, B.hip + 1.15, 0.1, -0.95, B.hip + 0.5, 0.6, 0.94) },
-    { geo: rbox(0.2, 1.7, 1.25, 0.08, 2), mat: shell2, fn: (a, m) => partM(m, -1.05, B.hip + 0.55, 0.75, 0.15, 0.25, 0) },
-    // right arm: bio-cannon
-    { geo: armG, mat: flesh, fn: (a, m) => boneM(m, 0.75, B.hip + 1.15, 0.1, 0.9, B.hip + 0.75, 0.75 - a.recoil * 0.2, 0.94) },
-    { geo: new THREE.CylinderGeometry(0.22, 0.3, 1.2, 12).rotateX(Math.PI / 2), mat: shell, fn: (a, m) => partM(m, 0.92, B.hip + 0.72, 1.15 - a.recoil * 0.25) },
-    { geo: new THREE.CircleGeometry(0.19, 12), mat: glow, shadow: false, fn: (a, m) => partM(m, 0.92, B.hip + 0.72, 1.76 - a.recoil * 0.25) },
-  ];
-  return new Rig(parts, 120);
-}
-
-// ---------- Wraithwing (bio air craft) ----------
-function buildWingRig() {
-  const hull = stdMat(0x5a3a6e, 0.25, 0.5), wingM = stdMat(0x5a3a6e, 0.3, 0.45, { side: THREE.DoubleSide }), hull2 = stdMat(0x2c1d3a, 0.3, 0.4), glow = glowMat(0xd46bff, 2.4), glow2 = glowMat(0xff9bf0, 2);
-  const wingShape = new THREE.Shape();
-  wingShape.moveTo(0, 0.5); wingShape.quadraticCurveTo(1.6, 0.4, 3.2, -0.6); wingShape.lineTo(2.6, -0.9); wingShape.quadraticCurveTo(1.4, -0.6, 0, -1.0); wingShape.lineTo(0, 0.5);
-  const wingG = new THREE.ExtrudeGeometry(wingShape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 });
-  wingG.rotateX(Math.PI / 2); wingG.translate(0, 0.04, 0);
-  const wingGL = wingG.clone().scale(-1, 1, 1);
-  const parts = [
-    { geo: sph(0.55, 18, 12), mat: hull, shadow: true, fn: (a, m) => partM(m, 0, 0, 0, 0, 0, a.bank, 0.85, 0.5, 2.0) },
-    { geo: sph(0.4, 14, 10), mat: hull2, fn: (a, m) => partM(m, 0, -0.15, -0.2, 0, 0, a.bank, 0.75, 0.45, 1.6) },
-    { geo: new THREE.ConeGeometry(0.15, 1.6, 8).rotateX(-Math.PI / 2), mat: hull2, fn: (a, m) => partM(m, 0, 0.05, -1.6, 0.1, 0, a.bank) },
-    { geo: sph(0.2, 10, 8), mat: glow, shadow: false, fn: (a, m) => partM(m, 0, -0.28, 0.2, 0, 0, a.bank, 1, 0.4, 2.4) },
-    { geo: sph(0.12, 8, 6), mat: glow2, shadow: false, fn: (a, m) => partM(m, 0, 0.12, 1.0, 0, 0, a.bank, 1.4, 0.6, 1) },
-    { geo: wingG, mat: wingM, shadow: true, fn: (a, m) => partM(m, 0.35, 0, 0.1, 0, 0, a.bank + Math.sin(a.walk * 2.2) * 0.35) },
-    { geo: wingGL, mat: wingM, shadow: true, fn: (a, m) => partM(m, -0.35, 0, 0.1, 0, 0, a.bank - Math.sin(a.walk * 2.2) * 0.35) },
-  ];
-  return new Rig(parts, 260);
-}
-
-// ---------- Hellpod ----------
-function buildPodRig() {
-  const shell = stdMat(0x4c535b, 0.4, 0.6), dark = stdMat(0x23272b, 0.6, 0.4), stripe = stdMat(0xc2682a, 0.5, 0.2),
-    hot = new THREE.MeshStandardMaterial({ color: 0x331100, emissive: 0xff6a1a, emissiveIntensity: 5, roughness: 0.5 }),
-    light = glowMat(0x46d3ff, 2.5);
-  const prof = [[0, 0], [0.32, 0.18], [0.62, 0.55], [0.74, 1.0], [0.76, 2.2], [0.66, 2.6], [0.42, 2.85], [0.2, 2.95], [0, 2.97]].map(p => new THREE.Vector2(p[0], p[1]));
-  const bodyG = new THREE.LatheGeometry(prof, 20);
-  const heatG = new THREE.LatheGeometry([[0, -0.02], [0.34, 0.16], [0.66, 0.55], [0.78, 0.95], [0.0, 0.95]].map(p => new THREE.Vector2(p[0], p[1])), 20);
-  const finG = rbox(0.08, 1.6, 0.5, 0.03).translate(0, 1.6, 0);
-  const doorG = rbox(0.7, 1.4, 0.08, 0.03).translate(0, 0.7, 0);
-  const parts = [
-    { geo: bodyG, mat: shell, shadow: true, fn: (a, m) => partM(m, 0, 0, 0) },
-    { geo: new THREE.CylinderGeometry(0.78, 0.78, 0.18, 20), mat: stripe, fn: (a, m) => partM(m, 0, 2.0, 0) },
-    { geo: new THREE.CylinderGeometry(0.22, 0.3, 0.5, 10), mat: dark, fn: (a, m) => partM(m, 0, 3.1, 0) },
-    { geo: heatG, mat: hot, shadow: false, fn: (a, m) => a.heat > 0.05 ? partM(m, 0, 0, 0, 0, 0, 0, 1.03 + a.heat * 0.03, 1, 1.03 + a.heat * 0.03) : false },
-    { geo: sph(0.08, 8, 6), mat: light, shadow: false, fn: (a, m) => partM(m, 0, 2.3, 0.76) },
-  ];
-  for (let i = 0; i < 3; i++) {
-    const ang = i * Math.PI * 2 / 3 + Math.PI / 3;
-    parts.push({ geo: finG, mat: dark, fn: (a, m) => partM(m, Math.sin(ang) * 0.74, 0, Math.cos(ang) * 0.74, 0, ang, 0) });
-  }
-  // door hinged at bottom front, swings open after landing
-  parts.push({ geo: doorG, mat: shell, fn: (a, m) => partM(m, 0, 0.75, 0.74, a.open * 1.25, 0, 0) });
-  return new Rig(parts, 140);
-}
-
-// ---------- Carapace (Brood): armored beetle-beast, six legs, acid sac, mandibles ----------
-function buildBeastRig() {
-  const shell = stdMat(0x3a2442, 0.3, 0.3), shell2 = stdMat(0x52325c, 0.32, 0.3), flesh = stdMat(0x6a3450, 0.6, 0.05),
-    sac = glowMat(0x9cff4a, 1.4), bone = stdMat(0xc2b69c, 0.5, 0.05);
-  const legG = cap(0.13, 0.6, 7), LL = 0.86;
-  const B = { by: 1.2, legs: [], jaw: 0 };
-  for (let i = 0; i < 6; i++) B.legs.push({ hip: new THREE.Vector3(), knee: new THREE.Vector3(), foot: new THREE.Vector3() });
-  function pre(a) {
-    const mv = a.moving, ph = a.walk * 0.9;
-    B.by = 1.15 + Math.abs(Math.sin(ph * 2)) * 0.05 * mv; B.jaw = a.recoil;
-    for (let i = 0; i < 6; i++) {
-      const side = i % 2 ? 1 : -1, row = Math.floor(i / 2) - 1, p = ph + (i % 2 === row % 2 ? 0 : Math.PI);
-      const L = B.legs[i];
-      L.hip.set(side * 0.55, B.by - 0.1, row * 0.75);
-      L.foot.set(side * 1.35, Math.max(0, -Math.sin(p)) * 0.3 * mv, row * 0.95 + Math.cos(p) * 0.35 * mv);
-      joint(L.knee, L.hip.x, L.hip.y, L.hip.z, L.foot.x, L.foot.y, L.foot.z, 0.85, side * 0.5, 0.9, 0);
-    }
-  }
-  const plate = (w, l) => mergeG([new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(w, 0.55, l)]);
-  const parts = [
-    { geo: sph(1, 16, 12), mat: flesh, fn: (a, m) => { pre(a); partM(m, 0, B.by, 0, 0, 0, 0, 0.85, 0.6, 1.5); } },
-    { geo: plate(1.0, 0.75), mat: shell, shadow: true, fn: (a, m) => partM(m, 0, B.by + 0.25, 0.55) },
-    { geo: plate(1.05, 0.75), mat: shell2, shadow: true, fn: (a, m) => partM(m, 0, B.by + 0.3, -0.25) },
-    { geo: plate(0.9, 0.7), mat: shell, fn: (a, m) => partM(m, 0, B.by + 0.2, -0.95, 0.2) },
-    { geo: sph(0.45, 12, 10), mat: sac, shadow: false, fn: (a, m) => partM(m, 0, B.by + 0.6, -0.6, 0, 0, 0, 1, 0.8, 1.3) },
-    { geo: sph(0.55, 14, 10), mat: shell2, fn: (a, m) => partM(m, 0, B.by + 0.05, 1.35, -0.2 + B.jaw * 0.2, 0, 0, 1, 0.75, 1.1) },
-    { geo: new THREE.ConeGeometry(0.1, 0.8, 6).rotateX(Math.PI / 2), mat: bone, fn: (a, m) => partM(m, -0.25, B.by - 0.15, 1.85, 0, 0.35 - B.jaw * 0.3, 0) },
-    { geo: new THREE.ConeGeometry(0.1, 0.8, 6).rotateX(Math.PI / 2), mat: bone, fn: (a, m) => partM(m, 0.25, B.by - 0.15, 1.85, 0, -0.35 + B.jaw * 0.3, 0) },
-    { geo: sph(0.18, 8, 6), mat: sac, shadow: false, fn: (a, m) => partM(m, 0, B.by + 0.05, 1.8, 0, 0, 0, 1.2, 0.6, 0.6) },
-    { geo: new THREE.ConeGeometry(0.16, 0.9, 6), mat: bone, minor: true, fn: (a, m) => partM(m, 0, B.by + 0.85, 0.2, -0.6) },
-    { geo: new THREE.ConeGeometry(0.14, 0.7, 6), mat: bone, minor: true, fn: (a, m) => partM(m, 0, B.by + 0.75, -0.45, -0.9) },
-  ];
-  for (let i = 0; i < 6; i++) {
-    parts.push({ geo: legG, mat: shell, fn: (a, m) => { const L = B.legs[i]; return boneM(m, L.hip.x, L.hip.y, L.hip.z, L.knee.x, L.knee.y, L.knee.z, LL); } });
-    parts.push({ geo: legG, mat: flesh, fn: (a, m) => { const L = B.legs[i]; return boneM(m, L.knee.x, L.knee.y, L.knee.z, L.foot.x, L.foot.y, L.foot.z, LL, 0.75); } });
-  }
-  return new Rig(parts, 120);
-}
-// ---------- Spitter (Brood): upright serpent, hooded spined head, glowing acid throat ----------
-function buildHydraRig() {
-  const skin = stdMat(0x4a2a55, 0.35, 0.2), belly = stdMat(0x7a4a5e, 0.6, 0.05), bone = stdMat(0xc2b69c, 0.5, 0.05), acid = glowMat(0x9cff4a, 1.6);
-  const H = { sway: 0, lean: 0, segs: [] };
-  for (let i = 0; i < 5; i++) H.segs.push(new THREE.Vector3());
-  function pre(a) {
-    const t = a.walk;
-    H.lean = 0.25 + a.aim * 0.2 - a.recoil * 0.25;
-    for (let i = 0; i < 5; i++) {
-      const k = i / 4;
-      H.segs[i].set(Math.sin(t * 1.6 - i * 0.9) * 0.18 * (1 - k) * (0.4 + a.moving), 0.25 + k * 1.35, -0.55 + k * (0.55 + H.lean));
-    }
-  }
-  const parts = [
-    { geo: sph(0.32, 12, 10), mat: skin, shadow: true, fn: (a, m) => { pre(a); partM(m, H.segs[0].x, 0.22, -0.75, 0, 0, 0, 1.2, 0.6, 1.6); } },
-  ];
-  for (let i = 0; i < 5; i++) parts.push({ geo: sph(0.28 - i * 0.02, 12, 10), mat: i % 2 ? belly : skin, shadow: i === 2, fn: (a, m) => partM(m, H.segs[i].x, H.segs[i].y, H.segs[i].z, 0, 0, 0, 1, 1.15, 1) });
-  parts.push(
-    { geo: sph(0.24, 12, 10), mat: skin, fn: (a, m) => { const h = H.segs[4]; return partM(m, h.x, h.y + 0.18, h.z + 0.12, 0.3, 0, 0, 1, 0.8, 1.4); } },
-    { geo: new THREE.ConeGeometry(0.4, 0.5, 8, 1, true).rotateX(-0.9), mat: belly, fn: (a, m) => { const h = H.segs[4]; return partM(m, h.x, h.y + 0.25, h.z - 0.05, 0, 0, 0, 1.3, 1, 0.5); } },
-    { geo: sph(0.08, 8, 6), mat: acid, shadow: false, fn: (a, m) => { const h = H.segs[4]; return partM(m, h.x, h.y + 0.08, h.z + 0.38, 0, 0, 0, 1.4, 0.8, 1); } },
-    { geo: new THREE.ConeGeometry(0.05, 0.5, 5), mat: bone, minor: true, fn: (a, m) => { const h = H.segs[4]; return partM(m, h.x - 0.2, h.y + 0.45, h.z - 0.15, -0.5, 0, 0.5); } },
-    { geo: new THREE.ConeGeometry(0.05, 0.5, 5), mat: bone, minor: true, fn: (a, m) => { const h = H.segs[4]; return partM(m, h.x + 0.2, h.y + 0.45, h.z - 0.15, -0.5, 0, -0.5); } },
-    { geo: new THREE.ConeGeometry(0.04, 0.45, 5).rotateX(1.3), mat: bone, fn: (a, m) => { const h = H.segs[2]; return partM(m, h.x - 0.28, h.y, h.z + 0.18, 0, 0.3, 0); } },
-    { geo: new THREE.ConeGeometry(0.04, 0.45, 5).rotateX(1.3), mat: bone, fn: (a, m) => { const h = H.segs[2]; return partM(m, h.x + 0.28, h.y, h.z + 0.18, 0, -0.3, 0); } },
-  );
-  return new Rig(parts, 260);
-}
-// ---------- Seraph (Ascendancy): sleek attack craft, swept wings, gold trim, blue engines ----------
-function buildSeraphRig() {
-  const hull = stdMat(0x3b345c, 0.25, 0.8), hull2 = stdMat(0x524a7a, 0.3, 0.75), gold = stdMat(0xc29a48, 0.3, 0.85), eng = glowMat(0x5fd8ff, 2.2);
-  const wsh = new THREE.Shape(); wsh.moveTo(0, 0.6); wsh.lineTo(3.0, -0.9); wsh.lineTo(2.7, -1.25); wsh.lineTo(0, -0.6); wsh.lineTo(0, 0.6);
-  const wingG = new THREE.ExtrudeGeometry(wsh, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 1 });
-  wingG.rotateX(Math.PI / 2); wingG.translate(0, 0.05, 0);
-  const wingGL = wingG.clone().scale(-1, 1, 1);
-  const wingM = stdMat(0x3b345c, 0.25, 0.8, { side: THREE.DoubleSide, flatShading: true });
-  const parts = [
-    { geo: new THREE.OctahedronGeometry(1, 0).scale(0.65, 0.35, 2.2), mat: hull, shadow: true, fn: (a, m) => partM(m, 0, 0, 0, 0, 0, a.bank) },
-    { geo: new THREE.OctahedronGeometry(1, 0).scale(0.35, 0.3, 0.9), mat: hull2, fn: (a, m) => partM(m, 0, 0.22, 0.5, 0, 0, a.bank) },
-    { geo: new THREE.BoxGeometry(0.08, 0.08, 3.4), mat: gold, fn: (a, m) => partM(m, 0, 0.18, -0.2, 0, 0, a.bank) },
-    { geo: wingG, mat: wingM, shadow: true, fn: (a, m) => partM(m, 0.3, 0, -0.3, 0, 0, a.bank + 0.08) },
-    { geo: wingGL, mat: wingM, shadow: true, fn: (a, m) => partM(m, -0.3, 0, -0.3, 0, 0, a.bank - 0.08) },
-    { geo: sph(0.22, 10, 8), mat: eng, shadow: false, fn: (a, m) => partM(m, 0.75, -0.05, -1.4, 0, 0, a.bank, 1, 1, 1.6) },
-    { geo: sph(0.22, 10, 8), mat: eng, shadow: false, fn: (a, m) => partM(m, -0.75, -0.05, -1.4, 0, 0, a.bank, 1, 1, 1.6) },
-  ];
-  return new Rig(parts, 220);
-}
+// (Hell Pods' own trooper / alien rigs are replaced by the NightWatch models in 03_nwbake.js)
 
 let RIGS;
 function initRigs() {
@@ -2501,54 +2164,6 @@ function initRigs() {
     warden: buildSentinelRig('jugg'), beast: buildSentinelRig('titan'), hydra: buildSentinelRig('bulwark'), guard: buildSentinelRig('guard'),
     overseer: buildSentinelRig('overseer', { cap: 40 }),
     wing: buildSpotHeliRig(), seraph: buildUAVRig(), sdrone: buildPatrolDroneRig(), pod: buildNWPodRig(), drone: buildHexDroneRig(), tank: buildVanRig() };
-}
-
-// ---------- UNSC attack drone (Air Pad swarms) ----------
-function buildDroneRig() {
-  const body = stdMat(0x4a5058, 0.45, 0.5, { flatShading: true }), dark = stdMat(0x1c2024, 0.6, 0.4), stripe = stdMat(0xffffff, 0.5, 0.2),
-    eye = glowMat(0xffa64a, 2.4), rotor = new THREE.MeshStandardMaterial({ color: 0x15181b, transparent: true, opacity: 0.5, roughness: 0.5, depthWrite: false });
-  const hullG = mergeG([rbox(0.62, 0.18, 0.86, 0.05), rbox(0.36, 0.14, 0.46, 0.04).translate(0, 0.13, -0.06)]);
-  const armG = mergeG([rbox(1.55, 0.06, 0.1, 0.02).rotateY(Math.PI / 4), rbox(1.55, 0.06, 0.1, 0.02).rotateY(-Math.PI / 4)]);
-  const hubs = [[0.55, 0.55], [-0.55, 0.55], [0.55, -0.55], [-0.55, -0.55]];
-  const hubG = mergeG(hubs.map(([x, z]) => new THREE.CylinderGeometry(0.08, 0.1, 0.14, 8).translate(x, 0.04, z)));
-  const rotorG = new THREE.CylinderGeometry(0.3, 0.3, 0.015, 16);
-  const gunG = mergeG([rbox(0.12, 0.12, 0.36, 0.03).translate(0, -0.15, 0.24), new THREE.CylinderGeometry(0.028, 0.028, 0.3, 6).rotateX(Math.PI / 2).translate(0, -0.15, 0.55)]);
-  const parts = [
-    { geo: hullG, mat: body, shadow: true, fn: (a, m) => partM(m, 0, 0, 0, 0, 0, a.bank) },
-    { geo: armG, mat: dark, fn: (a, m) => partM(m, 0, 0.02, 0, 0, 0, a.bank) },
-    { geo: hubG, mat: dark, minor: true, fn: (a, m) => partM(m, 0, 0, 0, 0, 0, a.bank) },
-    { geo: rbox(0.38, 0.03, 0.2, 0.01), mat: stripe, tint: 'atint', minor: true, fn: (a, m) => partM(m, 0, 0.21, 0.02, 0, 0, a.bank) },
-    { geo: new THREE.SphereGeometry(0.07, 8, 6), mat: eye, shadow: false, fn: (a, m) => partM(m, 0, 0.0, 0.45, 0, 0, a.bank) },
-    { geo: gunG, mat: dark, minor: true, fn: (a, m) => partM(m, 0, 0, -a.recoil * 0.06, 0, 0, a.bank) },
-  ];
-  hubs.forEach(([x, z], i) => parts.push({ geo: rotorG, mat: rotor, shadow: false, minor: true, fn: (a, m) => partM(m, x, 0.13, z, 0, a.walk * 9 + i, a.bank) }));
-  return new Rig(parts, 260);
-}
-
-// ---------- UNSC hover tank (Vehicle Bay) ----------
-function buildTankRig() {
-  const hull = stdMat(0x4c535b, 0.45, 0.55, { flatShading: true }), dark = stdMat(0x23272b, 0.6, 0.4), stripe = stdMat(0xffffff, 0.5, 0.2),
-    glow = glowMat(0x46d3ff, 2.2), lamp = glowMat(0xffa64a, 2);
-  hull.needsUpdate = true;
-  const hullG = mergeG([
-    rbox(2.1, 0.55, 3.3, 0.08).translate(0, 0.78, -0.1),
-    new THREE.BoxGeometry(1.9, 0.32, 0.9).rotateX(0.55).translate(0, 0.72, 1.75),           // sloped glacis
-    rbox(1.5, 0.42, 0.6, 0.05).translate(0, 1.0, -1.6),                                     // engine deck
-  ]);
-  const skirtG = mergeG([rbox(0.34, 0.42, 3.4, 0.05).translate(1.16, 0.55, 0), rbox(0.34, 0.42, 3.4, 0.05).translate(-1.16, 0.55, 0)]);
-  const padG = mergeG([[0.95, 1.2], [-0.95, 1.2], [0.95, -1.2], [-0.95, -1.2]].map(([x, z]) => new THREE.CylinderGeometry(0.36, 0.36, 0.05, 14).translate(x, 0.3, z)));
-  const turretG = mergeG([rbox(1.25, 0.46, 1.5, 0.07).translate(0, 1.3, -0.15), new THREE.BoxGeometry(1.0, 0.3, 0.5).rotateX(-0.4).translate(0, 1.3, 0.62)]);
-  const barrelG = mergeG([new THREE.CylinderGeometry(0.085, 0.11, 2.1, 10).rotateX(Math.PI / 2).translate(0, 1.33, 1.6), rbox(0.24, 0.2, 0.32, 0.04).translate(0, 1.33, 2.72)]);
-  const parts = [
-    { geo: hullG, mat: hull, shadow: true, fn: (a, m) => partM(m, 0, 0, 0) },
-    { geo: skirtG, mat: dark, shadow: true, fn: (a, m) => partM(m, 0, 0, 0) },
-    { geo: padG, mat: glow, shadow: false, fn: (a, m) => partM(m, 0, 0, 0) },
-    { geo: turretG, mat: hull, shadow: true, fn: (a, m) => partM(m, 0, 0, 0) },
-    { geo: barrelG, mat: dark, shadow: true, fn: (a, m) => partM(m, 0, 0, -a.recoil * 0.35) },
-    { geo: rbox(2.12, 0.05, 0.42, 0.01), mat: stripe, tint: 'atint', minor: true, fn: (a, m) => partM(m, 0, 1.06, 0.7) },
-    { geo: rbox(0.5, 0.08, 0.06, 0.02), mat: lamp, shadow: false, minor: true, fn: (a, m) => partM(m, 0, 0.9, 2.12) },
-  ];
-  return new Rig(parts, 120);
 }
 
 // ===== 40_fx.js =====
@@ -2718,7 +2333,7 @@ function updateRingsDecals(dt) {
 let FX, TR;
 const C = (h) => new THREE.Color(h);
 const COL = { fire: C(0xffb04a), fire2: C(0xff4a10), smoke: C(0x4d4945), smokeD: C(0x25221f), dust: C(0x77777a), dust2: C(0x505054), flash: C(0xfff0c0),
-  plasma: C(0x63ffd8), plasma2: C(0x1a7a8a), bio: C(0xb7ff4a), bio2: C(0x3a7a10), purple: C(0xd46bff), purple2: C(0x5a1a8a), blood: C(0x3a0a10), white: C(0xffffff), cyan: C(0x46d3ff),
+  plasma: C(0xff2a6d), plasma2: C(0x6a0a24), bio: C(0xff4a3a), bio2: C(0x6a1a10), purple: C(0x30e0ff), purple2: C(0x0a4a5a), blood: C(0x3a0a10), white: C(0xffffff), cyan: C(0x46d3ff),
   firefly: C(0xd8ff70), firefly2: C(0x6a8a20), mist: C(0x2a3442), mist2: C(0x161c26), vapor: C(0xe8f0ff), vapor2: C(0x8aa0c0) };
 let SMOKE;
 function initFX() {
@@ -2771,13 +2386,13 @@ function updateFXObjects(dt) {
 // ---------- tiny WebAudio synth ----------
 const AUDIO = { ctx: null, master: null, last: {} };
 function initAudio() {
-  if (AUDIO.ctx) { if (AUDIO.ctx.state === 'suspended') AUDIO.ctx.resume().catch(() => {}); return; }   // a context made before any tap starts muted
+  if (AUDIO.ctx) { if (AUDIO.ctx.state === 'suspended') AUDIO.ctx.resume().catch(() => {}); NWA.audio.unlock(); return; }   // a context made before any tap starts muted
+  // one context for everything: NightWatch's engine (ambience, radio) with the battle synth on a sub-bus
   try {
-    AUDIO.ctx = new (window.AudioContext || window.webkitAudioContext)();
-    AUDIO.master = AUDIO.ctx.createGain(); AUDIO.master.gain.value = 0.35; AUDIO.master.connect(AUDIO.ctx.destination);
-    const len = AUDIO.ctx.sampleRate * 1.0, b = AUDIO.ctx.createBuffer(1, len, AUDIO.ctx.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    AUDIO.noise = b;
+    const A = nwAudioStart(); if (!A) throw new Error('no audio');
+    AUDIO.ctx = A.ctx;
+    AUDIO.master = AUDIO.ctx.createGain(); AUDIO.master.gain.value = 0.32; AUDIO.master.connect(A.master);
+    AUDIO.noise = A.noise;
   } catch (e) { AUDIO.ctx = null; }
 }
 // positional attenuation by distance to camera target
@@ -3157,6 +2772,7 @@ function makeStructure(kind, x, z, hp, radius, team = TEAM_P) {
     damage(amount, src) {
       if (!this.alive) return;
       this.hp -= amount; this.lastHit = G.time;
+      if (this === BASE && amount > 0) nwVoice('baseHit');
       if (this.hp <= 0) { this.hp = 0; this.alive = false; this.members[0].alive = false; onStructureDestroyed(this); }
     },
   };
@@ -3766,7 +3382,7 @@ function updateObjectives(dt) {
     if (o.hold >= OBJ.hold) {
       if (o.type === 'cache') G.supply += 150;
       else { const P = G.pl[o.by]; P.charges = Math.min(POD_MAX, P.charges + 3); if (P.charges >= POD_MAX) P.reloading = false; }
-      say(`${OBJ_TYPES[o.type].name} secured: ${OBJ_TYPES[o.type].desc}.`); sfx('done');
+      say(`${OBJ_TYPES[o.type].name} secured: ${OBJ_TYPES[o.type].desc}.`); sfx('done'); nwVoice('supply');
       explosionlessPuff(o.x, o.z); removeObjective(o);
     }
   }
@@ -3872,8 +3488,8 @@ function damageSquad(s, amt, src) {
   }
   if (keep === 0) {
     s.alive = false; s.selected = false;
-    if (s.team === TEAM_E) { G.kills++; G.supply += s.def.bounty || 0; }
-    else say(`${s.def.short} team lost.`, true);
+    if (s.team === TEAM_E) { G.kills++; G.supply += s.def.bounty || 0; nwVoice('kill'); }
+    else { say(`${s.def.short} team lost.`, true); nwVoice('lost'); }
   } else if (s.def.panics && keep <= 2 && s.panic <= 0 && Math.random() < 0.6) {
     s.panic = 4.5; s.panicFrom = src ? { x: src.x, z: src.z } : { x: s.x, z: s.z + 10 };
   }
@@ -4274,6 +3890,7 @@ function tryDrop(x, z) {
     later(k * 0.16 + rand(0, 0.08), () => launchPod(px, pz, s, m, false, Math.atan2(x - px, z - pz)));
   });
   if (Math.random() < 0.5) radio(['Green light. Jump.', 'Pods away!', 'Drop drop drop!', 'Pods inbound. Clear the LZ!', 'Team deploying, stand by.'][Math.floor(rand(0, 5))]);
+  if ((s.owner || 0) === G.me) nwVoice('drop');
   return true;
 }
 // Air Pad / Vehicle Bay: orbital drops that cost supply instead of pod charges
@@ -4295,7 +3912,7 @@ function tryVehicleDrop(kind, x, z) {
     for (const m of s.members) { m.hidden = true; m.x = x; m.z = z; }
     launchPod(x, z, null, null, false, rand(0, 6.28));
     const p = PODS[PODS.length - 1]; p.hive = s; p.scale = 1.75;
-    radio('Copy, drone overwatch inbound. Swarm launches on landing.');
+    radio('Copy, drone overwatch inbound. Swarm launches on landing.'); nwVoice('drones');
   }
   return true;
 }
@@ -4347,9 +3964,9 @@ function updatePods(dt) {
           } else m.hidden = false;
         }
       }
-      if (p.crate && p.lt > 20) p.lt = 20;   // supply pods stay until emptied
-      if (p.lt > 22) p.y -= dt * 1.5;
-      if (p.lt > 25) PODS.splice(i, 1);
+      if (p.crate && p.lt > 10) p.lt = 10;   // supply pods stay until emptied
+      if (p.lt > 12) p.y -= dt * 1.5;
+      if (p.lt > 15) PODS.splice(i, 1);
     }
   }
 }
@@ -4471,6 +4088,7 @@ function spawnWave() {
       });
     }
   }
+  nwVoice('wave', { augments: lanes.some(l => LANE_FAC[l] === 'ascendancy') });
   banner(boss ? `WAVE ${n} — HEAVY ASSAULT` : `WAVE ${n}`, lanes.map(l => `${FACTIONS[LANE_FAC[l]].short} from the ${LANES[l].name}`).join(' · ') + (G.threat > 1.01 ? ` · threat ×${G.threat.toFixed(2)}` : ''));
   sfx('alert');
   G.nextWaveT = Math.max(40, 72 - n * 1.5);
@@ -4489,7 +4107,7 @@ function updateWaves(dt) {
     G.clearedWave = true;
     const bonus = 60 + G.wave * 12;
     G.supply += bonus;
-    radio(`Wave ${G.wave} cleared. Logistics bonus +${bonus} supply.`);
+    radio(`Wave ${G.wave} cleared. Logistics bonus +${bonus} supply.`); nwVoice('clear');
     sfx('done');
   }
   if (G.waveSpawning) G.clearedWave = false;
@@ -4509,7 +4127,7 @@ function fireLance(x, z) {
   const y = heightAt(x, z);
   lanceFx(x, z);
   netEv(['lance', x, z]);
-  radio('Overwatch strike authorized. Danger close, impact in 3!');
+  radio('Overwatch strike authorized. Danger close, impact in 3!'); nwVoice('strike');
   sfx('alert');
   later(2.6, () => areaDamage(x, z, 13, 700, 'blast', TEAM_P, null, true));
 }
@@ -4604,12 +4222,15 @@ function separateSquads(dt) {
 
 // ---------- render units into rigs ----------
 const ANIM = { idx: 0, fall: 1, moving: 0, walk: 0, aim: 0, recoil: 0, weapon: null, bank: 0, heat: 0, open: 0, atint: null, ptint: null };
+const NW_SPOT = [];
 function renderUnits() {
+  if (NW_SPOT.length) { const s = NW_SPOT[0]; nwVoice('contact', { x: s.x, z: s.z, key: s.def.key, n: NW_SPOT.length }); NW_SPOT.length = 0; }
   for (const k in RIGS) RIGS[k].begin();
   for (const s of SQUADS) {
     const rig = RIGS[s.def.rig];
     const sc = s.def.scale || 1;
     const fogged = s.team === TEAM_E;
+    if (fogged && !s.spotted && G.running && s.alive && s.members.some(m => m.alive && !m.hidden && fowVisible(m.x, m.z))) { s.spotted = true; NW_SPOT.push(s); }
     for (const m of s.members) {
       if (m.hidden || m.gone) continue;
       if (fogged && !fowVisible(m.x, m.z)) continue;
@@ -4774,7 +4395,7 @@ function hiveCoreModel() {
   g.add(hM(new THREE.CylinderGeometry(0.08, 0.1, 6, 4), HM.chitin, -4, 30, 3));
   for (const [x, z] of [[-5.8, -5.3], [5.8, -5.3], [-5.8, 5.3], [5.8, 5.3]]) g.add(hM(new THREE.SphereGeometry(0.28, 8, 6), HM.glow, x, 27.2, z));
   // perimeter fence with red-lit posts
-  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; g.add(hM(new THREE.BoxGeometry(5.9, 2.4, 0.06), HM.chitinL, Math.sin(a) * 16.5, 1.8, Math.cos(a) * 16.5, 0, a + Math.PI / 2, 0)); }
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; g.add(hM(new THREE.BoxGeometry(6.4, 2.4, 0.06), HM.chitinL, Math.sin(a) * 16.5, 1.8, Math.cos(a) * 16.5, 0, a, 0)); }
   const orb = hM(new THREE.SphereGeometry(0.7, 12, 8), HM.glow, -4, 33.4, 3); g.add(orb);
   g.userData = { orb };
   return bakeStatic(g, [orb]);
@@ -4924,8 +4545,8 @@ function updateHiveSites(dt) {
     if (s.real) {
       SITES.found = true; s.state = 'found'; revealHiveSite();
       for (const o of SITES.list) if (o.state === 'unknown') o.state = 'clear';
-      banner(FAC_KEY === 'ascendancy' ? 'SANCTUM LOCATED' : 'HIVE LOCATED', `Site ${s.name} · that's the one`, 4);
-      radio(`Contact at site ${s.name}! That's the ${FAC_KEY === 'ascendancy' ? 'sanctum' : 'hive'}. Mark it and bring everything.`, true);
+      banner(FAC_KEY === 'ascendancy' ? 'AUGMENT CORE LOCATED' : 'SENTINEL CORE LOCATED', `Site ${s.name} · that's the one`, 4);
+      radio(`Contact at site ${s.name}! That's the ${FAC_KEY === 'ascendancy' ? 'Augment core' : 'SENTINEL core'}. Mark it and bring everything.`, true, 'OVERWATCH'); nwVoice('contact', { x: s.x, z: s.z, n: 3 });
       sfx('alert');
     } else {
       s.state = 'clear';
@@ -5252,24 +4873,27 @@ function lvRender() {
   initAscMats();
   const grp = new THREE.Group(); grp.name = 'level';
   const T = LV.T;
+  // SENTINEL data floor: dark raised-floor tiles with perforated vents, gunmetal walls with cyan base strips,
+  // server racks (cover) with status LEDs, and the archive server at the heart of the vault
   const floorTex = lvTexture((g, S) => {
-    g.fillStyle = '#5a5866'; g.fillRect(0, 0, S, S);
+    g.fillStyle = '#1c1f24'; g.fillRect(0, 0, S, S);
     const n = 2, w = S / n;
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      g.fillStyle = (x + y) % 2 ? '#7a7888' : '#716f80'; g.fillRect(x * w + 3, y * w + 3, w - 6, w - 6);
-      g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(x * w + 3, y * w + 3, w - 6, 4);
-      g.fillStyle = '#3c3a48'; for (const [cx, cy] of [[9, 9], [w - 9, 9], [9, w - 9], [w - 9, w - 9]]) { g.beginPath(); g.arc(x * w + cx, y * w + cy, 3, 0, 7); g.fill(); }
+      g.fillStyle = (x + y) % 2 ? '#3a3e45' : '#34383e'; g.fillRect(x * w + 3, y * w + 3, w - 6, w - 6);
+      g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(x * w + 3, y * w + 3, w - 6, 3);
+      if ((x + y) % 2 === 0) { g.fillStyle = '#23262b'; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { g.beginPath(); g.arc(x * w + 18 + i * (w - 36) / 5, y * w + 18 + j * (w - 36) / 5, 2.2, 0, 7); g.fill(); } }
     }
-    g.strokeStyle = '#2e2c38'; g.lineWidth = 5; g.strokeRect(0, 0, S, S);
+    g.strokeStyle = '#121418'; g.lineWidth = 5; g.strokeRect(0, 0, S, S);
   });
-  const floorM = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.6, metalness: 0.35 });
-  const wallM = stdMat(0x5a5288, 0.38, 0.6, { flatShading: true }), capM = stdMat(0x1c1a2c, 0.6, 0.5), stripM = glowMat(0x5fd8ff, 0.9);
-  const crateM = stdMat(0x5a4f86, 0.35, 0.65, { flatShading: true }), crateGlow = glowMat(0xc29a48, 1.2);
+  const floorM = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.7, metalness: 0.3 });
+  const wallM = celMat(0x4c515a), capM = celMat(0x1e2126), stripM = glowMat(0x30e0ff, 0.9);
+  const crateM = celMat(0x1b1d21), crateGlow = glowMat(0x30e0ff, 1.1);
   const floorG = new THREE.PlaneGeometry(T, T).rotateX(-Math.PI / 2);
   const wallG = new THREE.BoxGeometry(T, 3.6, T).translate(0, 1.8, 0);
   const capG = new THREE.BoxGeometry(T * 0.98, 0.3, T * 0.98).translate(0, 3.75, 0);
-  const crateG = mergeG([new THREE.BoxGeometry(2.6, 1.2, 2.6).translate(0, 0.6, 0), new THREE.BoxGeometry(2.2, 0.3, 2.2).translate(0, 1.35, 0)]);
-  const crateLineG = new THREE.BoxGeometry(2.66, 0.12, 2.66).translate(0, 0.9, 0);
+  // server rack pairs (they were cargo crates): tall black cabinets with a vented door
+  const crateG = mergeG([new THREE.BoxGeometry(1.15, 2.1, 2.4).translate(-0.62, 1.05, 0), new THREE.BoxGeometry(1.15, 2.1, 2.4).translate(0.62, 1.05, 0), new THREE.BoxGeometry(2.6, 0.12, 2.6).translate(0, 2.16, 0)]);
+  const crateLineG = mergeG([...[0.5, 0.9, 1.3, 1.7].map(y => new THREE.BoxGeometry(0.04, 0.05, 1.6).translate(-1.21, y, 0)), ...[0.5, 0.9, 1.3, 1.7].map(y => new THREE.BoxGeometry(0.04, 0.05, 1.6).translate(1.21, y, 0))]);
   const stripG = new THREE.BoxGeometry(T, 0.18, 0.1);
   const cells = { floor: [], wall: [], crate: [], strip: [], lamp: [] };
   for (let r = 0; r < LV.H; r++) for (let c = 0; c < LV.W; c++) {
@@ -5278,13 +4902,13 @@ function lvRender() {
     if (ch !== '#') { cells.floor.push(p); if ((c * 3 + r * 5) % 7 === 0 && ch === '.') cells.lamp.push(p); }
     if (ch === '#') {
       cells.wall.push(p);
-      // glowing base strips on wall faces that look into the ship
+      // glowing base strips on wall faces that look into the floor
       for (const [dc, dr, ry] of [[0, -1, 0], [0, 1, 0], [-1, 0, Math.PI / 2], [1, 0, Math.PI / 2]]) {
         const n = lvAt(c + dc, r + dr);
         if (n !== '#' && n !== ' ') cells.strip.push({ x: p.x + dc * (T / 2 + 0.05), z: p.z + dr * (T / 2 + 0.05), ry });
       }
     }
-    if (ch === 'c') cells.crate.push({ ...p, ry: ((c * 7 + r * 3) % 4) * 0.25 });
+    if (ch === 'c') cells.crate.push({ ...p, ry: ((c * 7 + r * 3) % 2) * Math.PI / 2 });
   }
   const inst = (geo, mat, list, y = 0, shadow = true) => {
     const im = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length));
@@ -5295,20 +4919,23 @@ function lvRender() {
   inst(wallG, wallM, cells.wall); inst(capG, capM, cells.wall);
   inst(stripG, stripM, cells.strip, 0.35, false);
   inst(crateG, crateM, cells.crate); inst(crateLineG, crateGlow, cells.crate, 0, false);
-  // recessed deck lights
-  inst(new THREE.PlaneGeometry(1.4, 1.4).rotateX(-Math.PI / 2), glowMat(0xa8e8ff, 0.45), cells.lamp, 0.04, false);
-  // reactor core: glowing column with rings
+  // ceiling light panels (seen as cool squares on the floor below)
+  inst(new THREE.PlaneGeometry(1.4, 1.4).rotateX(-Math.PI / 2), glowMat(0x9fdcff, 0.35), cells.lamp, 0.04, false);
+  // the archive server: a black monolith of a cabinet, cyan data channels and the slow amber beacon
   const core = new THREE.Group(); const cp = LV.core; core.position.set(cp.x, 0, cp.z);
-  core.add(hM(new THREE.CylinderGeometry(4.6, 5.2, 1.6, 12), HM.metal, 0, 0.8, 0));
-  core.add(hM(new THREE.CylinderGeometry(2.4, 2.4, 14, 16), HM.energy, 0, 8, 0));
+  core.add(hM(new THREE.BoxGeometry(9, 0.6, 9), HM.metalD, 0, 0.3, 0));
+  core.add(hM(new THREE.BoxGeometry(4.2, 7.5, 4.2), celMat(0x121316), 0, 4.35, 0));
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; core.add(hM(new THREE.BoxGeometry(0.12, 6.4, 0.12), HM.energy, Math.sin(a + Math.PI / 4) * 2.98, 4.2, Math.cos(a + Math.PI / 4) * 2.98)); }
+  for (let k = 0; k < 6; k++) for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; core.add(hM(new THREE.BoxGeometry(2.8, 0.06, 0.04), k % 3 ? HM.energy : glowMat(0xffb35a, 1.4), Math.sin(a) * 2.13, 1.6 + k * 1.0, Math.cos(a) * 2.13, 0, a, 0)); }
   const rings = [];
-  for (let i = 0; i < 3; i++) { const rg = hM(new THREE.TorusGeometry(3.6, 0.35, 8, 28), HM.gold, 0, 3.5 + i * 3.4, 0, Math.PI / 2); core.add(rg); rings.push(rg); }
+  for (let i = 0; i < 2; i++) { const rg = hM(new THREE.TorusGeometry(3.4 + i * 0.6, 0.08, 4, 32), HM.energy, 0, 0.7 + i * 0.05, 0, Math.PI / 2); core.add(rg); rings.push(rg); }
+  const beacon = hM(new THREE.SphereGeometry(0.42, 12, 8), glowMat(0xffb35a, 2.4), 0, 8.4, 0); core.add(beacon); rings.push(beacon);
   grp.add(core);
   // spine pillars (solid 'o' tiles)
-  for (const [x, y] of LV.pillars) { const p = lvCenter(x, y); grp.add(hM(new THREE.CylinderGeometry(1.4, 1.8, 4, 8), HM.metal, p.x, 2, p.z)); grp.add(hM(new THREE.TorusGeometry(1.5, 0.15, 6, 16), HM.energy, p.x, 3.4, p.z, Math.PI / 2)); }
-  // hangar pad markings
+  for (const [x, y] of LV.pillars) { const p = lvCenter(x, y); grp.add(hM(new THREE.BoxGeometry(2.4, 4, 2.4), HM.metal, p.x, 2, p.z)); grp.add(hM(new THREE.BoxGeometry(2.5, 0.12, 2.5), HM.energy, p.x, 3.4, p.z)); }
+  // loading dock: amber hazard ring where the van pulls in
   const lz = LV.lz;
-  grp.add(hM(new THREE.RingGeometry(lz.r - 0.6, lz.r, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xc29a48, transparent: true, opacity: 0.7, depthWrite: false }), lz.x, 0.05, lz.z));
+  grp.add(hM(new THREE.RingGeometry(lz.r - 0.6, lz.r, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf2b35b, transparent: true, opacity: 0.75, depthWrite: false }), lz.x, 0.05, lz.z));
   scene.add(grp);
   LV.group = grp; LV.rings = rings;
 }
@@ -5436,18 +5063,22 @@ for (const [k, key] of [['loadout', 'hellpods.soLoadout.v2'], ['loadout2', 'hell
 const myOps = () => SO.ops.filter(o => (o.owner || 0) === G.me);   // split screen: each player has their own six
 
 // ---------- models ----------
+// the exfil bird: NightWatch's dark helicopter, red / green nav lights, a white belly light
 function dropshipModel() {
   const g = new THREE.Group();
-  const hull = stdMat(0x5a6168, 0.45, 0.55, { flatShading: true }), dark = stdMat(0x2c3136, 0.5, 0.5), glow = glowMat(0xffa64a, 2.2), glass = SMAT.glass;
-  g.add(hM(new THREE.BoxGeometry(4.2, 3.2, 13), hull, 0, 0, 0));
-  g.add(hM(new THREE.OctahedronGeometry(1, 0), hull, 0, 0.2, 7.5, 0, 0, 0, 2.1, 1.6, 3.2));
-  g.add(hM(new THREE.BoxGeometry(2.4, 0.9, 2.4), glass, 0, 1, 7.4, -0.3, 0, 0));
-  for (const sx of [-1, 1]) {
-    g.add(hM(new THREE.BoxGeometry(6.5, 0.5, 3.6), dark, sx * 5, 0.6, -1, 0, 0, sx * 0.1));
-    g.add(hM(new THREE.CylinderGeometry(1.1, 1.3, 4.2, 10), hull, sx * 8.2, 0.4, -1));
-    g.add(hM(new THREE.CircleGeometry(1.0, 12), glow, sx * 8.2, -1.75, -1, Math.PI / 2, 0, 0));
-  }
-  g.add(hM(new THREE.BoxGeometry(0.5, 3.2, 3.2), dark, 0, 2.6, -5.5, -0.3, 0, 0));
+  const hull = celMat(0x30343a), dark = celMat(0x16181b);
+  g.add(hM(new THREE.BoxGeometry(2.8, 2.4, 7.4), hull, 0, 0, 0));
+  g.add(hM(new THREE.BoxGeometry(2.3, 1.7, 2.2), dark, 0, 0.1, 4.4));
+  g.add(hM(new THREE.BoxGeometry(2.2, 0.7, 1.6), SMAT.glass, 0, 0.6, 4.9, -0.35, 0, 0));
+  g.add(hM(new THREE.BoxGeometry(0.6, 0.6, 6.4), hull, 0, 0.5, -6.6));
+  g.add(hM(new THREE.BoxGeometry(0.2, 2.2, 1.3), hull, 0, 1.5, -9.4));
+  for (const s of [-1, 1]) g.add(hM(new THREE.BoxGeometry(0.16, 0.16, 5.4), dark, s * 1.2, -1.7, 0));
+  const rotor = new THREE.Group(); rotor.position.set(0, 1.75, 0);
+  rotor.add(hM(new THREE.BoxGeometry(15, 0.06, 0.45), dark, 0, 0, 0)); rotor.add(hM(new THREE.BoxGeometry(0.45, 0.06, 15), dark, 0, 0, 0)); g.add(rotor);
+  g.add(hM(new THREE.SphereGeometry(0.16, 8, 6), glowMat(0xff2a4a, 3), -1.45, 0, 1.8)); g.add(hM(new THREE.SphereGeometry(0.16, 8, 6), glowMat(0x3cf28a, 3), 1.45, 0, 1.8));
+  g.add(hM(new THREE.SphereGeometry(0.3, 8, 6), glowMat(0xf4f8ff, 2), 0, -1.3, 1.5));
+  g.userData.rotor = rotor;
+  g.rotation.order = 'YXZ';
   return g;
 }
 
@@ -5645,7 +5276,7 @@ function updateSpecOps(dt) {
     }
     if (!SO.alarm && SQUADS.some(q => q.alive && q.team === TEAM_E && q.engage && q.engage.team === TEAM_P)) {
       SO.alarm = true; SO.nextReinf = G.time + 30;
-      radio('Contact! The ship knows we\'re aboard. Expect warp-ins.', true, 'COMMAND'); sfx('alert');
+      radio('You\'re spotted, fight it out! SENTINEL knows you\'re inside. Expect phase-ins.', true, 'OVERWATCH'); nwVoice('baseHit'); sfx('alert');
     }
     // reinforcements warp in on open deck near (but out of sight of) the squad
     if (SO.alarm && G.time >= SO.nextReinf) {
@@ -5670,6 +5301,7 @@ function updateSpecOps(dt) {
     if (SO.plant >= 8) {
       SO.phase = 'escape'; SO.boomT = 75; SO.alarm = true; SO.nextReinf = G.time + 6;
       banner('CHARGES SET', 'Get to the loading dock · the archive vault blows in 75 seconds', 5);
+      nwVoice('plant');
       radio('Charge set, get clear! Seventy-five seconds. Fall back to the loading dock, move!', true, 'OVERWATCH'); sfx('alert');
       WARN.push({ x: Z.x, z: Z.z, t: G.time, until: G.time + 80, kind: 'warp' });
     }
@@ -5679,18 +5311,18 @@ function updateSpecOps(dt) {
     if (SO.boomT <= 30 && !SO.dropship) {
       const d = dropshipModel(); scene.add(d);
       SO.dropship = { m: d, t: 0 };
-      radio('Van\'s on the east track. Thirty seconds, don\'t stop!', false, 'EXFIL');
+      radio('Exfil bird inbound to the loading dock. Thirty seconds, don\'t stop!', false, 'EXFIL'); nwVoice('exfil');
     }
     if (SO.dropship) {
       const D = SO.dropship; D.t += dt;
       const k = Math.min(1, D.t / 7), e = 1 - (1 - k) ** 3;
-      D.m.position.set(Z.x, lerp(70, 4.5, e) + Math.sin(G.time * 1.6) * 0.2, Z.z + 2); D.m.rotation.y = Math.PI;
+      D.m.position.set(Z.x, lerp(70, 4.5, e) + Math.sin(G.time * 1.6) * 0.2, Z.z + 2); D.m.rotation.y = Math.PI; D.m.userData.rotor.rotation.y += dt * 24;
       // once it's down, anyone who reaches the pad climbs aboard right away
       if (k >= 1) for (const o of SO.ops) {
         if (o.status !== 'field' || !o.squad || dist2(o.squad.x, o.squad.z, Z.x, Z.z) > (Z.r + 2) ** 2) continue;
         o.status = 'extracted'; SO.extracted++;
         for (const m of o.squad.members) m.hidden = true; o.squad.alive = false; o.squad.selected = false;
-        radio(`${o.name} is aboard!`, false, 'DROPSHIP');
+        radio(`${o.name} is aboard!`, false, 'EXFIL');
       }
       if (k >= 1 && Math.random() < 0.4) SMOKE.spawn(Z.x + rand(-6, 6), 0.3, Z.z + rand(-6, 6), rand(-4, 4), 0.5, rand(-4, 4), 1.2, 1, 3, COL.dust, COL.dust2, 0.35, 0, 1.5);
     }
@@ -5721,7 +5353,7 @@ function endSpecOps(win) {
     const time = `${Math.floor(G.time / 60)}:${String(Math.floor(G.time % 60)).padStart(2, '0')}`;
     $('endTitle').textContent = win ? 'MISSION COMPLETE' : 'MISSION FAILED';
     $('endTitle').style.color = win ? '#f3ede2' : '#ff8a7a';
-    $('endTag').textContent = win ? `SPEC OPS · WARSHIP DESTROYED · ${SO.extracted} OF 6 EXTRACTED` : 'SPEC OPS · SQUAD LOST';
+    $('endTag').textContent = win ? `SPEC OPS · ARCHIVE DESTROYED · ${SO.extracted} OF 6 EXTRACTED` : 'SPEC OPS · SQUAD LOST';
     $('endSub').innerHTML = [[`${SO.extracted}/${SO.ops.length}`, 'Extracted'], [G.kills, 'Kills'], [SO.deaths, 'Casualties'], [time, 'Time']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   }, 1500);
 }
@@ -5751,7 +5383,7 @@ function opCardTap(i) {
 }
 function updateSOHud() {
   const obj = SO.phase === 'infil' ? (SO.plant > 0 ? `Planting charges… ${Math.round(SO.plant / 8 * 100)}%` : 'Fight to the archive server and plant charges')
-    : SO.phase === 'escape' ? (SO.boomT > 30 ? 'Fall back to the loading dock' : 'Van at the dock: get aboard!') : 'Mission over';
+    : SO.phase === 'escape' ? (SO.boomT > 30 ? 'Fall back to the loading dock' : 'Exfil bird at the dock: get aboard!') : 'Mission over';
   $('soObjT').textContent = obj;
   $('soTimer').textContent = SO.phase === 'escape' ? `${Math.floor(SO.boomT / 60)}:${String(Math.max(0, Math.floor(SO.boomT % 60))).padStart(2, '0')}` : '';
   $('soReinf').textContent = SO.reinf; $('soSupply').textContent = SO.supply;
@@ -5985,7 +5617,8 @@ function issueMove(x, z, amove) {
   const list = myOrders();
   if (!list.length) return;
   act('move', { ids: list.map(s => s.id), x, z, amove });
-  MARKS.push({ x, z, t: 0, c: amove ? '#ff7a5a' : '#7be37b' });
+  MARKS.push({ x, z, t: 0, c: amove ? '#ff2a4a' : '#30e0ff' });
+  nwVoice(amove ? 'attack' : 'move');
   if (Math.random() < 0.25) radio(amove ? ['Moving to engage.', 'Weapons free, advancing.', 'Hunting.'][Math.floor(rand(0, 3))] : ['Copy, moving.', 'On the way.', 'Roger that.', 'Relocating.'][Math.floor(rand(0, 4))]);
 }
 function doMove(list, x, z, amove) {
@@ -6005,11 +5638,12 @@ function doMove(list, x, z, amove) {
 function issueAttack(t) {
   const list = myOrders(); if (!list.length) return;
   act('attack', { ids: list.map(s => s.id), t: t.id });
-  MARKS.push({ x: t.x, z: t.z, t: 0, c: '#ff4a3a' });
+  MARKS.push({ x: t.x, z: t.z, t: 0, c: '#ff2a4a' });
+  nwVoice('attack');
   if (Math.random() < 0.3) radio(['Target acquired.', 'Engaging!', 'Light \'em up!'][Math.floor(rand(0, 3))]);
 }
-function stopSelection() { const list = myOrders(); if (list.length) act('stop', { ids: list.map(s => s.id) }); }
-function enterBunker(b) { const list = myOrders().filter(s => s.def === UNITS.odst); if (!list.length) return false; act('enter', { ids: list.map(s => s.id), b: b.id }); MARKS.push({ x: b.x, z: b.z, t: 0, c: '#46d3ff' }); return true; }
+function stopSelection() { const list = myOrders(); if (list.length) { act('stop', { ids: list.map(s => s.id) }); nwVoice('hold'); } }
+function enterBunker(b) { const list = myOrders().filter(s => s.def === UNITS.odst); if (!list.length) return false; act('enter', { ids: list.map(s => s.id), b: b.id }); MARKS.push({ x: b.x, z: b.z, t: 0, c: '#30e0ff' }); nwVoice('garrison'); return true; }
 
 // ---------- modes ----------
 const MODE_TIPS = {
@@ -6735,8 +6369,8 @@ function drawOverlay(dt) {
       c.fillRect(x0 + i * (pw + 1), y0, pw, 4);
       if (f > 0) { c.fillStyle = s.team === TEAM_P ? ((s.owner || 0) !== G.me ? '#5ab4ff' : s.selected ? '#8cf08c' : '#6cc46c') : '#e65b8a'; c.fillRect(x0 + i * (pw + 1), y0, Math.max(1, pw * f), 4); }
     }
-    if (s.rank) { c.fillStyle = '#f2a33a'; c.font = '600 10px Chakra Petch, sans-serif'; c.fillText('▲'.repeat(s.rank), x0 + w + 4, y0 + 5); }
-    if (s.panic > 0) { c.fillStyle = '#ffd24a'; c.font = '600 10px Chakra Petch, sans-serif'; c.fillText('!', x0 - 8, y0 + 5); }
+    if (s.rank) { c.fillStyle = '#f2a33a'; c.font = '600 10px JetBrains Mono, monospace'; c.fillText('▲'.repeat(s.rank), x0 + w + 4, y0 + 5); }
+    if (s.panic > 0) { c.fillStyle = '#ffd24a'; c.font = '600 10px JetBrains Mono, monospace'; c.fillText('!', x0 - 8, y0 + 5); }
   }
   // structures health
   for (const t of STRUCTS) {
@@ -6773,7 +6407,7 @@ function drawOverlay(dt) {
     c.setLineDash([]);
     const g = groundPick(MS.x, MS.y);
     if (g) ellipse(c, g.x, heightAt(g.x, g.z) + 0.2, g.z, 3, `rgba(${col},.95)`, 1, 2);
-    c.fillStyle = `rgba(${col},1)`; c.font = '600 12px Chakra Petch, sans-serif';
+    c.fillStyle = `rgba(${col},1)`; c.font = '600 12px JetBrains Mono, monospace';
     c.fillText(enemy ? 'ATTACK' : bk ? 'GARRISON' : 'MOVE', MS.x + 16, MS.y - 14);
   }
   // bunker occupancy pips
@@ -6794,14 +6428,14 @@ function drawOverlay(dt) {
     const T = OBJ_TYPES[o.type], y = heightAt(o.x, o.z) + 0.4;
     if (o.hold > 0) ellipse(c, o.x, y, o.z, 10 * (o.hold / OBJ.hold), T.css, 0.9, 3);
     const p = toScreen(o.x, y + 7, o.z);
-    if (p.vis && inView(p)) { c.fillStyle = T.css; c.font = '700 12px Chakra Petch, sans-serif'; c.textAlign = 'center'; c.fillText(T.name.toUpperCase(), p.x, p.y); c.font = '600 10px Chakra Petch, sans-serif'; c.fillText(o.hold > 0 ? `securing… ${Math.round(o.hold / OBJ.hold * 100)}%` : `${T.desc} · hold a squad here`, p.x, p.y + 13); c.textAlign = 'start'; }
+    if (p.vis && inView(p)) { c.fillStyle = T.css; c.font = '700 12px JetBrains Mono, monospace'; c.textAlign = 'center'; c.fillText(T.name.toUpperCase(), p.x, p.y); c.font = '600 10px JetBrains Mono, monospace'; c.fillText(o.hold > 0 ? `securing… ${Math.round(o.hold / OBJ.hold * 100)}%` : `${T.desc} · hold a squad here`, p.x, p.y + 13); c.textAlign = 'start'; }
     else edgeArrow(c, toScreen(o.x, y, o.z), T.css);
   }
   // open expansion sites
   if (G.gameMode === 'skirmish' && CAM.dist < 230) for (const e of EXPANSIONS) {
     if (e.base) continue;
     const p = toScreen(e.x, heightAt(e.x, e.z) + 8, e.z);
-    if (p.vis && inView(p)) { c.fillStyle = 'rgba(70,211,255,.9)'; c.font = '700 12px Chakra Petch, sans-serif'; c.textAlign = 'center'; c.fillText('EXPANSION SITE', p.x, p.y); c.font = '600 10px Chakra Petch, sans-serif'; c.fillText(`tap to drop an outpost · ${OUTPOST.cost}`, p.x, p.y + 13); c.textAlign = 'start'; }
+    if (p.vis && inView(p)) { c.fillStyle = 'rgba(70,211,255,.9)'; c.font = '700 12px JetBrains Mono, monospace'; c.textAlign = 'center'; c.fillText('EXPANSION SITE', p.x, p.y); c.font = '600 10px JetBrains Mono, monospace'; c.fillText(`tap to drop an outpost · ${OUTPOST.cost}`, p.x, p.y + 13); c.textAlign = 'start'; }
   }
   // possible hive sites: red rings on the ground until scouted
   if (HIVEST.on) for (const s of SITES.list) {
@@ -6810,7 +6444,7 @@ function drawOverlay(dt) {
     ellipse(c, s.x, y, s.z, 44, 'rgba(255,70,60,.8)', 1, 2.5);
     ellipse(c, s.x, y, s.z, 44 * (0.3 + k * 0.7), `rgba(255,70,60,${(1 - k) * 0.6})`, 1, 1.5);
     const p = toScreen(s.x, y + 6, s.z);
-    if (inView(p) && p.vis) { c.fillStyle = 'rgba(255,90,74,.95)'; c.font = '700 13px Chakra Petch, sans-serif'; c.textAlign = 'center'; c.fillText(`POSSIBLE ${FAC_KEY === 'ascendancy' ? 'SANCTUM' : 'HIVE'} · ${s.name}`, p.x, p.y); c.textAlign = 'start'; }
+    if (inView(p) && p.vis) { c.fillStyle = 'rgba(255,90,74,.95)'; c.font = '700 13px JetBrains Mono, monospace'; c.textAlign = 'center'; c.fillText(`POSSIBLE ${FAC_KEY === 'ascendancy' ? 'AUGMENT CORE' : 'SENTINEL CORE'} · ${s.name}`, p.x, p.y); c.textAlign = 'start'; }
     else edgeArrow(c, toScreen(s.x, y, s.z), '#ff5a4a');
   }
   // incoming warnings
@@ -6838,17 +6472,17 @@ function drawOverlay(dt) {
         ellipse(c, g.x, y, g.z, 2.2, col, 0.6, 1);
         const p = toScreen(g.x, y, g.z);
         c.strokeStyle = col; c.beginPath(); c.moveTo(p.x - 14, p.y); c.lineTo(p.x - 5, p.y); c.moveTo(p.x + 5, p.y); c.lineTo(p.x + 14, p.y); c.moveTo(p.x, p.y - 10); c.lineTo(p.x, p.y - 4); c.moveTo(p.x, p.y + 4); c.lineTo(p.x, p.y + 10); c.stroke();
-        c.fillStyle = col; c.font = '600 12px Chakra Petch, sans-serif'; c.fillText(ok ? `DROP POD ×6  ·  ${G.charges} charge${G.charges === 1 ? '' : 's'}` : (G.charges < 1 ? 'RACKS RELOADING' : G.supply < UNITS.odst.cost ? 'NEED SUPPLY' : 'POP CAP'), p.x + 18, p.y - 8);
+        c.fillStyle = col; c.font = '600 12px JetBrains Mono, monospace'; c.fillText(ok ? `DROP POD ×6  ·  ${G.charges} charge${G.charges === 1 ? '' : 's'}` : (G.charges < 1 ? 'RACKS RELOADING' : G.supply < UNITS.odst.cost ? 'NEED SUPPLY' : 'POP CAP'), p.x + 18, p.y - 8);
       } else if (G.mode === 'drone' || G.mode === 'tank') {
         const d = G.mode === 'tank' ? UNITS.hovertank : UNITS.drone, ok = G.supply >= d.cost && popUsed() + d.pop <= popCap();
         const col = ok ? 'rgba(70,211,255,.95)' : 'rgba(255,90,74,.9)';
         ellipse(c, g.x, y, g.z, G.mode === 'tank' ? 7 : 5, col, 1, 2);
-        const p = toScreen(g.x, y, g.z); c.fillStyle = col; c.font = '600 12px Chakra Petch, sans-serif';
+        const p = toScreen(g.x, y, g.z); c.fillStyle = col; c.font = '600 12px JetBrains Mono, monospace';
         c.fillText(ok ? (G.mode === 'tank' ? `HOVER TANKS ×2 · ${d.cost}` : `DRONE HIVE ×6 · ${d.cost}`) : (G.supply < d.cost ? 'NEED SUPPLY' : 'POP CAP'), p.x + 18, p.y - 8);
       } else if (G.mode === 'bunker') {
         const ok = canDeployBunker(g.x, g.z, true);
         ellipse(c, g.x, y, g.z, BUNKER.radius + 0.5, ok ? 'rgba(70,211,255,.95)' : 'rgba(255,90,74,.9)', 1, 2);
-        const p = toScreen(g.x, y, g.z); c.fillStyle = ok ? '#46d3ff' : '#ff5a4a'; c.font = '600 12px Chakra Petch, sans-serif';
+        const p = toScreen(g.x, y, g.z); c.fillStyle = ok ? '#46d3ff' : '#ff5a4a'; c.font = '600 12px JetBrains Mono, monospace';
         c.fillText(ok ? `BUNKER DROP · ${BUNKER.cost}` : 'INVALID SITE', p.x + 18, p.y - 8);
       } else if (G.mode === 'lance') {
         ellipse(c, g.x, y, g.z, 13, 'rgba(255,90,74,.9)', 1, 2); ellipse(c, g.x, y, g.z, 4, 'rgba(255,90,74,.6)', 1, 1);
@@ -6857,7 +6491,7 @@ function drawOverlay(dt) {
       } else if (G.mode === 'opdrop' || G.mode === 'supply') {
         const ok = !inShip(g.x, g.z, 2), col = ok ? 'rgba(242,163,58,.95)' : 'rgba(255,90,74,.9)';
         ellipse(c, g.x, y, g.z, 2.5, col, 1, 2);
-        const p = toScreen(g.x, y, g.z); c.fillStyle = col; c.font = '600 12px Chakra Petch, sans-serif';
+        const p = toScreen(g.x, y, g.z); c.fillStyle = col; c.font = '600 12px JetBrains Mono, monospace';
         c.fillText(!ok ? 'NO LANDING ON THE HULL' : G.mode === 'supply' ? 'SUPPLY POD' : `HELLPOD · ${SO.ops[SO.dropIdx] ? SO.ops[SO.dropIdx].name.toUpperCase() : ''}`, p.x + 16, p.y - 8);
       } else if (G.mode === 'amove') {
         ellipse(c, g.x, y, g.z, 2.5, 'rgba(255,122,90,.9)', 1, 2);
@@ -6939,7 +6573,7 @@ function drawMinimap(dt) {
     c.lineWidth = 2; c.setLineDash(s.state === 'clear' ? [] : [4, 3]);
     c.strokeStyle = s.state === 'clear' ? 'rgba(150,150,150,.6)' : `rgba(255,70,60,${0.65 + Math.sin(G.time * 4) * 0.3})`;
     c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.stroke(); c.setLineDash([]);
-    c.fillStyle = c.strokeStyle; c.font = '700 22px Chakra Petch, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = c.strokeStyle; c.font = '700 22px JetBrains Mono, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(s.state === 'clear' ? '✕' : s.name, p.x, p.y); c.textAlign = 'start'; c.textBaseline = 'alphabetic';
   }
   for (const t of STRUCTS) if (t.alive && t.team === TEAM_E && t.seen) { const p = toMM(t.x, t.z), r = t.kind === 'hive' ? 8 : t.kind === 'amod' ? 4.5 : 3.5; c.fillRect(p.x - r, p.y - r, r * 2, r * 2); }
@@ -6997,6 +6631,7 @@ function endGame(win) {
   if (G.over) return;
   netEv(['end', win]); if (NET.role === 'host') hostTick(0);
   G.over = true; setMode(null);
+  nwVoice(win ? 'win' : 'lose');
   setTimeout(() => {
     $('menu').style.display = 'flex'; $('menuMain').style.display = 'none'; $('end').style.display = 'block'; document.body.classList.add('menu');
     const time = `${Math.floor(G.time / 60)}:${String(Math.floor(G.time % 60)).padStart(2, '0')}`;
@@ -7106,7 +6741,7 @@ function runAct(type, p, owner) {
       case 'vdrop': tryVehicleDrop(p.kind, p.x, p.z); break;
       case 'lance': fireLance(p.x, p.z); break;
       case 'frag': { let any = false; for (const s of list) any = fragVolley(s, p.x, p.z) || any; if (!any) say('Target out of range or volley on cooldown.', true); else radio('Frag out!'); break; }
-      case 'reinforce': { let n = 0; for (const s of list) n += reinforce(s); if (n) radio(`Medevac inbound: ${n} replacement operator${n > 1 ? 's' : ''}.`); else say('Nothing to reinforce (squads full or on cooldown).', true); break; }
+      case 'reinforce': { let n = 0; for (const s of list) n += reinforce(s); if (n) { radio(`Medevac inbound: ${n} replacement operator${n > 1 ? 's' : ''}.`); nwVoice('reinforce'); } else say('Nothing to reinforce (squads full or on cooldown).', true); break; }
       case 'bunker': deployBunker(p.x, p.z); break;
       case 'enter': { const b = findById(p.b); if (b) orderEnter(list, b); break; }
       case 'unload': { const b = findById(p.b); if (b) unloadBunker(b); break; }
@@ -7142,7 +6777,7 @@ function wire(send, close) { NET.send = send; NET.close = close; }
 async function netHost(onStatus) {
   NET.role = 'host'; G.me = 0; NET.code = newCode();
   if (useLocalNet()) {
-    const bc = new BroadcastChannel('hellpods-' + NET.code);
+    const bc = new BroadcastChannel('nwcmd-' + NET.code);
     bc.onmessage = (e) => { const { from, d } = e.data; if (from !== 'g') return; if (d && d.k === 'join') { wire(o => bc.postMessage({ from: 'h', d: o }), () => bc.close()); netConnected(); } else netRecv(d); };
     onStatus(`Code ${NET.code} · waiting for your teammate…`);
     return NET.code;
@@ -7150,7 +6785,7 @@ async function netHost(onStatus) {
   onStatus('Connecting…');
   await loadPeerJS();
   return new Promise((res, rej) => {
-    const peer = new Peer('hellpods-' + NET.code.toLowerCase(), { debug: 0 });
+    const peer = new Peer('nwcmd-' + NET.code.toLowerCase(), { debug: 0 });
     NET.peer = peer;
     peer.on('open', () => { onStatus(`Code ${NET.code} · waiting for your teammate…`); res(NET.code); });
     peer.on('error', (e) => { onStatus(netErrText(e)); rej(e); });
@@ -7166,7 +6801,7 @@ async function netJoin(code, onStatus) {
   code = code.trim().toUpperCase();
   NET.role = 'guest'; G.me = 1; ACTOR = 1; NET.code = code;
   if (useLocalNet()) {
-    const bc = new BroadcastChannel('hellpods-' + code);
+    const bc = new BroadcastChannel('nwcmd-' + code);
     bc.onmessage = (e) => { const { from, d } = e.data; if (from === 'h') netRecv(d); };
     wire(o => bc.postMessage({ from: 'g', d: o }), () => bc.close());
     netSend({ k: 'join' }); netSend({ k: 'hello', col: myAccent() });
@@ -7179,7 +6814,7 @@ async function netJoin(code, onStatus) {
     const peer = new Peer({ debug: 0 }); NET.peer = peer;
     peer.on('error', (e) => { onStatus(e.type === 'peer-unavailable' ? `No game found with code ${code}. Check the code and that the host is still waiting.` : netErrText(e)); rej(e); });
     peer.on('open', () => {
-      const conn = peer.connect('hellpods-' + code.toLowerCase(), { reliable: true, serialization: 'binary' });
+      const conn = peer.connect('nwcmd-' + code.toLowerCase(), { reliable: true, serialization: 'binary' });
       conn.on('open', () => { wire(o => conn.send(o), () => conn.close()); NET.partner = true; netSend({ k: 'hello', col: myAccent() }); onStatus('Connected · waiting for the host to start'); res(); });
       conn.on('data', netRecv);
       conn.on('close', netLost);
@@ -7640,7 +7275,7 @@ SHOWCASE.members.forEach((m, i) => { m.aim = i % 3 === 1 ? 1 : 0; m.aimT = 0; m.
 applyCustom();
 function buildLoadoutUI() {
   const hex = (n) => '#' + n.toString(16).padStart(6, '0');
-  for (const k of ['helmet', 'armor', 'visor', 'accent', 'skin']) {
+  for (const k of ['accent']) {
     const el = $('lo-' + k); el.innerHTML = '';
     for (const o of CUSTOM_OPTS[k]) {
       const b = document.createElement(k === 'helmet' ? 'button' : 'div');
@@ -7653,6 +7288,14 @@ function buildLoadoutUI() {
   }
 }
 buildLoadoutUI();
+// graphics look (NightWatch's Inked / OG switch): ink outlines on or off
+const LOOK = { v: (() => { try { return localStorage.getItem('nwc.look') || 'inked'; } catch (e) { return 'inked'; } })() };
+function applyLook() {
+  fowPass.uniforms.uInk.value = LOOK.v === 'og' ? 0 : 1;
+  for (const b of document.querySelectorAll('#lo-look .btn')) b.classList.toggle('active', b.dataset.l === LOOK.v);
+}
+for (const b of document.querySelectorAll('#lo-look .btn')) b.onclick = () => { LOOK.v = b.dataset.l; try { localStorage.setItem('nwc.look', LOOK.v); } catch (e) {} applyLook(); sfx('click'); };
+applyLook();
 function menuCamera(now) {
   const t = now / 1000, a = Math.sin(t * 0.12) * 0.35;
   const c = squadCenter(SHOWCASE), y = heightAt(c.x, c.z);
@@ -7692,7 +7335,8 @@ function startGame(mode, diff, fac) {
     document.body.classList.add('specops');
     initSpecOps();
     if (SPLIT.on) { const c = { x: CAM.x, z: CAM.z, zoomT: CAM.zoomT, dist: CAM.dist, minD: CAM.minD, maxD: CAM.maxD, tilt: CAM.tilt }; withView(1, () => { Object.assign(CAM, c); buildRoster(); }); }
-    banner('OPERATION COLD ARCHIVE', 'Drop your operators · plant charges on the archive server · exfil by van', 6);
+    banner('OPERATION COLD ARCHIVE', 'Drop your operators · plant charges on the archive server · exfil from the dock', 6);
+    nwVoice('startSpec');
     radio('Target archive server, data floor. No two SENTINEL sites are built alike: ISR marks the vault in orange on your tactical map. Tap a card, then tap the floor to drop each operator.', false, 'OVERWATCH');
     return;
   }
@@ -7701,12 +7345,13 @@ function startGame(mode, diff, fac) {
     initHive(diff, fac);
     setupExpansions();
     const asc = FAC_KEY === 'ascendancy';
-    banner(asc ? 'FIND THE SANCTUM' : 'FIND THE HIVE', `${FAC.name} · ${AI.diff.name} · 3 possible sites marked in red`, 6);
+    banner(asc ? 'FIND THE AUGMENT CORE' : 'FIND THE SENTINEL CORE', `${FAC.name} · ${AI.diff.name} · 3 possible sites marked in red`, 6);
     radio(`ISR narrowed the ${asc ? 'Augment core' : 'SENTINEL core'} down to three sites (red marks A, B, C). Only one is real. Drop a squad on each to find out.`);
     later(16, () => radio(`${EXPANSIONS.length} expansion sites are marked in blue. Tap one to drop an outpost (${OUTPOST.cost}) for more slots, turrets and income.`));
-    later(7, () => radio(asc ? 'Expect warp-ins behind our lines once they find us.' : 'It will grow, counter-attack and dig in behind our lines. Find it fast.'));
+    later(7, () => radio(asc ? 'Expect hard-light phase-ins behind our lines once they find us.' : 'It will grow, counter-attack and breach behind our lines through the service tunnels. Find it fast.', false, 'OVERWATCH'));
   } else banner('HOLD THE COMMAND POST', `Endless waves · first contact in ${Math.ceil(G.nextWaveT)}s`, 6);
   radio('Sniper cell, Overwatch. ISR on station. Ten pods racked and ready: drop at will.', false, 'OVERWATCH');
+  later(0.6, () => nwVoice('start'));
   later(5, () => radio('Tip: build a Supply Depot first for income, then an Uplink Array to unlock tech.'));
   if (NET.role !== 'solo' || SPLIT.on) { document.body.classList.add('coop'); for (const v of [0, 1]) withView(v, updateShareBtn); }
   if (NET.role === 'guest') return;   // the host runs the battle; the guest mirrors it
@@ -7797,6 +7442,7 @@ function frame(now) {
     renderUnits();
     frameN++;
     if (!G.paused && !SO_NAV) updateAmbient(dt);
+    nwAudioTick(dt);
     updateFXObjects(simDt);
     renderSplit(dt);
     return;
@@ -7820,7 +7466,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // expose for debugging / tests
-window.HP = { startModule, finishModule, startTurret, finishTurret, REPAIR, lvTileP: (x, z) => lvTile(x, z), lvGenerate, lvRoomTile, lvMapT, OBJ, LANES, EXPANSIONS, income, countModules, BASES: () => BASES, selBaseInfo: () => SEL_BASE && [SEL_BASE.kind, SEL_BASE.i, SEL_BASE.base && SEL_BASE.base.kind], updateFow, SITES, STRUCTS: () => STRUCTS, SPLIT, withView, toScreen, viewXf, viewToScr, viewRect, setSelection: (l) => setSelection(l), completeResearch, hostTick, guestPresent, NET, act, runAct, LV, lvCenter, soWalk, SO, deployOp, dropSupply,  GROUND, get terrainMesh() { return terrainMesh; }, CREEP, get FAC() { return FAC; }, HIVEST, AI, startGame, gradePass, fowPass, FOW, deployBunker, garrison, QUALITY, applyQuality, THREE, sel: () => SELECTION, bunkers: () => BUNKERS, scene, renderer, bloom, camera, get FX() { return FX; }, get SMOKE() { return SMOKE; }, simStep, G, SQUADS: () => SQUADS, BASE: () => BASE, tryDrop, CAM, spawnWave, startOnslaught, UNITS, makeSquad, alienArrive, telegraphArrival, TEAM_E };
+window.HP = { revealHiveSite, hiveBuild, startModule, finishModule, startTurret, finishTurret, REPAIR, lvTileP: (x, z) => lvTile(x, z), lvGenerate, lvRoomTile, lvMapT, OBJ, LANES, EXPANSIONS, income, countModules, BASES: () => BASES, selBaseInfo: () => SEL_BASE && [SEL_BASE.kind, SEL_BASE.i, SEL_BASE.base && SEL_BASE.base.kind], updateFow, SITES, STRUCTS: () => STRUCTS, SPLIT, withView, toScreen, viewXf, viewToScr, viewRect, setSelection: (l) => setSelection(l), completeResearch, hostTick, guestPresent, NET, act, runAct, LV, lvCenter, soWalk, SO, deployOp, dropSupply,  GROUND, get terrainMesh() { return terrainMesh; }, CREEP, get FAC() { return FAC; }, HIVEST, AI, startGame, gradePass, fowPass, FOW, deployBunker, garrison, QUALITY, applyQuality, THREE, sel: () => SELECTION, bunkers: () => BUNKERS, scene, renderer, bloom, camera, get FX() { return FX; }, get SMOKE() { return SMOKE; }, simStep, G, SQUADS: () => SQUADS, BASE: () => BASE, tryDrop, CAM, spawnWave, startOnslaught, UNITS, makeSquad, alienArrive, telegraphArrival, TEAM_E };
 document.addEventListener('pointerdown', () => { if (AUDIO.ctx) initAudio(); }, true);
 
 </script>

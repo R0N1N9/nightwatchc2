@@ -160,24 +160,27 @@ function lvRender() {
   initAscMats();
   const grp = new THREE.Group(); grp.name = 'level';
   const T = LV.T;
+  // SENTINEL data floor: dark raised-floor tiles with perforated vents, gunmetal walls with cyan base strips,
+  // server racks (cover) with status LEDs, and the archive server at the heart of the vault
   const floorTex = lvTexture((g, S) => {
-    g.fillStyle = '#5a5866'; g.fillRect(0, 0, S, S);
+    g.fillStyle = '#1c1f24'; g.fillRect(0, 0, S, S);
     const n = 2, w = S / n;
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      g.fillStyle = (x + y) % 2 ? '#7a7888' : '#716f80'; g.fillRect(x * w + 3, y * w + 3, w - 6, w - 6);
-      g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(x * w + 3, y * w + 3, w - 6, 4);
-      g.fillStyle = '#3c3a48'; for (const [cx, cy] of [[9, 9], [w - 9, 9], [9, w - 9], [w - 9, w - 9]]) { g.beginPath(); g.arc(x * w + cx, y * w + cy, 3, 0, 7); g.fill(); }
+      g.fillStyle = (x + y) % 2 ? '#3a3e45' : '#34383e'; g.fillRect(x * w + 3, y * w + 3, w - 6, w - 6);
+      g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(x * w + 3, y * w + 3, w - 6, 3);
+      if ((x + y) % 2 === 0) { g.fillStyle = '#23262b'; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { g.beginPath(); g.arc(x * w + 18 + i * (w - 36) / 5, y * w + 18 + j * (w - 36) / 5, 2.2, 0, 7); g.fill(); } }
     }
-    g.strokeStyle = '#2e2c38'; g.lineWidth = 5; g.strokeRect(0, 0, S, S);
+    g.strokeStyle = '#121418'; g.lineWidth = 5; g.strokeRect(0, 0, S, S);
   });
-  const floorM = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.6, metalness: 0.35 });
-  const wallM = stdMat(0x5a5288, 0.38, 0.6, { flatShading: true }), capM = stdMat(0x1c1a2c, 0.6, 0.5), stripM = glowMat(0x5fd8ff, 0.9);
-  const crateM = stdMat(0x5a4f86, 0.35, 0.65, { flatShading: true }), crateGlow = glowMat(0xc29a48, 1.2);
+  const floorM = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.7, metalness: 0.3 });
+  const wallM = celMat(0x4c515a), capM = celMat(0x1e2126), stripM = glowMat(0x30e0ff, 0.9);
+  const crateM = celMat(0x1b1d21), crateGlow = glowMat(0x30e0ff, 1.1);
   const floorG = new THREE.PlaneGeometry(T, T).rotateX(-Math.PI / 2);
   const wallG = new THREE.BoxGeometry(T, 3.6, T).translate(0, 1.8, 0);
   const capG = new THREE.BoxGeometry(T * 0.98, 0.3, T * 0.98).translate(0, 3.75, 0);
-  const crateG = mergeG([new THREE.BoxGeometry(2.6, 1.2, 2.6).translate(0, 0.6, 0), new THREE.BoxGeometry(2.2, 0.3, 2.2).translate(0, 1.35, 0)]);
-  const crateLineG = new THREE.BoxGeometry(2.66, 0.12, 2.66).translate(0, 0.9, 0);
+  // server rack pairs (they were cargo crates): tall black cabinets with a vented door
+  const crateG = mergeG([new THREE.BoxGeometry(1.15, 2.1, 2.4).translate(-0.62, 1.05, 0), new THREE.BoxGeometry(1.15, 2.1, 2.4).translate(0.62, 1.05, 0), new THREE.BoxGeometry(2.6, 0.12, 2.6).translate(0, 2.16, 0)]);
+  const crateLineG = mergeG([...[0.5, 0.9, 1.3, 1.7].map(y => new THREE.BoxGeometry(0.04, 0.05, 1.6).translate(-1.21, y, 0)), ...[0.5, 0.9, 1.3, 1.7].map(y => new THREE.BoxGeometry(0.04, 0.05, 1.6).translate(1.21, y, 0))]);
   const stripG = new THREE.BoxGeometry(T, 0.18, 0.1);
   const cells = { floor: [], wall: [], crate: [], strip: [], lamp: [] };
   for (let r = 0; r < LV.H; r++) for (let c = 0; c < LV.W; c++) {
@@ -186,13 +189,13 @@ function lvRender() {
     if (ch !== '#') { cells.floor.push(p); if ((c * 3 + r * 5) % 7 === 0 && ch === '.') cells.lamp.push(p); }
     if (ch === '#') {
       cells.wall.push(p);
-      // glowing base strips on wall faces that look into the ship
+      // glowing base strips on wall faces that look into the floor
       for (const [dc, dr, ry] of [[0, -1, 0], [0, 1, 0], [-1, 0, Math.PI / 2], [1, 0, Math.PI / 2]]) {
         const n = lvAt(c + dc, r + dr);
         if (n !== '#' && n !== ' ') cells.strip.push({ x: p.x + dc * (T / 2 + 0.05), z: p.z + dr * (T / 2 + 0.05), ry });
       }
     }
-    if (ch === 'c') cells.crate.push({ ...p, ry: ((c * 7 + r * 3) % 4) * 0.25 });
+    if (ch === 'c') cells.crate.push({ ...p, ry: ((c * 7 + r * 3) % 2) * Math.PI / 2 });
   }
   const inst = (geo, mat, list, y = 0, shadow = true) => {
     const im = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length));
@@ -203,20 +206,23 @@ function lvRender() {
   inst(wallG, wallM, cells.wall); inst(capG, capM, cells.wall);
   inst(stripG, stripM, cells.strip, 0.35, false);
   inst(crateG, crateM, cells.crate); inst(crateLineG, crateGlow, cells.crate, 0, false);
-  // recessed deck lights
-  inst(new THREE.PlaneGeometry(1.4, 1.4).rotateX(-Math.PI / 2), glowMat(0xa8e8ff, 0.45), cells.lamp, 0.04, false);
-  // reactor core: glowing column with rings
+  // ceiling light panels (seen as cool squares on the floor below)
+  inst(new THREE.PlaneGeometry(1.4, 1.4).rotateX(-Math.PI / 2), glowMat(0x9fdcff, 0.35), cells.lamp, 0.04, false);
+  // the archive server: a black monolith of a cabinet, cyan data channels and the slow amber beacon
   const core = new THREE.Group(); const cp = LV.core; core.position.set(cp.x, 0, cp.z);
-  core.add(hM(new THREE.CylinderGeometry(4.6, 5.2, 1.6, 12), HM.metal, 0, 0.8, 0));
-  core.add(hM(new THREE.CylinderGeometry(2.4, 2.4, 14, 16), HM.energy, 0, 8, 0));
+  core.add(hM(new THREE.BoxGeometry(9, 0.6, 9), HM.metalD, 0, 0.3, 0));
+  core.add(hM(new THREE.BoxGeometry(4.2, 7.5, 4.2), celMat(0x121316), 0, 4.35, 0));
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; core.add(hM(new THREE.BoxGeometry(0.12, 6.4, 0.12), HM.energy, Math.sin(a + Math.PI / 4) * 2.98, 4.2, Math.cos(a + Math.PI / 4) * 2.98)); }
+  for (let k = 0; k < 6; k++) for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; core.add(hM(new THREE.BoxGeometry(2.8, 0.06, 0.04), k % 3 ? HM.energy : glowMat(0xffb35a, 1.4), Math.sin(a) * 2.13, 1.6 + k * 1.0, Math.cos(a) * 2.13, 0, a, 0)); }
   const rings = [];
-  for (let i = 0; i < 3; i++) { const rg = hM(new THREE.TorusGeometry(3.6, 0.35, 8, 28), HM.gold, 0, 3.5 + i * 3.4, 0, Math.PI / 2); core.add(rg); rings.push(rg); }
+  for (let i = 0; i < 2; i++) { const rg = hM(new THREE.TorusGeometry(3.4 + i * 0.6, 0.08, 4, 32), HM.energy, 0, 0.7 + i * 0.05, 0, Math.PI / 2); core.add(rg); rings.push(rg); }
+  const beacon = hM(new THREE.SphereGeometry(0.42, 12, 8), glowMat(0xffb35a, 2.4), 0, 8.4, 0); core.add(beacon); rings.push(beacon);
   grp.add(core);
   // spine pillars (solid 'o' tiles)
-  for (const [x, y] of LV.pillars) { const p = lvCenter(x, y); grp.add(hM(new THREE.CylinderGeometry(1.4, 1.8, 4, 8), HM.metal, p.x, 2, p.z)); grp.add(hM(new THREE.TorusGeometry(1.5, 0.15, 6, 16), HM.energy, p.x, 3.4, p.z, Math.PI / 2)); }
-  // hangar pad markings
+  for (const [x, y] of LV.pillars) { const p = lvCenter(x, y); grp.add(hM(new THREE.BoxGeometry(2.4, 4, 2.4), HM.metal, p.x, 2, p.z)); grp.add(hM(new THREE.BoxGeometry(2.5, 0.12, 2.5), HM.energy, p.x, 3.4, p.z)); }
+  // loading dock: amber hazard ring where the van pulls in
   const lz = LV.lz;
-  grp.add(hM(new THREE.RingGeometry(lz.r - 0.6, lz.r, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xc29a48, transparent: true, opacity: 0.7, depthWrite: false }), lz.x, 0.05, lz.z));
+  grp.add(hM(new THREE.RingGeometry(lz.r - 0.6, lz.r, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf2b35b, transparent: true, opacity: 0.75, depthWrite: false }), lz.x, 0.05, lz.z));
   scene.add(grp);
   LV.group = grp; LV.rings = rings;
 }

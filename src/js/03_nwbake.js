@@ -21,6 +21,10 @@ const NW_RAMP = (() => {
   const t = new THREE.DataTexture(new Uint8Array([120, 185, 235, 255]), 4, 1, THREE.RedFormat);
   t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t;
 })();
+const NW_RAMP_UNIT = (() => {
+  const t = new THREE.DataTexture(new Uint8Array([155, 205, 240, 255]), 4, 1, THREE.RedFormat);
+  t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t;
+})();
 const toonMat = (extra = {}) => new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: NW_RAMP, ...extra });
 const glowVC = () => new THREE.MeshBasicMaterial({ vertexColors: true });
 const addMat = (color, opacity = 0.3) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
@@ -127,7 +131,9 @@ const pivotOf = (o) => o.getWorldPosition(new THREE.Vector3());
 // rig parts for a baked group: solid (cel), glow (unlit), tint (per-instance colour), clear (rotor discs)
 const MAT_NW = { solid: null, glow: null, tint: null };
 function nwMats() {
-  if (!MAT_NW.solid) { MAT_NW.solid = toonMat(); MAT_NW.glow = glowVC(); MAT_NW.tint = toonMat(); MAT_NW.clear = new THREE.MeshBasicMaterial({ color: 0x8a90a0, transparent: true, opacity: 0.28, depthWrite: false }); }
+  // units: a brighter cel ramp and a faint cool lift, so Multicam Black still reads at night from RTS height;
+  // the per-player marks (armbands, IR patches, drone stripes) are unlit, like IR markers under NODs
+  if (!MAT_NW.solid) { MAT_NW.solid = toonMat({ gradientMap: NW_RAMP_UNIT, emissive: 0x1a2129 }); MAT_NW.glow = glowVC(); MAT_NW.tint = new THREE.MeshBasicMaterial({ vertexColors: true }); MAT_NW.clear = new THREE.MeshBasicMaterial({ color: 0x8a90a0, transparent: true, opacity: 0.28, depthWrite: false }); }
   return MAT_NW;
 }
 function partsOf(baked, fn, o = {}) {
@@ -426,7 +432,7 @@ function buildNWPodRig() {
   const P = (geo, hex) => bakeGeo(geo, new THREE.Matrix4(), C(hex));
   // inner core (seen once the petals fold out): dark frame, seat rails, a cyan-lit interior
   const core = mergeGeometries([
-    P(new THREE.CylinderGeometry(0.5, 0.7, 2.3, 6).translate(0, 1.55, 0), 0x0f1013),
+    P(new THREE.CylinderGeometry(0.5, 0.7, 2.3, 6).translate(0, 1.55, 0), 0x2c3036),
     P(new THREE.CylinderGeometry(1.02, 1.0, 0.36, 6).translate(0, 0.32, 0), 0x24272c),
     P(new THREE.ConeGeometry(0.62, 0.8, 6).translate(0, 3.1, 0), 0x15161a),
     P(new THREE.CylinderGeometry(0.2, 0.28, 0.5, 6).translate(0, 3.6, 0), 0x0f1012),
@@ -440,7 +446,7 @@ function buildNWPodRig() {
   // six carbon petals make the outer shell; each hinges outward at its base after landing
   const R0 = 0.97;
   const petal = mergeGeometries([
-    P(new THREE.CylinderGeometry(0.64, 0.97, 2.3, 1, 1, true, -Math.PI / 6, Math.PI / 3).translate(0, 1.15, 0), 0x1d2024),
+    P(new THREE.CylinderGeometry(0.64, 0.97, 2.3, 1, 1, true, -Math.PI / 6, Math.PI / 3).translate(0, 1.15, 0), 0x3a3f46),
   ]);
   const petalGlow = P(new THREE.BoxGeometry(0.045, 1.9, 0.04).translate(0, 1.1, 0.84).rotateX(-0.14), 0x30e0ff);
   { const c = petalGlow.attributes.color; for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * 2.2, c.getY(i) * 2.2, c.getZ(i) * 2.2); }

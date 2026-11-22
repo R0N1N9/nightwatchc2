@@ -20,7 +20,7 @@ SHOWCASE.members.forEach((m, i) => { m.aim = i % 3 === 1 ? 1 : 0; m.aimT = 0; m.
 applyCustom();
 function buildLoadoutUI() {
   const hex = (n) => '#' + n.toString(16).padStart(6, '0');
-  for (const k of ['helmet', 'armor', 'visor', 'accent', 'skin']) {
+  for (const k of ['accent']) {
     const el = $('lo-' + k); el.innerHTML = '';
     for (const o of CUSTOM_OPTS[k]) {
       const b = document.createElement(k === 'helmet' ? 'button' : 'div');
@@ -33,6 +33,14 @@ function buildLoadoutUI() {
   }
 }
 buildLoadoutUI();
+// graphics look (NightWatch's Inked / OG switch): ink outlines on or off
+const LOOK = { v: (() => { try { return localStorage.getItem('nwc.look') || 'inked'; } catch (e) { return 'inked'; } })() };
+function applyLook() {
+  fowPass.uniforms.uInk.value = LOOK.v === 'og' ? 0 : 1;
+  for (const b of document.querySelectorAll('#lo-look .btn')) b.classList.toggle('active', b.dataset.l === LOOK.v);
+}
+for (const b of document.querySelectorAll('#lo-look .btn')) b.onclick = () => { LOOK.v = b.dataset.l; try { localStorage.setItem('nwc.look', LOOK.v); } catch (e) {} applyLook(); sfx('click'); };
+applyLook();
 function menuCamera(now) {
   const t = now / 1000, a = Math.sin(t * 0.12) * 0.35;
   const c = squadCenter(SHOWCASE), y = heightAt(c.x, c.z);
@@ -72,7 +80,8 @@ function startGame(mode, diff, fac) {
     document.body.classList.add('specops');
     initSpecOps();
     if (SPLIT.on) { const c = { x: CAM.x, z: CAM.z, zoomT: CAM.zoomT, dist: CAM.dist, minD: CAM.minD, maxD: CAM.maxD, tilt: CAM.tilt }; withView(1, () => { Object.assign(CAM, c); buildRoster(); }); }
-    banner('OPERATION COLD ARCHIVE', 'Drop your operators · plant charges on the archive server · exfil by van', 6);
+    banner('OPERATION COLD ARCHIVE', 'Drop your operators · plant charges on the archive server · exfil from the dock', 6);
+    nwVoice('startSpec');
     radio('Target archive server, data floor. No two SENTINEL sites are built alike: ISR marks the vault in orange on your tactical map. Tap a card, then tap the floor to drop each operator.', false, 'OVERWATCH');
     return;
   }
@@ -81,12 +90,13 @@ function startGame(mode, diff, fac) {
     initHive(diff, fac);
     setupExpansions();
     const asc = FAC_KEY === 'ascendancy';
-    banner(asc ? 'FIND THE SANCTUM' : 'FIND THE HIVE', `${FAC.name} · ${AI.diff.name} · 3 possible sites marked in red`, 6);
+    banner(asc ? 'FIND THE AUGMENT CORE' : 'FIND THE SENTINEL CORE', `${FAC.name} · ${AI.diff.name} · 3 possible sites marked in red`, 6);
     radio(`ISR narrowed the ${asc ? 'Augment core' : 'SENTINEL core'} down to three sites (red marks A, B, C). Only one is real. Drop a squad on each to find out.`);
     later(16, () => radio(`${EXPANSIONS.length} expansion sites are marked in blue. Tap one to drop an outpost (${OUTPOST.cost}) for more slots, turrets and income.`));
-    later(7, () => radio(asc ? 'Expect warp-ins behind our lines once they find us.' : 'It will grow, counter-attack and dig in behind our lines. Find it fast.'));
+    later(7, () => radio(asc ? 'Expect hard-light phase-ins behind our lines once they find us.' : 'It will grow, counter-attack and breach behind our lines through the service tunnels. Find it fast.', false, 'OVERWATCH'));
   } else banner('HOLD THE COMMAND POST', `Endless waves · first contact in ${Math.ceil(G.nextWaveT)}s`, 6);
   radio('Sniper cell, Overwatch. ISR on station. Ten pods racked and ready: drop at will.', false, 'OVERWATCH');
+  later(0.6, () => nwVoice('start'));
   later(5, () => radio('Tip: build a Supply Depot first for income, then an Uplink Array to unlock tech.'));
   if (NET.role !== 'solo' || SPLIT.on) { document.body.classList.add('coop'); for (const v of [0, 1]) withView(v, updateShareBtn); }
   if (NET.role === 'guest') return;   // the host runs the battle; the guest mirrors it
@@ -177,6 +187,7 @@ function frame(now) {
     renderUnits();
     frameN++;
     if (!G.paused && !SO_NAV) updateAmbient(dt);
+    nwAudioTick(dt);
     updateFXObjects(simDt);
     renderSplit(dt);
     return;
@@ -200,5 +211,5 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // expose for debugging / tests
-window.HP = { startModule, finishModule, startTurret, finishTurret, REPAIR, lvTileP: (x, z) => lvTile(x, z), lvGenerate, lvRoomTile, lvMapT, OBJ, LANES, EXPANSIONS, income, countModules, BASES: () => BASES, selBaseInfo: () => SEL_BASE && [SEL_BASE.kind, SEL_BASE.i, SEL_BASE.base && SEL_BASE.base.kind], updateFow, SITES, STRUCTS: () => STRUCTS, SPLIT, withView, toScreen, viewXf, viewToScr, viewRect, setSelection: (l) => setSelection(l), completeResearch, hostTick, guestPresent, NET, act, runAct, LV, lvCenter, soWalk, SO, deployOp, dropSupply,  GROUND, get terrainMesh() { return terrainMesh; }, CREEP, get FAC() { return FAC; }, HIVEST, AI, startGame, gradePass, fowPass, FOW, deployBunker, garrison, QUALITY, applyQuality, THREE, sel: () => SELECTION, bunkers: () => BUNKERS, scene, renderer, bloom, camera, get FX() { return FX; }, get SMOKE() { return SMOKE; }, simStep, G, SQUADS: () => SQUADS, BASE: () => BASE, tryDrop, CAM, spawnWave, startOnslaught, UNITS, makeSquad, alienArrive, telegraphArrival, TEAM_E };
+window.HP = { revealHiveSite, hiveBuild, startModule, finishModule, startTurret, finishTurret, REPAIR, lvTileP: (x, z) => lvTile(x, z), lvGenerate, lvRoomTile, lvMapT, OBJ, LANES, EXPANSIONS, income, countModules, BASES: () => BASES, selBaseInfo: () => SEL_BASE && [SEL_BASE.kind, SEL_BASE.i, SEL_BASE.base && SEL_BASE.base.kind], updateFow, SITES, STRUCTS: () => STRUCTS, SPLIT, withView, toScreen, viewXf, viewToScr, viewRect, setSelection: (l) => setSelection(l), completeResearch, hostTick, guestPresent, NET, act, runAct, LV, lvCenter, soWalk, SO, deployOp, dropSupply,  GROUND, get terrainMesh() { return terrainMesh; }, CREEP, get FAC() { return FAC; }, HIVEST, AI, startGame, gradePass, fowPass, FOW, deployBunker, garrison, QUALITY, applyQuality, THREE, sel: () => SELECTION, bunkers: () => BUNKERS, scene, renderer, bloom, camera, get FX() { return FX; }, get SMOKE() { return SMOKE; }, simStep, G, SQUADS: () => SQUADS, BASE: () => BASE, tryDrop, CAM, spawnWave, startOnslaught, UNITS, makeSquad, alienArrive, telegraphArrival, TEAM_E };
 document.addEventListener('pointerdown', () => { if (AUDIO.ctx) initAudio(); }, true);

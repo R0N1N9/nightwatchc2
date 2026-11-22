@@ -117,7 +117,7 @@ function hiveCoreModel() {
   g.add(hM(new THREE.CylinderGeometry(0.08, 0.1, 6, 4), HM.chitin, -4, 30, 3));
   for (const [x, z] of [[-5.8, -5.3], [5.8, -5.3], [-5.8, 5.3], [5.8, 5.3]]) g.add(hM(new THREE.SphereGeometry(0.28, 8, 6), HM.glow, x, 27.2, z));
   // perimeter fence with red-lit posts
-  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; g.add(hM(new THREE.BoxGeometry(5.9, 2.4, 0.06), HM.chitinL, Math.sin(a) * 16.5, 1.8, Math.cos(a) * 16.5, 0, a + Math.PI / 2, 0)); }
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; g.add(hM(new THREE.BoxGeometry(6.4, 2.4, 0.06), HM.chitinL, Math.sin(a) * 16.5, 1.8, Math.cos(a) * 16.5, 0, a, 0)); }
   const orb = hM(new THREE.SphereGeometry(0.7, 12, 8), HM.glow, -4, 33.4, 3); g.add(orb);
   g.userData = { orb };
   return bakeStatic(g, [orb]);
@@ -267,8 +267,8 @@ function updateHiveSites(dt) {
     if (s.real) {
       SITES.found = true; s.state = 'found'; revealHiveSite();
       for (const o of SITES.list) if (o.state === 'unknown') o.state = 'clear';
-      banner(FAC_KEY === 'ascendancy' ? 'SANCTUM LOCATED' : 'HIVE LOCATED', `Site ${s.name} · that's the one`, 4);
-      radio(`Contact at site ${s.name}! That's the ${FAC_KEY === 'ascendancy' ? 'sanctum' : 'hive'}. Mark it and bring everything.`, true);
+      banner(FAC_KEY === 'ascendancy' ? 'AUGMENT CORE LOCATED' : 'SENTINEL CORE LOCATED', `Site ${s.name} · that's the one`, 4);
+      radio(`Contact at site ${s.name}! That's the ${FAC_KEY === 'ascendancy' ? 'Augment core' : 'SENTINEL core'}. Mark it and bring everything.`, true, 'OVERWATCH'); nwVoice('contact', { x: s.x, z: s.z, n: 3 });
       sfx('alert');
     } else {
       s.state = 'clear';

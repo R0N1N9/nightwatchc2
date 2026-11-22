@@ -34,23 +34,23 @@ const WEAPONS = {
   skyguard:{ range: 42, dmg: 30, cd: 1.1, type: 'aa', fx: 'missile', ground: 0, air: 1, speed: 70, snd: 'rocket' },
   // aliens
   claw:    { range: 1.6, dmg: 14, cd: 0.7, type: 'claw', fx: 'melee', ground: 1, air: 0, snd: 'claw' },
-  plasma:  { range: 18, dmg: 8, cd: 1.0, type: 'plasma', fx: 'plasma', ground: 1, air: 1, speed: 34, color: 0x63ffd8, snd: 'plasma' },
-  cannon:  { range: 18, dmg: 34, cd: 2.4, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 3.2, speed: 30, color: 0xb7ff4a, snd: 'cannon' },
+  plasma:  { range: 18, dmg: 8, cd: 1.0, type: 'plasma', fx: 'plasma', ground: 1, air: 1, speed: 34, color: 0xff2a6d, snd: 'plasma' },
+  cannon:  { range: 18, dmg: 34, cd: 2.4, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 3.2, speed: 30, color: 0xff6a2a, snd: 'cannon' },
   // Brood (bio) + Ascendancy (tech) unit weapons
-  acid:    { range: 18, dmg: 9, cd: 0.9, type: 'plasma', fx: 'plasma', ground: 1, air: 1, speed: 30, color: 0x9cff4a, snd: 'plasma' },
-  wardenBeam: { range: 19, dmg: 36, cd: 2.3, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 3.0, speed: 40, color: 0x5fd8ff, snd: 'cannon' },
-  seraphBolt: { range: 16, dmg: 12, cd: 0.8, type: 'strafe', fx: 'plasma', ground: 1, air: 1, speed: 55, color: 0x7fc8ff, snd: 'plasma' },
-  arcLance: { range: 32, dmg: 34, cd: 1.6, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 2.4, speed: 60, color: 0x5fd8ff, snd: 'cannon' },
-  shardAA:  { range: 38, dmg: 22, cd: 0.8, type: 'aa', fx: 'plasma', ground: 0, air: 1, speed: 65, color: 0x9fe4ff, snd: 'plasma' },
+  acid:    { range: 18, dmg: 9, cd: 0.9, type: 'plasma', fx: 'plasma', ground: 1, air: 1, speed: 30, color: 0xff4a3a, snd: 'plasma' },
+  wardenBeam: { range: 19, dmg: 36, cd: 2.3, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 3.0, speed: 40, color: 0x30e0ff, snd: 'cannon' },
+  seraphBolt: { range: 16, dmg: 12, cd: 0.8, type: 'strafe', fx: 'plasma', ground: 1, air: 1, speed: 55, color: 0xff2a4a, snd: 'plasma' },
+  arcLance: { range: 32, dmg: 34, cd: 1.6, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 2.4, speed: 60, color: 0x30e0ff, snd: 'cannon' },
+  shardAA:  { range: 38, dmg: 22, cd: 0.8, type: 'aa', fx: 'plasma', ground: 0, air: 1, speed: 65, color: 0xff6a8a, snd: 'plasma' },
   // hive defences
-  spine:   { range: 30, dmg: 30, cd: 1.4, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 2.6, speed: 34, color: 0xb7ff4a, snd: 'cannon' },
-  sporeflak: { range: 38, dmg: 24, cd: 0.9, type: 'aa', fx: 'plasma', ground: 0, air: 1, speed: 50, color: 0xe58bff, snd: 'plasma' },
+  spine:   { range: 30, dmg: 30, cd: 1.4, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 2.6, speed: 34, color: 0xffb35a, snd: 'cannon' },
+  sporeflak: { range: 38, dmg: 24, cd: 0.9, type: 'aa', fx: 'plasma', ground: 0, air: 1, speed: 50, color: 0xff8a3a, snd: 'plasma' },
   // drones / tanks and the alien swarm equivalents
   droneGun:   { range: 16, dmg: 6, cd: 0.45, type: 'strafe', fx: 'tracerSoft', ground: 1, air: 0, color: 0x9fe8ff, snd: 'smg' },
   tankCannon: { range: 26, dmg: 46, cd: 2.3, type: 'cannon', fx: 'cannon', ground: 1, air: 0, splash: 3.2, speed: 48, color: 0xffb35a, snd: 'cannon' },
-  gnatSpit:   { range: 14, dmg: 6, cd: 0.5, type: 'strafe', fx: 'plasma', ground: 1, air: 0, speed: 40, color: 0xc6ff3a, snd: 'plasma' },
-  shardBolt:  { range: 15, dmg: 6, cd: 0.5, type: 'strafe', fx: 'plasma', ground: 1, air: 0, speed: 46, color: 0x63ffd8, snd: 'plasma' },
-  strafe:  { range: 15, dmg: 13, cd: 0.9, type: 'strafe', fx: 'plasma', ground: 1, air: 1, speed: 45, color: 0xe58bff, snd: 'plasma' },
+  gnatSpit:   { range: 14, dmg: 6, cd: 0.5, type: 'strafe', fx: 'plasma', ground: 1, air: 0, speed: 40, color: 0xff2a8a, snd: 'plasma' },
+  shardBolt:  { range: 15, dmg: 6, cd: 0.5, type: 'strafe', fx: 'plasma', ground: 1, air: 0, speed: 46, color: 0x30e0ff, snd: 'plasma' },
+  strafe:  { range: 15, dmg: 13, cd: 0.9, type: 'strafe', fx: 'plasma', ground: 1, air: 1, speed: 45, color: 0xff2a4a, snd: 'plasma' },
 };
 
 const UNITS = {
@@ -111,6 +111,8 @@ const UNITS = {
   },
 };
 
+for (const k in UNITS) UNITS[k].key = k;
+
 // firebase
 const TIERS = [
   { name: 'Command Post', slots: 3, hp: 6000 },
@@ -155,13 +157,13 @@ const CUSTOM_OPTS = {
   // [key, name, colour, emissive, metalness, roughness, reflection strength]
   visor: [['tinted', 'Tinted', 0x2a3037, 0x030406, 0.55, 0.32, 0.9], ['gunmetal', 'Gunmetal', 0x4a5664, 0x06080b, 0.55, 0.38, 0.9], ['black', 'Black', 0x1a1d21, 0x020203, 0.5, 0.3, 0.8],
     ['amber', 'Amber', 0xe8a640, 0x8a4a0c], ['cobalt', 'Cobalt', 0x2f56b8, 0x0c2260], ['ice', 'Ice', 0x8fd0f0, 0x1e5a78], ['gold', 'Gold', 0xd9bf52, 0x6a5810]],
-  accent: [['orange', 'Orange', 0xc2682a], ['red', 'Red', 0xb03a32], ['blue', 'Blue', 0x3a74c4], ['white', 'White', 0xd6dade], ['yellow', 'Yellow', 0xd2aa30]],
+  accent: [['amber', 'Amber', 0xf2b35b], ['cyan', 'Cyan', 0x30e0ff], ['red', 'Red', 0xff2a4a], ['green', 'IR green', 0x3cf28a], ['violet', 'Violet', 0x8a5cff], ['white', 'White', 0xe8e6f0]],
   skin: [['s1', 'Light', 0xe0b89a], ['s2', 'Medium', 0xc4916c], ['s3', 'Tan', 0x9c6b48], ['s4', 'Dark', 0x6a4430]],
 };
-const CUSTOM = { helmet: 'odst', armor: 'charcoal', visor: 'tinted', accent: 'orange', skin: 's2' };
+const CUSTOM = { helmet: 'odst', armor: 'charcoal', visor: 'tinted', accent: 'amber', skin: 's2' };
 // v5 key: defaults changed (drop helmet, charcoal armor, tinted visor), so older saved choices are not carried over
-try { Object.assign(CUSTOM, JSON.parse(localStorage.getItem('hellpods.custom.v5') || '{}')); } catch (e) {}
-function saveCustom() { try { localStorage.setItem('hellpods.custom.v5', JSON.stringify(CUSTOM)); } catch (e) {} }
+try { Object.assign(CUSTOM, JSON.parse(localStorage.getItem('nwc.custom.v1') || '{}')); } catch (e) {}
+function saveCustom() { try { localStorage.setItem('nwc.custom.v1', JSON.stringify(CUSTOM)); } catch (e) {} }
 
 // ---------- Skirmish: the alien hive base + AI opponent ----------
 const HIVE_POS = { x: 0, z: -262 };

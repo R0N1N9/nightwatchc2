@@ -432,8 +432,8 @@ function drawOverlay(dt) {
       c.fillRect(x0 + i * (pw + 1), y0, pw, 4);
       if (f > 0) { c.fillStyle = s.team === TEAM_P ? ((s.owner || 0) !== G.me ? '#5ab4ff' : s.selected ? '#8cf08c' : '#6cc46c') : '#e65b8a'; c.fillRect(x0 + i * (pw + 1), y0, Math.max(1, pw * f), 4); }
     }
-    if (s.rank) { c.fillStyle = '#f2a33a'; c.font = '600 10px Chakra Petch, sans-serif'; c.fillText('▲'.repeat(s.rank), x0 + w + 4, y0 + 5); }
-    if (s.panic > 0) { c.fillStyle = '#ffd24a'; c.font = '600 10px Chakra Petch, sans-serif'; c.fillText('!', x0 - 8, y0 + 5); }
+    if (s.rank) { c.fillStyle = '#f2a33a'; c.font = '600 10px JetBrains Mono, monospace'; c.fillText('▲'.repeat(s.rank), x0 + w + 4, y0 + 5); }
+    if (s.panic > 0) { c.fillStyle = '#ffd24a'; c.font = '600 10px JetBrains Mono, monospace'; c.fillText('!', x0 - 8, y0 + 5); }
   }
   // structures health
   for (const t of STRUCTS) {
@@ -470,7 +470,7 @@ function drawOverlay(dt) {
     c.setLineDash([]);
     const g = groundPick(MS.x, MS.y);
     if (g) ellipse(c, g.x, heightAt(g.x, g.z) + 0.2, g.z, 3, `rgba(${col},.95)`, 1, 2);
-    c.fillStyle = `rgba(${col},1)`; c.font = '600 12px Chakra Petch, sans-serif';
+    c.fillStyle = `rgba(${col},1)`; c.font = '600 12px JetBrains Mono, monospace';
     c.fillText(enemy ? 'ATTACK' : bk ? 'GARRISON' : 'MOVE', MS.x + 16, MS.y - 14);
   }
   // bunker occupancy pips
@@ -491,14 +491,14 @@ function drawOverlay(dt) {
     const T = OBJ_TYPES[o.type], y = heightAt(o.x, o.z) + 0.4;
     if (o.hold > 0) ellipse(c, o.x, y, o.z, 10 * (o.hold / OBJ.hold), T.css, 0.9, 3);
     const p = toScreen(o.x, y + 7, o.z);
-    if (p.vis && inView(p)) { c.fillStyle = T.css; c.font = '700 12px Chakra Petch, sans-serif'; c.textAlign = 'center'; c.fillText(T.name.toUpperCase(), p.x, p.y); c.font = '600 10px Chakra Petch, sans-serif'; c.fillText(o.hold > 0 ? `securing… ${Math.round(o.hold / OBJ.hold * 100)}%` : `${T.desc} · hold a squad here`, p.x, p.y + 13); c.textAlign = 'start'; }
+    if (p.vis && inView(p)) { c.fillStyle = T.css; c.font = '700 12px JetBrains Mono, monospace'; c.textAlign = 'center'; c.fillText(T.name.toUpperCase(), p.x, p.y); c.font = '600 10px JetBrains Mono, monospace'; c.fillText(o.hold > 0 ? `securing… ${Math.round(o.hold / OBJ.hold * 100)}%` : `${T.desc} · hold a squad here`, p.x, p.y + 13); c.textAlign = 'start'; }
     else edgeArrow(c, toScreen(o.x, y, o.z), T.css);
   }
   // open expansion sites
   if (G.gameMode === 'skirmish' && CAM.dist < 230) for (const e of EXPANSIONS) {
     if (e.base) continue;
     const p = toScreen(e.x, heightAt(e.x, e.z) + 8, e.z);
-    if (p.vis && inView(p)) { c.fillStyle = 'rgba(70,211,255,.9)'; c.font = '700 12px Chakra Petch, sans-serif'; c.textAlign = 'center'; c.fillText('EXPANSION SITE', p.x, p.y); c.font = '600 10px Chakra Petch, sans-serif'; c.fillText(`tap to drop an outpost · ${OUTPOST.cost}`, p.x, p.y + 13); c.textAlign = 'start'; }
+    if (p.vis && inView(p)) { c.fillStyle = 'rgba(70,211,255,.9)'; c.font = '700 12px JetBrains Mono, monospace'; c.textAlign = 'center'; c.fillText('EXPANSION SITE', p.x, p.y); c.font = '600 10px JetBrains Mono, monospace'; c.fillText(`tap to drop an outpost · ${OUTPOST.cost}`, p.x, p.y + 13); c.textAlign = 'start'; }
   }
   // possible hive sites: red rings on the ground until scouted
   if (HIVEST.on) for (const s of SITES.list) {
@@ -507,7 +507,7 @@ function drawOverlay(dt) {
     ellipse(c, s.x, y, s.z, 44, 'rgba(255,70,60,.8)', 1, 2.5);
     ellipse(c, s.x, y, s.z, 44 * (0.3 + k * 0.7), `rgba(255,70,60,${(1 - k) * 0.6})`, 1, 1.5);
     const p = toScreen(s.x, y + 6, s.z);
-    if (inView(p) && p.vis) { c.fillStyle = 'rgba(255,90,74,.95)'; c.font = '700 13px Chakra Petch, sans-serif'; c.textAlign = 'center'; c.fillText(`POSSIBLE ${FAC_KEY === 'ascendancy' ? 'SANCTUM' : 'HIVE'} · ${s.name}`, p.x, p.y); c.textAlign = 'start'; }
+    if (inView(p) && p.vis) { c.fillStyle = 'rgba(255,90,74,.95)'; c.font = '700 13px JetBrains Mono, monospace'; c.textAlign = 'center'; c.fillText(`POSSIBLE ${FAC_KEY === 'ascendancy' ? 'AUGMENT CORE' : 'SENTINEL CORE'} · ${s.name}`, p.x, p.y); c.textAlign = 'start'; }
     else edgeArrow(c, toScreen(s.x, y, s.z), '#ff5a4a');
   }
   // incoming warnings
@@ -535,17 +535,17 @@ function drawOverlay(dt) {
         ellipse(c, g.x, y, g.z, 2.2, col, 0.6, 1);
         const p = toScreen(g.x, y, g.z);
         c.strokeStyle = col; c.beginPath(); c.moveTo(p.x - 14, p.y); c.lineTo(p.x - 5, p.y); c.moveTo(p.x + 5, p.y); c.lineTo(p.x + 14, p.y); c.moveTo(p.x, p.y - 10); c.lineTo(p.x, p.y - 4); c.moveTo(p.x, p.y + 4); c.lineTo(p.x, p.y + 10); c.stroke();
-        c.fillStyle = col; c.font = '600 12px Chakra Petch, sans-serif'; c.fillText(ok ? `DROP POD ×6  ·  ${G.charges} charge${G.charges === 1 ? '' : 's'}` : (G.charges < 1 ? 'RACKS RELOADING' : G.supply < UNITS.odst.cost ? 'NEED SUPPLY' : 'POP CAP'), p.x + 18, p.y - 8);
+        c.fillStyle = col; c.font = '600 12px JetBrains Mono, monospace'; c.fillText(ok ? `DROP POD ×6  ·  ${G.charges} charge${G.charges === 1 ? '' : 's'}` : (G.charges < 1 ? 'RACKS RELOADING' : G.supply < UNITS.odst.cost ? 'NEED SUPPLY' : 'POP CAP'), p.x + 18, p.y - 8);
       } else if (G.mode === 'drone' || G.mode === 'tank') {
         const d = G.mode === 'tank' ? UNITS.hovertank : UNITS.drone, ok = G.supply >= d.cost && popUsed() + d.pop <= popCap();
         const col = ok ? 'rgba(70,211,255,.95)' : 'rgba(255,90,74,.9)';
         ellipse(c, g.x, y, g.z, G.mode === 'tank' ? 7 : 5, col, 1, 2);
-        const p = toScreen(g.x, y, g.z); c.fillStyle = col; c.font = '600 12px Chakra Petch, sans-serif';
+        const p = toScreen(g.x, y, g.z); c.fillStyle = col; c.font = '600 12px JetBrains Mono, monospace';
         c.fillText(ok ? (G.mode === 'tank' ? `HOVER TANKS ×2 · ${d.cost}` : `DRONE HIVE ×6 · ${d.cost}`) : (G.supply < d.cost ? 'NEED SUPPLY' : 'POP CAP'), p.x + 18, p.y - 8);
       } else if (G.mode === 'bunker') {
         const ok = canDeployBunker(g.x, g.z, true);
         ellipse(c, g.x, y, g.z, BUNKER.radius + 0.5, ok ? 'rgba(70,211,255,.95)' : 'rgba(255,90,74,.9)', 1, 2);
-        const p = toScreen(g.x, y, g.z); c.fillStyle = ok ? '#46d3ff' : '#ff5a4a'; c.font = '600 12px Chakra Petch, sans-serif';
+        const p = toScreen(g.x, y, g.z); c.fillStyle = ok ? '#46d3ff' : '#ff5a4a'; c.font = '600 12px JetBrains Mono, monospace';
         c.fillText(ok ? `BUNKER DROP · ${BUNKER.cost}` : 'INVALID SITE', p.x + 18, p.y - 8);
       } else if (G.mode === 'lance') {
         ellipse(c, g.x, y, g.z, 13, 'rgba(255,90,74,.9)', 1, 2); ellipse(c, g.x, y, g.z, 4, 'rgba(255,90,74,.6)', 1, 1);
@@ -554,7 +554,7 @@ function drawOverlay(dt) {
       } else if (G.mode === 'opdrop' || G.mode === 'supply') {
         const ok = !inShip(g.x, g.z, 2), col = ok ? 'rgba(242,163,58,.95)' : 'rgba(255,90,74,.9)';
         ellipse(c, g.x, y, g.z, 2.5, col, 1, 2);
-        const p = toScreen(g.x, y, g.z); c.fillStyle = col; c.font = '600 12px Chakra Petch, sans-serif';
+        const p = toScreen(g.x, y, g.z); c.fillStyle = col; c.font = '600 12px JetBrains Mono, monospace';
         c.fillText(!ok ? 'NO LANDING ON THE HULL' : G.mode === 'supply' ? 'SUPPLY POD' : `HELLPOD · ${SO.ops[SO.dropIdx] ? SO.ops[SO.dropIdx].name.toUpperCase() : ''}`, p.x + 16, p.y - 8);
       } else if (G.mode === 'amove') {
         ellipse(c, g.x, y, g.z, 2.5, 'rgba(255,122,90,.9)', 1, 2);
@@ -636,7 +636,7 @@ function drawMinimap(dt) {
     c.lineWidth = 2; c.setLineDash(s.state === 'clear' ? [] : [4, 3]);
     c.strokeStyle = s.state === 'clear' ? 'rgba(150,150,150,.6)' : `rgba(255,70,60,${0.65 + Math.sin(G.time * 4) * 0.3})`;
     c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.stroke(); c.setLineDash([]);
-    c.fillStyle = c.strokeStyle; c.font = '700 22px Chakra Petch, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = c.strokeStyle; c.font = '700 22px JetBrains Mono, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(s.state === 'clear' ? '✕' : s.name, p.x, p.y); c.textAlign = 'start'; c.textBaseline = 'alphabetic';
   }
   for (const t of STRUCTS) if (t.alive && t.team === TEAM_E && t.seen) { const p = toMM(t.x, t.z), r = t.kind === 'hive' ? 8 : t.kind === 'amod' ? 4.5 : 3.5; c.fillRect(p.x - r, p.y - r, r * 2, r * 2); }
@@ -694,6 +694,7 @@ function endGame(win) {
   if (G.over) return;
   netEv(['end', win]); if (NET.role === 'host') hostTick(0);
   G.over = true; setMode(null);
+  nwVoice(win ? 'win' : 'lose');
   setTimeout(() => {
     $('menu').style.display = 'flex'; $('menuMain').style.display = 'none'; $('end').style.display = 'block'; document.body.classList.add('menu');
     const time = `${Math.floor(G.time / 60)}:${String(Math.floor(G.time % 60)).padStart(2, '0')}`;
