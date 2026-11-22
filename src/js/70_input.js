@@ -161,15 +161,15 @@ function enterBunker(b) { const list = myOrders().filter(s => s.def === UNITS.od
 
 // ---------- modes ----------
 const MODE_TIPS = {
-  drop: 'Click to drop an ODST squad anywhere. Shift: keep dropping. Right-click / Esc: cancel.',
+  drop: 'Click to drop a NightWatch fireteam anywhere. Shift: keep dropping. Right-click / Esc: cancel.',
   amove: 'Attack-move: click a destination.',
   frag: 'Frag volley: click a target near the selected squads.',
-  lance: 'Orbital lance: click the target area (3 second delay).',
-  opdrop: 'Hellpod: tap / click where this operator lands. Right-click / Esc: cancel.',
+  lance: 'Overwatch strike: click the target area (3 second delay).',
+  opdrop: 'Drop pod: tap / click where this operator lands. Right-click / Esc: cancel.',
   supply: 'Supply pod: tap / click a spot near your operators. Right-click / Esc: cancel.',
-  bunker: 'Bunker drop: click a spot outside the firebase. Right-click / Esc: cancel.',
-  drone: 'Drone hive: click where it lands (100 supply). Right-click / Esc: cancel.',
-  tank: 'Hover tanks: click where they land (200 supply). Right-click / Esc: cancel.',
+  bunker: 'Bunker drop: click a spot outside the command post. Right-click / Esc: cancel.',
+  drone: 'Drone crate: click where it lands (100 supply). Right-click / Esc: cancel.',
+  tank: 'Blackout vans: click where they land (200 supply). Right-click / Esc: cancel.',
 };
 function setMode(m) {
   G.mode = m;
@@ -180,7 +180,7 @@ function setMode(m) {
 }
 function beginDrop() { if (G.over) return; setMode('drop'); }
 function beginFrag() {
-  if (!G.research.frag) return say('Research Frag Volley at a Drop Bay.', true);
+  if (!G.research.frag) return say('Research Sticky Volley at a Staging Area.', true);
   if (!SELECTION.some(s => s.def === UNITS.odst)) return;
   setMode('frag');
 }
@@ -191,7 +191,7 @@ function beginBunker() {
 }
 function vehicleReady(kind) {
   const mod = kind === 'tank' ? 'vehbay' : 'airpad', d = kind === 'tank' ? UNITS.hovertank : UNITS.drone;
-  if (!countModules(mod)) { say(`Build a ${MODULES[mod].name} at the firebase to unlock ${kind === 'tank' ? 'hover tanks' : 'drone hives'}.`, true); return false; }
+  if (!countModules(mod)) { say(`Build a ${MODULES[mod].name} at the command post to unlock ${kind === 'tank' ? 'Blackout vans' : 'drone crates'}.`, true); return false; }
   if (G.supply < d.cost) { say('Insufficient supply.', true); return false; }
   return true;
 }
@@ -200,7 +200,7 @@ function beginVehicle(kind) {
   if (G.mode === kind) return setMode(null);   // tap again to cancel
   if (vehicleReady(kind)) setMode(kind);
 }
-function beginLance() { if (G.lanceCd > 0) return say('Orbital lance recharging.', true); setMode('lance'); }
+function beginLance() { if (G.lanceCd > 0) return say('Overwatch strike recharging.', true); setMode('lance'); }
 function doReinforce() {
   const list = myOrders(); if (list.length) act('reinforce', { ids: list.map(s => s.id) });
 }

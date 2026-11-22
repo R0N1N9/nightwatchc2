@@ -366,7 +366,7 @@ function updateBase(dt) {
       const frac = BASE.hp / BASE.hpMax; BASE.hpMax = T.hp; BASE.hp = T.hp * Math.max(frac, 0.5);
       BASE.tierBuild = null; updateSlotPlates();
       BASE.model.scale.setScalar(1 + BASE.tier * 0.06);
-      say(`Firebase upgraded to ${T.name}. ${T.slots} module slots available.`);
+      say(`Command post upgraded to ${T.name}. ${T.slots} module slots available.`);
       sfx('done');
     }
   }
@@ -378,7 +378,7 @@ function startResearch(slot, key) {
   const r = RESEARCH[key];
   if (G.research[key] || slot.research) return;
   if (G.supply < r.cost) return say('Insufficient supply.', true);
-  if (techLevel() < r.tech) return say(`Requires tech level ${r.tech}. Build reactors.`, true);
+  if (techLevel() < r.tech) return say(`Requires tech level ${r.tech}. Build uplink arrays.`, true);
   if (r.req && !G.research[r.req]) return say(`Requires ${RESEARCH[r.req].name}.`, true);
   for (const s of allSlots()) if (s.research && s.research.key === key) return;
   G.supply -= r.cost;
@@ -397,7 +397,7 @@ function startTier() {
   const T = TIERS[BASE.tier + 1];
   if (!T || BASE.tierBuild) return;
   if (G.supply < T.cost) return say('Insufficient supply.', true);
-  if (techLevel() < T.tech) return say(`${T.name} requires tech level ${T.tech}. Build reactors.`, true);
+  if (techLevel() < T.tech) return say(`${T.name} requires tech level ${T.tech}. Build uplink arrays.`, true);
   G.supply -= T.cost;
   BASE.tierBuild = { t: 0, time: T.time };
   sfx('click');

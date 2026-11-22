@@ -60,10 +60,10 @@ const DROPBTN = { used: 0 };
 // what each placement button can do: can it start, how to fire it, and whether press-and-hold means rapid placing
 const PLACE = {
   drop:   { ok: () => G.charges >= 1 || (say('Drop racks reloading.', true), false), fire: (g) => act('drop', { x: g.x, z: g.z }), rapid: true, tip: 'Rapid drop: tap anywhere to drop. Tap DROP again to stop.' },
-  drone:  { ok: () => vehicleReady('drone'), fire: (g) => act('vdrop', { kind: 'drone', x: g.x, z: g.z }), rapid: true, tip: 'Rapid drone hives: tap anywhere (100 each). Tap Drones again to stop.' },
+  drone:  { ok: () => vehicleReady('drone'), fire: (g) => act('vdrop', { kind: 'drone', x: g.x, z: g.z }), rapid: true, tip: 'Rapid drone crates: tap anywhere (100 each). Tap Drones again to stop.' },
   tank:   { ok: () => vehicleReady('tank'), fire: (g) => act('vdrop', { kind: 'tank', x: g.x, z: g.z }), rapid: true, tip: 'Rapid tank drops: tap anywhere (200 each). Tap Tanks again to stop.' },
   bunker: { ok: () => (G.research.bunkers || (say('Research Fortified Positions at the Armory first.', true), false)), fire: (g) => act('bunker', { x: g.x, z: g.z }) },
-  lance:  { ok: () => (G.lanceCd <= 0 || (say('Orbital lance recharging.', true), false)), fire: (g) => act('lance', { x: g.x, z: g.z }) },
+  lance:  { ok: () => (G.lanceCd <= 0 || (say('Overwatch strike recharging.', true), false)), fire: (g) => act('lance', { x: g.x, z: g.z }) },
 };
 // a pulsing marker that follows the finger while something is dragged out of a bay
 const dragGhost = (() => { const d = document.createElement('div'); d.id = 'dragGhost'; document.body.appendChild(d); return d; })();
@@ -186,7 +186,7 @@ function updateHUD(dt) {
     hv.style.bottom = ($('drop').offsetHeight + 18) + 'px';
     const canHive = G.supply >= DRONE_COST && pu + UNITS.drone.pop <= pc;
     $('btnHive').classList.toggle('dis', !canHive); $('btnHive').classList.toggle('active', G.mode === 'drone');
-    $('hiveSub').textContent = canHive ? `${Math.floor(G.supply / DRONE_COST)} hive${G.supply >= DRONE_COST * 2 ? 's' : ''} affordable · ${SQUADS.filter(s => s.def === UNITS.drone && s.alive && (s.owner || 0) === G.me).length} swarm(s) out` : (G.supply < DRONE_COST ? 'Need 100 supply' : 'Population cap reached');
+    $('hiveSub').textContent = canHive ? `${Math.floor(G.supply / DRONE_COST)} crate${G.supply >= DRONE_COST * 2 ? 's' : ''} affordable · ${SQUADS.filter(s => s.def === UNITS.drone && s.alive && (s.owner || 0) === G.me).length} swarm(s) out` : (G.supply < DRONE_COST ? 'Need 100 supply' : 'Population cap reached');
   }
   for (const [id, m] of [['btnDrop', 'drop'], ['btnHive', 'drone'], ['btnDrone', 'drone'], ['btnTank', 'tank']]) $(id).classList.toggle('rapid', G.mode === m && !!G.stickyMode);
   $('btnDrone').classList.toggle('dis', !hasAir || G.supply < DRONE_COST || pu + UNITS.drone.pop > pc);
@@ -231,8 +231,8 @@ function updateCmdPanel() {
     else if (SEL_BASE && SEL_BASE.kind === 'bunker') el.innerHTML = bunkerPanel(SEL_BASE.b);
     else if (SEL_BASE && SEL_BASE.kind === 'site') el.innerHTML = sitePanel(SEL_BASE.site);
     else if (SEL_BASE) el.innerHTML = basePanel();
-    else el.innerHTML = `<div class="col" style="flex:1"><div class="ptitle">Command</div><div class="hint"><b>DROP</b> with <b>Q</b> (or the Hellpod Bay) and click anywhere: six pods, one squad. ${POD_MAX} charges racked; the rack reloads one at a time once you start dropping.<br>
-      Select the <b>FIREBASE</b> (<b>H</b>) to build modules, turrets and research. Fog hides anything your troops can't see.<br>
+    else el.innerHTML = `<div class="col" style="flex:1"><div class="ptitle">Command</div><div class="hint"><b>DROP</b> with <b>Q</b> (or the Drop Rack) and click anywhere: six pods, one fireteam. ${POD_MAX} charges racked; the rack reloads one at a time once you start dropping.<br>
+      Select the <b>COMMAND POST</b> (<b>H</b>) to build modules, turrets and research. Fog hides anything your troops can't see.<br>
       <span class="tri"><span>INFANTRY</span>beats air <span>ARMOR</span>beats infantry <span>AIR</span>beats armor</span></div></div>`;
     bindPanel(el);
   }
@@ -270,7 +270,7 @@ function squadPanel() {
   const odst = SELECTION.some(s => s.def === UNITS.odst);
   const missing = SELECTION.reduce((a, s) => a + (s.def === UNITS.odst ? s.count - aliveMembers(s) : 0), 0);
   const troopers = SELECTION.reduce((a, s) => a + aliveMembers(s), 0);
-  return `<div class="col" style="flex:1;min-width:0"><div class="ptitle">${SELECTION.length} squad${SELECTION.length > 1 ? 's' : ''} · ${troopers} troopers</div><div class="cards">${cards}</div></div>
+  return `<div class="col" style="flex:1;min-width:0"><div class="ptitle">${SELECTION.length} squad${SELECTION.length > 1 ? 's' : ''} · ${troopers} operators</div><div class="cards">${cards}</div></div>
   <div class="abil">
     ${ib('amove', 'amove', 'Attack', 'A')}
     ${ib('stop', 'stop', 'Stop', 'S')}
@@ -284,15 +284,15 @@ function squadPanel() {
 }
 function bunkerPanel(b) {
   const cards = b.occ.map(s => unitCard(s, false)).join('');
-  const status = b.dropping ? 'inbound from orbit' : b.unfolding ? 'deploying' : `${b.occ.length}/${bunkerCap()} garrisoned`;
-  return `<div class="col" style="flex:1"><div class="ptitle">Bunker · ${status}</div><div class="cards">${cards || '<div class="small" style="max-width:520px;line-height:1.6">Empty. Select ODST squads, then right-click, tap or drag them onto the bunker. Garrisoned squads get +' + BUNKER.rangeBonus + ' range and +' + Math.round((BUNKER.dmgBonus - 1) * 100) + '% damage, keep healing, and can\'t be hit until the bunker falls.</div>'}</div></div>
+  const status = b.dropping ? 'inbound' : b.unfolding ? 'deploying' : `${b.occ.length}/${bunkerCap()} garrisoned`;
+  return `<div class="col" style="flex:1"><div class="ptitle">Bunker · ${status}</div><div class="cards">${cards || '<div class="small" style="max-width:520px;line-height:1.6">Empty. Select fireteams, then right-click, tap or drag them onto the bunker. Garrisoned squads get +' + BUNKER.rangeBonus + ' range and +' + Math.round((BUNKER.dmgBonus - 1) * 100) + '% damage, keep healing, and can\'t be hit until the bunker falls.</div>'}</div></div>
   <div class="abil" style="grid-template-columns:repeat(2,70px)">${ib('unload', 'unload', 'Unload', 'U', '', b.occ.length ? '' : 'dis')}${ib('bunkerfocus', 'focus', 'Focus', '')}</div>`;
 }
 // the base whose panel is open (the firebase, or an outpost)
 function selBase() { const b = SEL_BASE && SEL_BASE.base; return b && b.alive ? b : BASE; }
 function sitePanel(site) {
   const can = G.supply >= OUTPOST.cost;
-  return `<div class="col" style="flex:1"><div class="ptitle">Expansion site</div><div class="small" style="max-width:420px;line-height:1.6">Neutral ground. Drop an outpost here from orbit: ${OUTPOST.slots} module slots, ${OUTPOST.sockets} turret sockets, +${OUTPOST.income} supply/s and wide vision. If it's destroyed the site opens up again.</div></div>
+  return `<div class="col" style="flex:1"><div class="ptitle">Expansion site</div><div class="small" style="max-width:420px;line-height:1.6">Neutral ground. Drop an outpost here by HALO: ${OUTPOST.slots} module slots, ${OUTPOST.sockets} turret sockets, +${OUTPOST.income} supply/s and wide vision. If it's destroyed the site opens up again.</div></div>
     <div class="opts"><button class="btn ${can ? '' : 'dis'}" data-act="outpost" style="width:240px"><b>${ic('hq')}Drop outpost<span class="cost">${OUTPOST.cost}</span></b><span class="d">${can ? 'Lands in a few seconds.' : 'Not enough supply.'}</span></button></div>`;
 }
 function basePanel() {
@@ -329,13 +329,13 @@ function basePanel() {
         const ok = tl >= next.tech;
         opts += BASE.tierBuild
           ? `<button class="btn dis" style="width:260px"><b>${ic('hq')}Upgrading to ${next.name}…</b><span class="d">&nbsp;</span><i class="prog" data-prog="tier:0" style="position:absolute;left:0;bottom:0;height:3px;background:var(--accent2)"></i></button>` + opt('warn', 'data-act="canceltier"', 'clear', 'Cancel upgrade', `+${next.cost}`, 'Full refund.')
-          : opt(ok ? can(next.cost) : 'dis', 'data-tier="1" style="width:260px"', 'hq', `Upgrade to ${next.name}`, next.cost, `${next.slots} module slots, more armor. ${ok ? '' : `Needs tech ${next.tech} (build reactors).`}`);
-      } else opts += '<div class="small">Firebase at maximum tier.</div>';
-      opts += `<div class="small" style="width:100%;line-height:1.6">Pick a module slot or turret socket on the left (or tap it on the firebase).</div>`;
+          : opt(ok ? can(next.cost) : 'dis', 'data-tier="1" style="width:260px"', 'hq', `Upgrade to ${next.name}`, next.cost, `${next.slots} module slots, more armor. ${ok ? '' : `Needs tech ${next.tech} (build uplink arrays).`}`);
+      } else opts += '<div class="small">Command post at maximum tier.</div>';
+      opts += `<div class="small" style="width:100%;line-height:1.6">Pick a module slot or turret socket on the left (or tap it on the command post).</div>`;
     }
   } else if (SEL_BASE.kind === 'slot') {
     const s = B.slots[SEL_BASE.i];
-    if (SEL_BASE.i >= nSlots) opts = `<div class="small">${main ? 'Upgrade the firebase to unlock this slot.' : 'The outpost is still deploying.'}</div>`;
+    if (SEL_BASE.i >= nSlots) opts = `<div class="small">${main ? 'Upgrade the command post to unlock this slot.' : 'The outpost is still deploying.'}</div>`;
     else if (!s.type) {
       opts += `<div class="ptitle">Build module</div>`;
       for (const k in MODULES) {
@@ -364,7 +364,7 @@ function basePanel() {
     else if (s.build >= 0) opts = `<div class="ptitle">${TURRETS[s.type].name} · under construction</div>` + wreck('socket', SEL_BASE.i, TURRETS[s.type].name, TURRETS[s.type].cost, true);
     else opts = `<div class="ptitle">${TURRETS[s.type].name}</div><div class="small" style="width:100%">${TURRETS[s.type].desc} Repair drones patch it up out of combat.</div>` + wreck('socket', SEL_BASE.i, TURRETS[s.type].name, TURRETS[s.type].cost, false);
   }
-  return `<div class="col"><div class="ptitle">${main ? 'Firebase' : 'Outpost'}</div><div class="slots">${slots}</div></div><div class="opts">${opts}</div>`;
+  return `<div class="col"><div class="ptitle">${main ? 'Command Post' : 'Outpost'}</div><div class="slots">${slots}</div></div><div class="opts">${opts}</div>`;
 }
 function bindPanel(el) {
   el.onclick = (e) => {
@@ -415,7 +415,7 @@ function drawOverlay(dt) {
     let cx = 0, cz = 0, cy = 0;
     for (const m of vis) { cx += m.x; cz += m.z; cy = Math.max(cy, m.y); }
     cx /= vis.length; cz /= vis.length;
-    const hTop = s.air ? 2 : (s.def.rig === 'warden' ? 4.2 : s.def.rig === 'beast' ? 3 : s.def.rig === 'skitter' ? 1.6 : 2.5) * (s.def.scale || 1);
+    const hTop = s.air ? 2 : (s.def.rig === 'warden' ? 3.1 : s.def.rig === 'beast' ? 3.3 : 2.5) * (s.def.scale || 1);
     const p = toScreen(cx, cy + hTop, cz);
     if (!p.vis || !inView(p)) continue;
     const damaged = s.hp < s.count * s.hpPer - 0.5;
@@ -535,7 +535,7 @@ function drawOverlay(dt) {
         ellipse(c, g.x, y, g.z, 2.2, col, 0.6, 1);
         const p = toScreen(g.x, y, g.z);
         c.strokeStyle = col; c.beginPath(); c.moveTo(p.x - 14, p.y); c.lineTo(p.x - 5, p.y); c.moveTo(p.x + 5, p.y); c.lineTo(p.x + 14, p.y); c.moveTo(p.x, p.y - 10); c.lineTo(p.x, p.y - 4); c.moveTo(p.x, p.y + 4); c.lineTo(p.x, p.y + 10); c.stroke();
-        c.fillStyle = col; c.font = '600 12px Chakra Petch, sans-serif'; c.fillText(ok ? `HELLPOD ×6  ·  ${G.charges} charge${G.charges === 1 ? '' : 's'}` : (G.charges < 1 ? 'RACKS RELOADING' : G.supply < UNITS.odst.cost ? 'NEED SUPPLY' : 'POP CAP'), p.x + 18, p.y - 8);
+        c.fillStyle = col; c.font = '600 12px Chakra Petch, sans-serif'; c.fillText(ok ? `DROP POD ×6  ·  ${G.charges} charge${G.charges === 1 ? '' : 's'}` : (G.charges < 1 ? 'RACKS RELOADING' : G.supply < UNITS.odst.cost ? 'NEED SUPPLY' : 'POP CAP'), p.x + 18, p.y - 8);
       } else if (G.mode === 'drone' || G.mode === 'tank') {
         const d = G.mode === 'tank' ? UNITS.hovertank : UNITS.drone, ok = G.supply >= d.cost && popUsed() + d.pop <= popCap();
         const col = ok ? 'rgba(70,211,255,.95)' : 'rgba(255,90,74,.9)';

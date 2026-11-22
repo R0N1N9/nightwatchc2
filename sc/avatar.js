@@ -273,6 +273,8 @@ export function camoMaterial(id, shade = 1, emissive = 0) {
     parsVertex: 'varying vec3 vCamo;',
     vertex: 'vCamo = position * vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));',
   });
+  // (NightWatch Command bakes figures to vertex colours and reprints the camo from this)
+  m.userData.camo = { colors: T.colors.map((c) => new THREE.Color(c)), digital: T.pattern, shade };
   const hz = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => {
     hz(sh, r);

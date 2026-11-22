@@ -53,7 +53,7 @@ function dropOutpost(site) {
   }
   site.base = b; site.marker.visible = false;
   STRUCTS.push(b); BASES.push(b);
-  radio('Outpost inbound from orbit. Clear the LZ!');
+  radio('Outpost inbound by HALO drop. Clear the LZ!');
   sfx('whoosh', site.x, site.z, 1);
 }
 function updateOutpost(b, dt) {

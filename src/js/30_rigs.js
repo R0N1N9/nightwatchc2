@@ -540,8 +540,15 @@ function buildSeraphRig() {
 
 let RIGS;
 function initRigs() {
-  RIGS = { trooper: buildTrooperRig(), skitter: buildSkitterRig(), thrall: buildThrallRig(), warden: buildBruteRig(), beast: buildBeastRig(), hydra: buildHydraRig(),
-    wing: buildWingRig(), seraph: buildSeraphRig(), pod: buildPodRig(), drone: buildDroneRig(), tank: buildTankRig() };
+  // NightWatch models (see 03_nwbake.js). Rig keys keep Hell Pods' names so the sim needs no changes:
+  //   trooper -> NightWatch operators           pod  -> stealth drop pod      drone -> hex attack drone   tank -> armoured van
+  //   SENTINEL Garrison:  skitter -> berserkers (blades)   hydra -> bulwark line   beast -> titans   wing -> spotlight helis
+  //   SENTINEL Augments:  thrall -> officers               warden -> juggernauts (shells)          seraph -> strike UAVs
+  //   sdrone -> patrol drones (both)
+  RIGS = { trooper: buildNWOperatorRig(), skitter: buildSentinelRig('jugg', { blade: true, light: false, shell: 0xff2a4a }), thrall: buildSentinelRig('scav'),
+    warden: buildSentinelRig('jugg'), beast: buildSentinelRig('titan'), hydra: buildSentinelRig('bulwark'), guard: buildSentinelRig('guard'),
+    overseer: buildSentinelRig('overseer', { cap: 40 }),
+    wing: buildSpotHeliRig(), seraph: buildUAVRig(), sdrone: buildPatrolDroneRig(), pod: buildNWPodRig(), drone: buildHexDroneRig(), tank: buildVanRig() };
 }
 
 // ---------- UNSC attack drone (Air Pad swarms) ----------

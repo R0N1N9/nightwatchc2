@@ -98,7 +98,7 @@ function damageSquad(s, amt, src) {
   if (keep === 0) {
     s.alive = false; s.selected = false;
     if (s.team === TEAM_E) { G.kills++; G.supply += s.def.bounty || 0; }
-    else say(`${s.def.short} squad lost.`, true);
+    else say(`${s.def.short} team lost.`, true);
   } else if (s.def.panics && keep <= 2 && s.panic <= 0 && Math.random() < 0.6) {
     s.panic = 4.5; s.panicFrom = src ? { x: src.x, z: src.z } : { x: s.x, z: s.z + 10 };
   }
@@ -110,13 +110,13 @@ function killMember(s, m) {
   const c = s.team === TEAM_E ? (s.def.rig === 'thrall' ? COL.plasma : COL.blood) : COL.smokeD;
   for (let i = 0; i < 6; i++) SMOKE.spawn(m.x, y, m.z, rand(-1.5, 1.5), rand(0.5, 2.5), rand(-1.5, 1.5), 0.6, 0.3, 0.8, c, COL.smoke, 0.7, 4, 1);
   if (s.def.rig === 'warden') explosion(m.x, m.y + 1.5, m.z, 2.5, 'plasma');
-  if (s.def.rig === 'beast') explosion(m.x, m.y + 1.2, m.z, 2.5, 'bio');
+  if (s.def.rig === 'beast') explosion(m.x, m.y + 1.2, m.z, 2.5, 'fire');
 }
 function checkRank(s) {
   if (s.rank < 3 && s.xp >= VET[s.rank]) {
     s.rank++;
     const f = 1.1; s.hpPer *= f; s.hp *= f;
-    if (s.team === TEAM_P) say(`${s.def.short} squad promoted — rank ${s.rank}.`);
+    if (s.team === TEAM_P) say(`${s.def.short} team promoted: rank ${s.rank}.`);
   }
 }
 
@@ -345,7 +345,7 @@ function fireWeapon(s, m, W, t, v) {
   const h = (MUZ_H[s.def.rig] || 1) * sc;
   const fy = Math.sin(m.yaw), fz = Math.cos(m.yaw);
   const mx = m.x + fy * 0.6 * sc, my = m.y + h, mz = m.z + fz * 0.6 * sc;
-  const vy = v.y + (t.isStruct ? 0 : t.air ? 0 : (t.def && (t.def.rig === 'warden' || t.def.rig === 'beast') ? 1.6 : t.def && t.def.rig === 'skitter' ? 0.5 : 1.1));
+  const vy = v.y + (t.isStruct ? 0 : t.air ? 0 : (t.def && (t.def.rig === 'warden' || t.def.rig === 'beast') ? 1.5 : 1.2));
   const dmg = W.dmg * dmgMult(s.team, W) * (1 + 0.1 * s.rank) * (DMG[W.type][t.armor] ?? 1) * (s.inBunker ? BUNKER.dmgBonus : 1) * (s.op ? 1.35 : 1) * (SO_NAV && !t.isStruct ? coverFactor(v, m.x, m.z) : 1); // elite operators; cover halves fire
   const col = W.color !== undefined ? (W._c || (W._c = new THREE.Color(W.color))) : COL.flash;
   sfx(W.snd, m.x, m.z);
@@ -498,13 +498,13 @@ function tryDrop(x, z) {
     const px = x + (m.x - x) * 2.3 + rand(-0.4, 0.4), pz = z + (m.z - z) * 2.3 + rand(-0.4, 0.4);
     later(k * 0.16 + rand(0, 0.08), () => launchPod(px, pz, s, m, false, Math.atan2(x - px, z - pz)));
   });
-  if (Math.random() < 0.5) radio(['Feet first into hell!', 'Pods away!', 'Drop drop drop!', 'Hellpods inbound — clear the LZ!', 'Squad deploying, stand by.'][Math.floor(rand(0, 5))]);
+  if (Math.random() < 0.5) radio(['Green light. Jump.', 'Pods away!', 'Drop drop drop!', 'Pods inbound. Clear the LZ!', 'Team deploying, stand by.'][Math.floor(rand(0, 5))]);
   return true;
 }
 // Air Pad / Vehicle Bay: orbital drops that cost supply instead of pod charges
 function tryVehicleDrop(kind, x, z) {
   const tank = kind === 'tank', d = tank ? UNITS.hovertank : UNITS.drone, mod = tank ? 'vehbay' : 'airpad';
-  if (!countModules(mod)) { say(`Build a ${MODULES[mod].name} at the firebase first.`, true); return false; }
+  if (!countModules(mod)) { say(`Build a ${MODULES[mod].name} at the command post first.`, true); return false; }
   if (G.supply < d.cost) { say('Insufficient supply.', true); return false; }
   if (popUsed() + d.pop > popCap()) { say('Population cap reached. Research Logistics at the Armory.', true); return false; }
   x = clamp(x, -MAP_HALF + 8, MAP_HALF - 8); z = clamp(z, -MAP_HALF + 8, MAP_HALF - 8);
@@ -514,13 +514,13 @@ function tryVehicleDrop(kind, x, z) {
   if (tank) {
     // each tank rides its own re-entry burn down
     s.members.forEach((m, k) => { m.hidden = true; m.arriveKind = 'drop'; m.arrive = 0; later(k * 0.45, () => { m.hidden = false; sfx('whoosh', m.x, m.z, 0.8); }); });
-    radio('Armor inbound from orbit. Clear the LZ!');
+    radio('Vans inbound by heavy drop. Clear the LZ!');
   } else {
     // one big hive pod; the drones lift out of it once it opens
     for (const m of s.members) { m.hidden = true; m.x = x; m.z = z; }
     launchPod(x, z, null, null, false, rand(0, 6.28));
     const p = PODS[PODS.length - 1]; p.hive = s; p.scale = 1.75;
-    radio('Drone hive away. Swarm launches on landing.');
+    radio('Copy, drone overwatch inbound. Swarm launches on landing.');
   }
   return true;
 }
@@ -690,7 +690,7 @@ function spawnWave() {
       const burrow = n < 3 || Math.random() < 0.5;
       later(10 + i * 6 + rand(0, 6), () => {
         telegraphArrival(burrow ? UNITS.skitter : UNITS.thrall, x, z, burrow ? 'burrow' : 'warp', 4);
-        radio(burrow ? 'Seismic contacts! Something is digging up near the base!' : 'Phase signatures — they are teleporting in!', true);
+        radio(burrow ? 'Contacts breaching from the service tunnels near the base!' : 'Hard-light signatures. Augments phasing in!', true);
         sfx('alert');
         if (n >= 6) later(0.8, () => telegraphArrival(burrow ? UNITS.skitter : UNITS.thrall, x + rand(-10, 10), z + rand(-10, 10), burrow ? 'burrow' : 'warp', 4));
       });
@@ -729,12 +729,12 @@ function initLance() {
   lanceAim.visible = false; scene.add(lanceAim);
 }
 function fireLance(x, z) {
-  if (G.lanceCd > 0) return say('Orbital lance recharging.', true);
+  if (G.lanceCd > 0) return say('Overwatch strike recharging.', true);
   G.lanceCd = LANCE_CD;
   const y = heightAt(x, z);
   lanceFx(x, z);
   netEv(['lance', x, z]);
-  radio('Orbital lance authorized. Danger close — impact in 3!');
+  radio('Overwatch strike authorized. Danger close, impact in 3!');
   sfx('alert');
   later(2.6, () => areaDamage(x, z, 13, 700, 'blast', TEAM_P, null, true));
 }
@@ -828,7 +828,7 @@ function separateSquads(dt) {
 }
 
 // ---------- render units into rigs ----------
-const ANIM = { moving: 0, walk: 0, aim: 0, recoil: 0, weapon: null, bank: 0, heat: 0, open: 0, atint: null, ptint: null };
+const ANIM = { idx: 0, fall: 1, moving: 0, walk: 0, aim: 0, recoil: 0, weapon: null, bank: 0, heat: 0, open: 0, atint: null, ptint: null };
 function renderUnits() {
   for (const k in RIGS) RIGS[k].begin();
   for (const s of SQUADS) {
@@ -842,8 +842,6 @@ function renderUnits() {
       if (!m.alive) {
         const f = Math.min(1, m.dead / 0.45);
         if (s.air) { rz = m.bank; rx = 0.4; }
-        else if (s.def.rig === 'skitter' || s.def.rig === 'beast') { rz = f * 2.8; y += f * (s.def.rig === 'beast' ? 1.2 : 0.5) * sc; }
-        else if (s.def.rig === 'hydra') { rx = f * 1.3; }
         else rx = -f * 1.45;
         if (m.dead > 4 && !s.air) y -= (m.dead - 4) * 0.35;
       } else if (m.arrive < 1) {
@@ -856,7 +854,7 @@ function renderUnits() {
       _p.set(m.x, y, m.z); _s.set(sc * sxz, sc * sy, sc * sxz);
       _m2.compose(_p, _q, _s);
       ANIM.atint = PLAYER_COL[s.owner || 0]; ANIM.ptint = NET.role === 'solo' && !SPLIT.on ? PLATE_COL : PAULD_COL[s.owner || 0];
-      ANIM.moving = m.alive ? m.moving : 0; ANIM.walk = m.walk; ANIM.aim = m.alive ? m.aim : 0; ANIM.recoil = m.recoil; ANIM.bank = m.bank;
+      ANIM.idx = m.i; ANIM.moving = m.alive ? m.moving : 0; ANIM.walk = m.walk; ANIM.aim = m.alive ? m.aim : 0; ANIM.recoil = m.recoil; ANIM.bank = m.bank;
       ANIM.weapon = m.aim > 0.3 && m.tmSquad && m.tmSquad.air && m.weapons[0] === 'aa' ? 'aa' : (m.weapons[0] === 'aa' && !(m.tmSquad && m.tmSquad.air) ? m.weapons[1] : m.weapons[0]);
       if (m.aim > 0.3 && m.lastW && m.lastW._k !== 'aa' && m.weapons.includes(m.lastW._k)) ANIM.weapon = m.lastW._k;
       ANIM.weapon = WEAPON_LOOK[ANIM.weapon] || ANIM.weapon;
@@ -872,7 +870,7 @@ function renderUnits() {
     } else { _e.set(p.tilt.x, p.yaw, p.tilt.z, 'YXZ'); _q.setFromEuler(_e); }
     _p.set(p.x, p.y, p.z); const ps = p.scale || 1; _s.set(ps, ps, ps);
     _mBase.compose(_p, _q, _s);
-    ANIM.heat = p.landed ? p.heat : 1; ANIM.open = p.open;
+    ANIM.heat = p.landed ? p.heat : 1; ANIM.open = p.open; ANIM.fall = p.landed ? 1 : Math.min(1, p.t / p.dur);
     pr.push(_mBase, ANIM);
   }
   for (const k in RIGS) RIGS[k].end();

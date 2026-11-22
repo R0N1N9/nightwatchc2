@@ -1,13 +1,13 @@
 // ---------- Spec Ops: six operators, one hellpod each, sabotage a landed Ascendancy warship and extract ----------
 WEAPONS.dmr = { range: 30, dmg: 24, cd: 0.9, type: 'small', fx: 'tracer', ground: 1, air: 1, color: 0xfff0b0, snd: 'rifle' };
 UNITS.operator = {
-  name: 'ODST Operator', short: 'ODST', team: TEAM_P, count: 1, hp: 300, speed: 3.7, armor: 'inf', rig: 'trooper',
+  name: 'NightWatch Operator', short: 'Operator', team: TEAM_P, count: 1, hp: 300, speed: 3.7, armor: 'inf', rig: 'trooper',
   spacing: 1, cost: 0, pop: 0, vision: 30, regen: true, loadout: [['rifle']],
 };
 // smaller enemy groups so fights are squad-scale
-UNITS.so_thrall = { ...UNITS.thrall, count: 3, name: 'Thrall Fireteam' };
-UNITS.so_warden = { ...UNITS.warden, count: 1, hp: 650, name: 'Warden' };
-UNITS.so_seraph = { ...UNITS.seraph, count: 1, name: 'Seraph' };
+UNITS.so_thrall = { ...UNITS.thrall, count: 3, name: 'Officer Patrol' };
+UNITS.so_warden = { ...UNITS.warden, count: 1, hp: 650, name: 'Juggernaut' };
+UNITS.so_seraph = { ...UNITS.seraph, count: 1, name: 'Strike UAV' };
 
 const SO_WEAPONS = {
   rifle:   { name: 'Rifle', mag: 30, spares: 3, rel: 2.1, empty: 2.7, chamber: true, desc: 'All-rounder · 30-rd mags' },
@@ -136,7 +136,7 @@ function deployOp(i, x, z) {
   }
   x = clamp(x, -MAP_HALF + 5, MAP_HALF - 5); z = clamp(z, -MAP_HALF + 5, MAP_HALF - 5);
   // pods breach the hull onto open deck; the reactor chamber is shielded
-  const bad = !soWalk(x, z) ? 'Pick open deck: pods can\'t land on walls or cargo.' : LV.noDrop(x, z) ? 'The reactor chamber is shielded: breach outside it.' : null;
+  const bad = !soWalk(x, z) ? 'Pick open floor: pods can\'t land on walls or racks.' : LV.noDrop(x, z) ? 'The server vault is hardened: breach outside it.' : null;
   if (bad) { say(bad, true); if (op.status === 'kia') SO.reinf++; return false; }
   const s = makeSquad(UNITS.operator, TEAM_P, x, z, rand(0, 6));
   s.op = op; s.ax = x; s.az = z; s.owner = op.owner || 0;
@@ -152,7 +152,7 @@ function deployOp(i, x, z) {
 function dropSupply(x, z) {
   if (SO.supply <= 0) return say('No supply pods left.', true);
   if (SO.supplyCd > 0) return say(`Supply pod ready in ${Math.ceil(SO.supplyCd)}s.`, true);
-  if (!soWalk(x, z)) return say('Pick open deck for the supply pod.', true);
+  if (!soWalk(x, z)) return say('Pick open floor for the supply pod.', true);
   SO.supply--; SO.supplyCd = 30;
   launchPod(x, z, null, null, false, rand(0, 6.28));
   const p = PODS[PODS.length - 1]; p.crate = true;
@@ -170,7 +170,7 @@ function ammoGate(s, m) {
     if (A.loaded > 0) { m.weapons = A.w === 'sniper' && A.pLoaded > 0 ? ['sniper', 'pistol'] : [A.w]; return true; }
     if (A.spares > 0) { startReload(s, m, false); return false; }
     A.pistol = true;
-    radio(`${s.op ? s.op.name : 'Operator'}: Out of ammo, switching to sidearm!`, true, s.op ? s.op.name.toUpperCase() : 'ODST');
+    radio(`${s.op ? s.op.name : 'Operator'}: Out of ammo, switching to sidearm!`, true, s.op ? s.op.name.toUpperCase() : 'OPERATOR');
   }
   if (A.pLoaded > 0) { m.weapons = ['pistol']; return true; }
   startReload(s, m, true); return false;   // the sidearm never runs dry
@@ -258,8 +258,8 @@ function updateSpecOps(dt) {
     SO.plant = on ? SO.plant + dt : Math.max(0, SO.plant - dt * 0.5);
     if (SO.plant >= 8) {
       SO.phase = 'escape'; SO.boomT = 75; SO.alarm = true; SO.nextReinf = G.time + 6;
-      banner('CHARGES SET', 'Get to the hangar bay · reactor goes critical in 75 seconds', 5);
-      radio('Charges are hot! Seventy-five seconds. Fall back to the hangar bay, move!', true, 'COMMAND'); sfx('alert');
+      banner('CHARGES SET', 'Get to the loading dock · the archive vault blows in 75 seconds', 5);
+      radio('Charge set, get clear! Seventy-five seconds. Fall back to the loading dock, move!', true, 'OVERWATCH'); sfx('alert');
       WARN.push({ x: Z.x, z: Z.z, t: G.time, until: G.time + 80, kind: 'warp' });
     }
   } else if (SO.phase === 'escape') {
@@ -268,7 +268,7 @@ function updateSpecOps(dt) {
     if (SO.boomT <= 30 && !SO.dropship) {
       const d = dropshipModel(); scene.add(d);
       SO.dropship = { m: d, t: 0 };
-      radio('Dropship coming down into the hangar. Thirty seconds!', false, 'DROPSHIP');
+      radio('Van\'s on the east track. Thirty seconds, don\'t stop!', false, 'EXFIL');
     }
     if (SO.dropship) {
       const D = SO.dropship; D.t += dt;
@@ -339,8 +339,8 @@ function opCardTap(i) {
   if (op.status === 'kia') say(SO.reinf <= 0 ? 'No reinforcements left.' : `${op.name} can redeploy in ${Math.ceil(op.redeployT)}s.`, true);
 }
 function updateSOHud() {
-  const obj = SO.phase === 'infil' ? (SO.plant > 0 ? `Planting charges… ${Math.round(SO.plant / 8 * 100)}%` : 'Fight to the reactor core and plant charges')
-    : SO.phase === 'escape' ? (SO.boomT > 30 ? 'Fall back to the hangar bay' : 'Dropship in the hangar: get aboard!') : 'Mission over';
+  const obj = SO.phase === 'infil' ? (SO.plant > 0 ? `Planting charges… ${Math.round(SO.plant / 8 * 100)}%` : 'Fight to the archive server and plant charges')
+    : SO.phase === 'escape' ? (SO.boomT > 30 ? 'Fall back to the loading dock' : 'Van at the dock: get aboard!') : 'Mission over';
   $('soObjT').textContent = obj;
   $('soTimer').textContent = SO.phase === 'escape' ? `${Math.floor(SO.boomT / 60)}:${String(Math.max(0, Math.floor(SO.boomT % 60))).padStart(2, '0')}` : '';
   $('soReinf').textContent = SO.reinf; $('soSupply').textContent = SO.supply;

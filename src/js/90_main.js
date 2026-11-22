@@ -72,8 +72,8 @@ function startGame(mode, diff, fac) {
     document.body.classList.add('specops');
     initSpecOps();
     if (SPLIT.on) { const c = { x: CAM.x, z: CAM.z, zoomT: CAM.zoomT, dist: CAM.dist, minD: CAM.minD, maxD: CAM.maxD, tilt: CAM.tilt }; withView(1, () => { Object.assign(CAM, c); buildRoster(); }); }
-    banner('OPERATION DEEP SPLINTER', 'Drop your operators · plant charges on the warship reactor · extract', 6);
-    radio('Operators, no two of these warships are built alike. Scans mark the reactor in orange on your tactical map. Tap a card, then tap the deck to drop each one.');
+    banner('OPERATION COLD ARCHIVE', 'Drop your operators · plant charges on the archive server · exfil by van', 6);
+    radio('Target archive server, data floor. No two SENTINEL sites are built alike: ISR marks the vault in orange on your tactical map. Tap a card, then tap the floor to drop each operator.', false, 'OVERWATCH');
     return;
   }
   if (mode === 'skirmish') {
@@ -82,12 +82,12 @@ function startGame(mode, diff, fac) {
     setupExpansions();
     const asc = FAC_KEY === 'ascendancy';
     banner(asc ? 'FIND THE SANCTUM' : 'FIND THE HIVE', `${FAC.name} · ${AI.diff.name} · 3 possible sites marked in red`, 6);
-    radio(`Orbital scans narrowed the ${asc ? 'Ascendancy sanctum' : 'hive core'} down to three sites (red marks A, B, C). Only one is real. Drop a squad on each to find out.`);
+    radio(`ISR narrowed the ${asc ? 'Augment core' : 'SENTINEL core'} down to three sites (red marks A, B, C). Only one is real. Drop a squad on each to find out.`);
     later(16, () => radio(`${EXPANSIONS.length} expansion sites are marked in blue. Tap one to drop an outpost (${OUTPOST.cost}) for more slots, turrets and income.`));
     later(7, () => radio(asc ? 'Expect warp-ins behind our lines once they find us.' : 'It will grow, counter-attack and dig in behind our lines. Find it fast.'));
-  } else banner('HOLD THE FIREBASE', `Endless waves · first contact in ${Math.ceil(G.nextWaveT)}s`, 6);
-  radio('Firebase is yours, Commander. Ten pods racked and ready — drop at will.');
-  later(5, () => radio('Tip: build a Supply Depot first for income, then a Reactor to unlock tech.'));
+  } else banner('HOLD THE COMMAND POST', `Endless waves · first contact in ${Math.ceil(G.nextWaveT)}s`, 6);
+  radio('Sniper cell, Overwatch. ISR on station. Ten pods racked and ready: drop at will.', false, 'OVERWATCH');
+  later(5, () => radio('Tip: build a Supply Depot first for income, then an Uplink Array to unlock tech.'));
   if (NET.role !== 'solo' || SPLIT.on) { document.body.classList.add('coop'); for (const v of [0, 1]) withView(v, updateShareBtn); }
   if (NET.role === 'guest') return;   // the host runs the battle; the guest mirrors it
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Hellpods</title>
+<title>NightWatch Command</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Chakra+Petch:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -354,7 +354,7 @@ body.menu .tag-p{display:none!important}
   <div class="seg"><i data-ic="supply"></i><div class="stack"><span class="l">Supply</span><span class="v" id="supply">0</span></div><span class="sub" id="income"></span></div>
   <div class="seg"><i data-ic="pop"></i><div class="stack"><span class="l">Population</span><span class="v" id="pop">0/15</span></div></div>
   <div class="seg"><i data-ic="tech"></i><div class="stack"><span class="l">Tech</span><span class="v" id="tech">0</span></div></div>
-  <div class="seg"><i data-ic="base"></i><div class="stack"><span class="l">Firebase <span id="hqhp">100%</span></span><div id="hqbarWrap"><i id="hqbar"></i></div></div></div>
+  <div class="seg"><i data-ic="base"></i><div class="stack"><span class="l">Command Post <span id="hqhp">100%</span></span><div id="hqbarWrap"><i id="hqbar"></i></div></div></div>
   <div class="seg" id="waveBox"><i data-ic="wave"></i><div class="stack"><span class="l" id="waveLbl">Wave</span><span class="v" id="wave">0</span></div><span class="sub" id="waveT"></span></div>
 </div>
 <div id="modeTip" class="panel"></div>
@@ -382,24 +382,24 @@ body.menu .tag-p{display:none!important}
 <div id="minimapWrap" class="hud panel"><div class="ptitle">Tactical</div><canvas id="minimap" width="420" height="420"></canvas></div>
 <div id="cmd" class="hud panel"></div>
 <div id="hive" class="hud panel">
-  <div class="hdr"><span class="ptitle" style="flex:1;margin-right:10px">Hive Bay</span><span id="hiveCost">100<small> per hive</small></span></div>
-  <div class="small" id="hiveSub" style="margin:2px 0 8px">Drone hives drop from orbit: 6 attack drones each</div>
-  <button class="btn primary" id="btnHive"><i data-ic="airpad"></i>DROP HIVE<span class="key">Z</span></button>
+  <div class="hdr"><span class="ptitle" style="flex:1;margin-right:10px">Drone Bay</span><span id="hiveCost">100<small> per crate</small></span></div>
+  <div class="small" id="hiveSub" style="margin:2px 0 8px">Drone crates drop in: 6 hex attack drones each</div>
+  <button class="btn primary" id="btnHive"><i data-ic="airpad"></i>DROP CRATE<span class="key">Z</span></button>
 </div>
 <div id="drop" class="hud panel">
-  <div class="hdr"><span class="ptitle" style="flex:1;margin-right:10px">Hellpod Bay</span><span id="chargeTxt">10<small>/10</small></span></div>
+  <div class="hdr"><span class="ptitle" style="flex:1;margin-right:10px">Drop Rack</span><span id="chargeTxt">10<small>/10</small></span></div>
   <div class="pods" id="pods"></div>
   <div class="bar"><i id="reloadBar"></i></div>
   <div id="reloadTxt">Racks full</div>
-  <button class="btn primary" id="btnDrop"><i data-ic="pod"></i>DROP ODST<span class="key">Q</span></button>
+  <button class="btn primary" id="btnDrop"><i data-ic="pod"></i>DROP TEAM<span class="key">Q</span></button>
   <div class="row3">
-    <button class="btn ib" id="btnLance"><i data-ic="lance"></i>Lance<span class="key">E</span><i class="cd" id="lanceCd"></i></button>
+    <button class="btn ib" id="btnLance"><i data-ic="lance"></i>Strike<span class="key">E</span><i class="cd" id="lanceCd"></i></button>
     <button class="btn ib" id="btnBunker"><i data-ic="bunker"></i>Bunker<span class="key">B</span><span class="cdt" id="bunkerTxt"></span></button>
-    <button class="btn ib" id="btnBase"><i data-ic="hq"></i>Firebase<span class="key">H</span></button>
+    <button class="btn ib" id="btnBase"><i data-ic="hq"></i>Post<span class="key">H</span></button>
   </div>
   <div class="row3">
-    <button class="btn ib" id="btnDrone" title="Needs an Air Pad"><i data-ic="airpad"></i>Drones<span class="key">Z</span><span class="cost">100</span></button>
-    <button class="btn ib" id="btnTank" title="Needs a Vehicle Bay"><i data-ic="vehbay"></i>Tanks<span class="key">V</span><span class="cost">200</span></button>
+    <button class="btn ib" id="btnDrone" title="Needs a Drone Bay"><i data-ic="airpad"></i>Drones<span class="key">Z</span><span class="cost">100</span></button>
+    <button class="btn ib" id="btnTank" title="Needs a Motor Pool"><i data-ic="vehbay"></i>Vans<span class="key">V</span><span class="cost">200</span></button>
   </div>
 </div>
 </div>
@@ -408,25 +408,25 @@ body.menu .tag-p{display:none!important}
 
 <div id="menu">
   <div id="menuMain">
-    <h1>HELLPODS</h1>
-    <div class="tag">ORBITAL DROP COMMAND</div>
+    <h1 class="nwt"><span class="t-w">NIGHT</span><span class="t-r">WATCH</span></h1>
+    <div class="tag"><span class="t-c">COMMAND</span> · KESTREL RIDGE · 0217 HRS</div>
     <div class="modes">
       <div class="mode panel" id="btnOnslaught">
         <h3>ONSLAUGHT</h3>
-        <p>Endless, ever-harder waves. Drop ODST squads anywhere, fortify the firebase, and see how long you can hold.</p>
+        <p>SENTINEL's night shift comes in waves. Drop fireteams anywhere, fortify the command post, and hold until sunrise. Or longer.</p>
         <span class="small" id="bestWave" style="color:var(--accent)"></span>
         <span class="btn primary go"><i data-ic="pod"></i>DEPLOY</span>
       </div>
       <div class="mode panel" id="skirmishCard">
         <h3>SKIRMISH</h3>
-        <p>Destroy the enemy base while it builds, expands, strikes behind your lines and counter-attacks.</p>
-        <div class="diff" id="facPick"><button class="btn active" data-f="brood">The Brood</button><button class="btn" data-f="ascendancy">Ascendancy</button></div>
+        <p>Take down a SENTINEL compound while it builds, expands, strikes behind your lines and counter-attacks.</p>
+        <div class="diff" id="facPick"><button class="btn active" data-f="brood">Garrison</button><button class="btn" data-f="ascendancy">Augments</button></div>
         <div class="diff" id="diffPick"><button class="btn" data-d="easy">Easy</button><button class="btn active" data-d="normal">Normal</button><button class="btn" data-d="hard">Hard</button></div>
         <span class="btn primary go" id="btnSkirmish"><i data-ic="lance"></i>ATTACK</span>
       </div>
       <div class="mode panel" id="specCard">
         <h3>SPEC OPS</h3>
-        <p>Six operators, one hellpod each. Sabotage a landed warship and get out before it blows.</p>
+        <p>Six operators, one drop pod each. Break into a SENTINEL data center, wire the archive server and get out in the van.</p>
         <span class="btn primary go" id="btnSpecOps"><i data-ic="odst"></i>BRIEFING</span>
       </div>
     </div>
@@ -447,13 +447,13 @@ body.menu .tag-p{display:none!important}
       </div>
     </div>
     <div class="help">
-      <b>Q</b> drop ODST squad (Shift: keep dropping)<br>
+      <b>Q</b> drop a fireteam (Shift: keep dropping)<br>
       <b>Drag</b> box select · <b>dbl-click</b> select type<br>
       <b>Right click</b> move / attack / garrison<br>
       <b>Drag a squad</b> to send it · <b>hold</b> selector ring<br>
-      <b>A</b> attack-move · <b>S</b> stop · <b>G</b> frags<br>
-      <b>R</b> reinforce · <b>E</b> orbital lance<br>
-      <b>B</b> bunker · <b>U</b> unload · <b>H</b> firebase · <b>Z</b> drones · <b>V</b> tanks<br>
+      <b>A</b> attack-move · <b>S</b> stop · <b>G</b> stickies<br>
+      <b>R</b> reinforce · <b>E</b> Overwatch strike<br>
+      <b>B</b> bunker · <b>U</b> unload · <b>H</b> command post · <b>Z</b> drones · <b>V</b> vans<br>
       <b>Ctrl+1-9</b> set group · <b>1-9</b> recall<br>
       <b>Arrows / edges / middle drag</b> pan · <b>wheel</b> zoom<br>
       <b>Touch:</b> tap · drag squads · hold to ring-select · pinch zoom · twist rotate · 2-finger drag tilt<br>
@@ -462,7 +462,7 @@ body.menu .tag-p{display:none!important}
     </div>
   </div>
   <div id="loadout" class="panel">
-    <div class="ptitle">ODST Squad Loadout</div>
+    <div class="ptitle">Staging area · fireteam</div>
     <div class="lrow"><span>Helmet</span><div class="sw" id="lo-helmet"></div></div>
     <div class="lrow"><span>Armor</span><div class="sw" id="lo-armor"></div><b class="lname" id="lo-armor-n"></b></div>
     <div class="lrow"><span>Visor</span><div class="sw" id="lo-visor"></div><b class="lname" id="lo-visor-n"></b></div>
@@ -471,10 +471,10 @@ body.menu .tag-p{display:none!important}
   </div>
   <div id="staging">
     <h1 style="font-size:min(52px,9vw)">SPEC OPS</h1>
-    <div class="tag">OPERATION · DEEP SPLINTER</div>
-    <p class="brief">You're boarding an Ascendancy warship. <b>Breach the hull with six hellpods</b>, one operator each, anywhere on deck except the shielded
-      reactor chamber. Work through its corridors and ducts, use the cargo as <b>cover</b>, and plant charges on the <b>reactor core</b>. Every warship is laid out differently: scans mark the reactor in orange on your tactical map.
-      Then you have <b>75 seconds</b> to reach the hangar bay.
+    <div class="tag">OPERATION · COLD ARCHIVE</div>
+    <p class="brief">SENTINEL's archive sits in a hardened data center. <b>Breach the roof with six drop pods</b>, one operator each, anywhere on the floor except the
+      server vault. Work through its corridors and cable runs, use the server racks as <b>cover</b>, and plant charges on the <b>archive server</b>. Every site is laid out differently: ISR marks the vault in orange on your tactical map.
+      Then you have <b>75 seconds</b> to reach the loading dock, where the van picks you up.
       Every operator carries a loaded magazine plus one in the chamber, three spares and a sidearm. Supply pods restock anyone who reaches them.</p>
     <div class="ptitle">Operator loadouts</div>
     <div id="soCards"></div>

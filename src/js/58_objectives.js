@@ -1,7 +1,7 @@
 // ---------- map objectives (Onslaught / Skirmish): caches that appear at random spots, held for a few seconds to claim ----------
 const OBJ_TYPES = {
   cache:  { name: 'Supply cache', col: 0xffc04a, css: '#ffc04a', desc: '+150 supply' },
-  beacon: { name: 'Pod beacon',   col: 0x46d3ff, css: '#46d3ff', desc: '+3 pod charges' },
+  beacon: { name: 'IR beacon',   col: 0x46d3ff, css: '#46d3ff', desc: '+3 pod charges' },
 };
 const OBJ = { list: [], t: 35, hold: 4, life: 150, max: 3 };
 function objectiveModel(type) {
@@ -28,7 +28,7 @@ function spawnObjective() {
     if (OBJ.list.some(o => dist2(x, z, o.x, o.z) < 120 * 120)) continue;
     const m = objectiveModel(type); m.position.set(x, heightAt(x, z), z); m.rotation.y = rand(0, 6.28); scene.add(m);
     OBJ.list.push({ type, x, z, model: m, hold: 0, life: OBJ.life, by: 0 });
-    radio(`Orbital scan: a ${OBJ_TYPES[type].name.toLowerCase()} (${OBJ_TYPES[type].desc}) went down out there. Hold a squad on it to claim it.`);
+    radio(`ISR sweep: a ${OBJ_TYPES[type].name.toLowerCase()} (${OBJ_TYPES[type].desc}) went down out there. Hold a squad on it to claim it.`);
     sfx('alert');
     return;
   }

@@ -55,75 +55,75 @@ const WEAPONS = {
 
 const UNITS = {
   odst: {
-    name: 'ODST Squad', short: 'ODST', team: TEAM_P, count: 6, hp: 150, speed: 3.4, armor: 'inf', rig: 'trooper',
+    name: 'NightWatch Fireteam', short: 'Fireteam', team: TEAM_P, count: 6, hp: 150, speed: 3.4, armor: 'inf', rig: 'trooper',
     spacing: 1.5, cost: 0, pop: 1, vision: 28, regen: true,          // free: limited only by pod charges and population
     loadout: [['shotgun'], ['rifle'], ['rifle'], ['smg'], ['rifle'], ['shotgun']],
   },
   // Air Pad: an orbital drone hive lands and releases a swarm of attack drones (air beats armor)
   drone: {
-    name: 'Drone Swarm', short: 'Drones', team: TEAM_P, count: 6, hp: 60, speed: 8.5, armor: 'air', air: true, alt: 8, rig: 'drone',
+    name: 'Hex Drone Swarm', short: 'Hex drones', team: TEAM_P, count: 6, hp: 60, speed: 8.5, armor: 'air', air: true, alt: 8, rig: 'drone',
     spacing: 2.2, cost: 100, pop: 1, vision: 30, regen: true, loadout: Array(6).fill(['droneGun']),
   },
   // Vehicle Bay: hover tanks dropped from orbit on re-entry burn (armor beats infantry)
   hovertank: {
-    name: 'Hover Tanks', short: 'Tanks', team: TEAM_P, count: 2, hp: 620, speed: 4.6, armor: 'light', rig: 'tank',
+    name: 'Blackout Vans', short: 'Vans', team: TEAM_P, count: 2, hp: 620, speed: 4.6, armor: 'light', rig: 'tank',
     spacing: 4.5, cost: 200, pop: 2, vision: 30, regen: true, loadout: Array(2).fill(['tankCannon']),
   },
   // alien answers to the drone hive: small fast fliers that arrive the way their race does
   gnats: {
-    name: 'Gnat Swarm', short: 'Gnats', team: TEAM_E, count: 6, hp: 55, speed: 8, armor: 'air', air: true, alt: 7, rig: 'wing', scale: 0.42,
+    name: 'Patrol Drones', short: 'Patrol drones', team: TEAM_E, count: 6, hp: 55, speed: 8, armor: 'air', air: true, alt: 7, rig: 'sdrone', scale: 1.1,
     spacing: 2.2, vision: 28, loadout: Array(6).fill(['gnatSpit']), regen: true, bounty: 10, faction: 'brood',
   },
   shards: {
-    name: 'Shard Drones', short: 'Shards', team: TEAM_E, count: 6, hp: 55, speed: 8.5, armor: 'air', air: true, alt: 8, rig: 'seraph', scale: 0.4,
+    name: 'Hunter Drones', short: 'Hunters', team: TEAM_E, count: 6, hp: 55, speed: 8.5, armor: 'air', air: true, alt: 8, rig: 'sdrone', scale: 1.1,
     spacing: 2.2, vision: 28, loadout: Array(6).fill(['shardBolt']), regen: true, bounty: 10, faction: 'ascendancy',
   },
   skitter: {
-    name: 'Skitter Brood', short: 'Brood', team: TEAM_E, count: 8, hp: 85, speed: 5.0, armor: 'inf', rig: 'skitter',
-    spacing: 1.3, vision: 26, loadout: Array(8).fill(['claw']), melee: true, regen: true, bounty: 8, scale: 1.1, faction: 'brood',
+    name: 'Berserker Pack', short: 'Berserkers', team: TEAM_E, count: 8, hp: 85, speed: 5.0, armor: 'inf', rig: 'skitter',
+    spacing: 1.3, vision: 26, loadout: Array(8).fill(['claw']), melee: true, regen: true, bounty: 8, scale: 0.8, faction: 'brood',
   },
   spitter: {
-    name: 'Spitter Pack', short: 'Spitter', team: TEAM_E, count: 5, hp: 72, speed: 3.3, armor: 'inf', rig: 'hydra',
+    name: 'Bulwark Line', short: 'Bulwarks', team: TEAM_E, count: 5, hp: 72, speed: 3.3, armor: 'inf', rig: 'hydra',
     spacing: 1.6, vision: 26, loadout: Array(5).fill(['acid']), regen: true, bounty: 9, faction: 'brood',
   },
   thrall: {
     // grunt-style: short, cheap, numerous, plasma pistols, sticky plasma grenades, panics when the squad is gutted
-    name: 'Thrall Pack', short: 'Thrall', team: TEAM_E, count: 6, hp: 85, speed: 3.0, armor: 'inf', rig: 'thrall', scale: 0.78,
+    name: 'Officer Pack', short: 'Officers', team: TEAM_E, count: 6, hp: 85, speed: 3.0, armor: 'inf', rig: 'thrall', scale: 1.0,
     spacing: 1.3, vision: 24, loadout: Array(6).fill(['plasma']), regen: true, bounty: 8, grenade: true, panics: true, faction: 'ascendancy',
   },
   // bio heavy: armored beetle-beasts that spit acid globs
   carapace: {
-    name: 'Carapace Trio', short: 'Carapace', team: TEAM_E, count: 3, hp: 700, speed: 2.5, armor: 'light', rig: 'beast',
+    name: 'Titan Trio', short: 'Titans', team: TEAM_E, count: 3, hp: 700, speed: 2.5, armor: 'light', rig: 'beast',
     spacing: 3.4, vision: 26, loadout: Array(3).fill(['cannon']), regen: true, bounty: 25, faction: 'brood',
   },
   // tech heavy: shielded walkers with energy cannons (hunter-style)
   warden: {
-    name: 'Warden Trio', short: 'Warden', team: TEAM_E, count: 3, hp: 720, speed: 2.4, armor: 'light', rig: 'warden',
+    name: 'Juggernaut Trio', short: 'Juggernauts', team: TEAM_E, count: 3, hp: 720, speed: 2.4, armor: 'light', rig: 'warden',
     spacing: 3.2, vision: 26, loadout: Array(3).fill(['wardenBeam']), regen: true, bounty: 25, faction: 'ascendancy',
   },
   wraith: {
-    name: 'Wraithwing Flight', short: 'Wing', team: TEAM_E, count: 3, hp: 300, speed: 6.2, armor: 'air', air: true, alt: 11, rig: 'wing',
+    name: 'Spotlight Helis', short: 'Helis', team: TEAM_E, count: 3, hp: 300, speed: 6.2, armor: 'air', air: true, alt: 11, rig: 'wing',
     spacing: 4, vision: 30, loadout: Array(3).fill(['strafe']), regen: true, bounty: 20, faction: 'brood',
   },
   seraph: {
-    name: 'Seraph Wing', short: 'Seraph', team: TEAM_E, count: 2, hp: 420, speed: 6.6, armor: 'air', air: true, alt: 12, rig: 'seraph',
+    name: 'Strike UAVs', short: 'UAVs', team: TEAM_E, count: 2, hp: 420, speed: 6.6, armor: 'air', air: true, alt: 12, rig: 'seraph',
     spacing: 5, vision: 30, loadout: Array(2).fill(['seraphBolt']), regen: true, bounty: 20, faction: 'ascendancy',
   },
 };
 
 // firebase
 const TIERS = [
-  { name: 'Firebase', slots: 3, hp: 6000 },
-  { name: 'Station', slots: 5, hp: 8000, cost: 450, time: 40, tech: 1 },
-  { name: 'Citadel', slots: 7, hp: 11000, cost: 900, time: 60, tech: 2 },
+  { name: 'Command Post', slots: 3, hp: 6000 },
+  { name: 'Relay Station', slots: 5, hp: 8000, cost: 450, time: 40, tech: 1 },
+  { name: 'Black Site', slots: 7, hp: 11000, cost: 900, time: 60, tech: 2 },
 ];
 const MODULES = {
   depot:   { name: 'Supply Depot', cost: 150, time: 22, desc: '+3 supply/sec income.' },
-  dropbay: { name: 'Drop Bay', cost: 200, time: 26, max: 2, desc: 'ODST kit research. Each bay speeds pod reload 15%.' },
-  reactor: { name: 'Reactor', cost: 250, time: 30, max: 3, desc: '+1 tech level. Unlocks tiers and advanced research.' },
+  dropbay: { name: 'Staging Area', cost: 200, time: 26, max: 2, desc: 'Fireteam kit research. Each one speeds pod reload 15%.' },
+  reactor: { name: 'Uplink Array', cost: 250, time: 30, max: 3, desc: '+1 tech level (ISR bandwidth). Unlocks tiers and advanced research.' },
   armory:  { name: 'Armory', cost: 200, time: 24, max: 1, desc: 'Logistics (population) and global weapon upgrades.' },
-  airpad:  { name: 'Air Pad', cost: 300, time: 30, max: 1, desc: 'Drone hive drops [Z]: 100 supply, a swarm of 6 attack drones. Air beats armor.' },
-  vehbay:  { name: 'Vehicle Bay', cost: 300, time: 30, max: 1, desc: 'Hover tank drops [V]: 200 supply, 2 tanks. Armor beats infantry.' },
+  airpad:  { name: 'Drone Bay', cost: 300, time: 30, max: 1, desc: 'Drone crate drops [Z]: 100 supply, a swarm of 6 hex attack drones. Air beats armor.' },
+  vehbay:  { name: 'Motor Pool', cost: 300, time: 30, max: 1, desc: 'Van drops [V]: 200 supply, 2 armoured Blackout vans. Armor beats infantry.' },
 };
 const TURRETS = {
   sentry:   { name: 'Sentry MG', cost: 150, time: 18, hp: 1100, weapon: 'sentry', prefer: 'inf', desc: 'Anti-infantry first; also fires on armor and air.' },
@@ -131,23 +131,23 @@ const TURRETS = {
   skyguard: { name: 'Skyguard SAM', cost: 200, time: 22, hp: 1000, weapon: 'skyguard', prefer: 'air', desc: 'Anti-air only.' },
 };
 const RESEARCH = {
-  frag:      { at: 'dropbay', name: 'Frag Volley', cost: 100, time: 18, tech: 0, desc: 'ODST ability [G]: every trooper lobs a grenade.' },
-  rocketKit: { at: 'dropbay', name: 'Breacher Rockets', cost: 250, time: 30, tech: 1, desc: 'One rifleman per squad carries an anti-armor launcher.' },
-  sniperKit: { at: 'dropbay', name: 'Marksman Kit', cost: 250, time: 30, tech: 1, desc: 'One trooper per squad carries a long-range sniper rifle (sidearm up close).' },
-  aaKit:     { at: 'dropbay', name: 'Stinger Kit', cost: 250, time: 30, tech: 1, desc: 'One rifleman per squad carries homing AA missiles.' },
+  frag:      { at: 'dropbay', name: 'Sticky Volley', cost: 100, time: 18, tech: 0, desc: 'Fireteam ability [G]: every operator throws a sticky grenade.' },
+  rocketKit: { at: 'dropbay', name: 'Breacher Rockets', cost: 250, time: 30, tech: 1, desc: 'One operator per team carries an anti-armor launcher.' },
+  sniperKit: { at: 'dropbay', name: 'KR-50 Marksman', cost: 250, time: 30, tech: 1, desc: 'One operator per team carries the suppressed KR-50 Nightjar (P-9 sidearm up close).' },
+  aaKit:     { at: 'dropbay', name: 'Stinger Kit', cost: 250, time: 30, tech: 1, desc: 'One operator per team carries homing AA missiles.' },
   rapid:     { at: 'dropbay', name: 'Rapid Racks', cost: 200, time: 25, tech: 1, desc: 'Pod reload time -30%.' },
-  plating:   { at: 'dropbay', name: 'Ablative Plating', cost: 300, time: 35, tech: 2, desc: 'ODST health +25%.' },
+  plating:   { at: 'dropbay', name: 'Level IV Plates', cost: 300, time: 35, tech: 2, desc: 'Operator health +25%.' },
   log1:      { at: 'armory', name: 'Logistics I', cost: 150, time: 20, tech: 0, desc: 'Population cap +5.' },
   log2:      { at: 'armory', name: 'Logistics II', cost: 250, time: 30, tech: 1, req: 'log1', desc: 'Population cap +5.' },
   log3:      { at: 'armory', name: 'Logistics III', cost: 350, time: 40, tech: 2, req: 'log2', desc: 'Population cap +5.' },
   rounds:    { at: 'armory', name: 'AP Rounds', cost: 300, time: 30, tech: 1, desc: 'Rifle / SMG / shotgun damage +20%.' },
   overclock: { at: 'armory', name: 'Turret Overclock', cost: 250, time: 30, tech: 1, desc: 'Turret damage +30%.' },
-  bunkers:   { at: 'armory', name: 'Fortified Positions', cost: 200, time: 25, tech: 0, desc: 'Unlocks orbital bunker drops [B]. Squads garrison for range, firepower & cover.' },
+  bunkers:   { at: 'armory', name: 'Fortified Positions', cost: 200, time: 25, tech: 0, desc: 'Unlocks bunker drops [B]. Teams garrison for range, firepower & cover.' },
   bunkerUp:  { at: 'armory', name: 'Hardened Bunkers', cost: 250, time: 30, tech: 1, req: 'bunkers', desc: 'Bunkers +50% health, +1 squad capacity.' },
   heavyDepot:{ at: 'depot', name: 'Heavy Supply', cost: 200, time: 30, tech: 1, desc: 'All depots +50% income.' },
 };
 
-// ---------- ODST squad customization (chosen on the menu, saved locally) ----------
+// ---------- fireteam markings (chosen on the menu, saved locally) ----------
 const CUSTOM_OPTS = {
   helmet: [['odst', 'Drop helmet'], ['spartan', 'Cap visor']],
   armor: [['charcoal', 'Charcoal', 0x3c434c, 0x56606b], ['navy', 'Navy', 0x2a3548, 0x3a4862], ['olive', 'Olive', 0x464d34, 0x5c6544],
@@ -178,37 +178,37 @@ if (BOOT && BOOT.mode === 'skirmish') {
 // two alien factions, each with its own base, units and way of arriving on the battlefield
 const FACTIONS = {
   brood: {
-    name: 'The Brood', short: 'Brood', arrive: 'burrow',
-    core: { name: 'Hive Core', hp: 12000, radius: 15 },
+    name: 'SENTINEL Garrison', short: 'Garrison', arrive: 'burrow',
+    core: { name: 'SENTINEL Core', hp: 12000, radius: 15 },
     modules: {
-      well:  { name: 'Nectar Well', hp: 1800, cost: 150, time: 18 },      // income
-      brood: { name: 'Brood Chamber', hp: 2200, cost: 150, time: 20 },    // skitter broods + spitter packs
-      forge: { name: 'Carapace Den', hp: 2400, cost: 260, time: 26 },     // carapace trios
-      spire: { name: 'Wing Spire', hp: 2000, cost: 260, time: 26 },       // wraithwing flights
+      well:  { name: 'Power Substation', hp: 1800, cost: 150, time: 18 },      // income
+      brood: { name: 'Barracks', hp: 2200, cost: 150, time: 20 },    // skitter broods + spitter packs
+      forge: { name: 'Titan Armory', hp: 2400, cost: 260, time: 26 },     // carapace trios
+      spire: { name: 'Helipad', hp: 2000, cost: 260, time: 26 },       // wraithwing flights
     },
     towers: {
-      spitter: { name: 'Spine Spitter', hp: 1500, cost: 150, time: 16, weapon: 'spine' },
-      flak:    { name: 'Spore Flak', hp: 1300, cost: 150, time: 16, weapon: 'sporeflak' },
+      spitter: { name: 'Watchtower', hp: 1500, cost: 150, time: 16, weapon: 'spine' },
+      flak:    { name: 'Flak Nest', hp: 1300, cost: 150, time: 16, weapon: 'sporeflak' },
     },
     units: { skitter: ['brood', 60], spitter: ['brood', 70], carapace: ['forge', 170], wraith: ['spire', 150], gnats: ['spire', 100] },
-    harass: ['skitter', 'spitter'], swarm: 'gnats', swarmName: 'spore nest',
+    harass: ['skitter', 'spitter'], swarm: 'gnats', swarmName: 'drone launcher',
     plan: ['well', 'brood', 'spitter', 'flak', 'well', 'spitter', 'forge', 'well', 'flak', 'spire', 'spitter', 'spitter'],
   },
   ascendancy: {
-    name: 'The Ascendancy', short: 'Ascendancy', arrive: 'warp',
-    core: { name: 'Sanctum', hp: 12000, radius: 15 },
+    name: 'SENTINEL Augments', short: 'Augments', arrive: 'warp',
+    core: { name: 'Augment Core', hp: 12000, radius: 15 },
     modules: {
-      well:  { name: 'Conduit Pylon', hp: 1800, cost: 150, time: 18 },
-      brood: { name: 'Warp Gate', hp: 2200, cost: 150, time: 20 },        // thrall packs
-      forge: { name: 'Warden Forge', hp: 2400, cost: 260, time: 26 },     // warden trios
-      spire: { name: 'Skyspire', hp: 2000, cost: 260, time: 26 },         // seraph wings
+      well:  { name: 'Server Farm', hp: 1800, cost: 150, time: 18 },
+      brood: { name: 'Hard-light Gate', hp: 2200, cost: 150, time: 20 },        // thrall packs
+      forge: { name: 'Juggernaut Forge', hp: 2400, cost: 260, time: 26 },     // warden trios
+      spire: { name: 'UAV Hangar', hp: 2000, cost: 260, time: 26 },         // seraph wings
     },
     towers: {
-      spitter: { name: 'Arc Lance', hp: 1500, cost: 150, time: 16, weapon: 'arcLance' },
-      flak:    { name: 'Shard Battery', hp: 1300, cost: 150, time: 16, weapon: 'shardAA' },
+      spitter: { name: 'Beam Tower', hp: 1500, cost: 150, time: 16, weapon: 'arcLance' },
+      flak:    { name: 'Interceptor Battery', hp: 1300, cost: 150, time: 16, weapon: 'shardAA' },
     },
     units: { thrall: ['brood', 70], warden: ['forge', 175], seraph: ['spire', 160], shards: ['spire', 100] },
-    harass: ['thrall'], swarm: 'shards', swarmName: 'warp beacon',
+    harass: ['thrall'], swarm: 'shards', swarmName: 'hard-light beacon',
     plan: ['well', 'brood', 'spitter', 'flak', 'well', 'spitter', 'forge', 'well', 'flak', 'spire', 'spitter', 'spitter'],
   },
 };

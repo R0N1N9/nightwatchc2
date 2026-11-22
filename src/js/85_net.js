@@ -32,7 +32,7 @@ function runAct(type, p, owner) {
       case 'vdrop': tryVehicleDrop(p.kind, p.x, p.z); break;
       case 'lance': fireLance(p.x, p.z); break;
       case 'frag': { let any = false; for (const s of list) any = fragVolley(s, p.x, p.z) || any; if (!any) say('Target out of range or volley on cooldown.', true); else radio('Frag out!'); break; }
-      case 'reinforce': { let n = 0; for (const s of list) n += reinforce(s); if (n) radio(`Reinforcement pods inbound: ${n} trooper${n > 1 ? 's' : ''}.`); else say('Nothing to reinforce (squads full or on cooldown).', true); break; }
+      case 'reinforce': { let n = 0; for (const s of list) n += reinforce(s); if (n) radio(`Medevac inbound: ${n} replacement operator${n > 1 ? 's' : ''}.`); else say('Nothing to reinforce (squads full or on cooldown).', true); break; }
       case 'bunker': deployBunker(p.x, p.z); break;
       case 'enter': { const b = findById(p.b); if (b) orderEnter(list, b); break; }
       case 'unload': { const b = findById(p.b); if (b) unloadBunker(b); break; }
@@ -344,7 +344,7 @@ function killFx(s, m) {
   const c = s.team === TEAM_E ? (s.def.rig === 'thrall' ? COL.plasma : COL.blood) : COL.smokeD;
   for (let i = 0; i < 6; i++) SMOKE.spawn(m.x, y, m.z, rand(-1.5, 1.5), rand(0.5, 2.5), rand(-1.5, 1.5), 0.6, 0.3, 0.8, c, COL.smoke, 0.7, 4, 1);
   if (s.def.rig === 'warden') explosion(m.x, m.y + 1.5, m.z, 2.5, 'plasma');
-  if (s.def.rig === 'beast') explosion(m.x, m.y + 1.2, m.z, 2.5, 'bio');
+  if (s.def.rig === 'beast') explosion(m.x, m.y + 1.2, m.z, 2.5, 'fire');
 }
 function guestEvent(e) {
   switch (e[0]) {

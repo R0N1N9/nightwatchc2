@@ -365,7 +365,7 @@ function updateHive(dt) {
       s.tx = lerp(HIVE_POS.x, BASE.x, 0.5) + flank + rand(-15, 15); s.tz = lerp(HIVE_POS.z, BASE.z, 0.5) + rand(-15, 15);
       s.path = [{ x: BASE.x + rand(-12, 12), z: BASE.z + rand(-12, 12) }];
     }
-    banner(`${FAC.short.toUpperCase()} ASSAULT INBOUND`, `${army.length} enemy squads moving on the firebase`, 4);
+    banner(`${FAC.short.toUpperCase()} ASSAULT INBOUND`, `${army.length} enemy squads moving on the command post`, 4);
     radio(`Long-range scans: ${FAC.name} is sending ${army.length} squads at us!`, true);
     sfx('alert');
   }
@@ -382,7 +382,7 @@ function updateHive(dt) {
       const a = rand(0, Math.PI * 2), x = t.x + Math.sin(a) * rand(14, 22), z = t.z + Math.cos(a) * rand(14, 22);
       telegraphArrival(def, x, z, useThrall ? 'warp' : 'burrow', 4);
       later(0.7, () => telegraphArrival(def, x + rand(-8, 8), z + rand(-8, 8), useThrall ? 'warp' : 'burrow', 4));
-      radio(useThrall ? 'Phase signatures near our troops — the Ascendancy is teleporting in!' : 'Seismic contacts under our squads — the Brood is digging up!', true);
+      radio(useThrall ? 'Hard-light signatures near our teams. Augments phasing in!' : 'Garrison breaching from the service tunnels under our teams!', true);
       sfx('alert');
     }
     // their answer to drone hives: once they have a spire, a swarm can erupt from a spore nest / warp beacon (100, like ours)
@@ -392,7 +392,7 @@ function updateHive(dt) {
       const t = targets[Math.floor(rand(0, targets.length))];
       const a = rand(0, Math.PI * 2), x = t.x + Math.sin(a) * rand(20, 28), z = t.z + Math.cos(a) * rand(20, 28);
       telegraphArrival(sw, x, z, useThrall ? 'warp' : 'burrow', 4);
-      later(2, () => radio(useThrall ? 'Warp beacon spotted: Shard Drones incoming!' : 'A spore nest is breaking the surface: Gnat Swarm incoming!', true));
+      later(2, () => radio(useThrall ? 'Hard-light beacon spotted: Hunter Drones incoming!' : 'Drone launcher deployed: Patrol Drones incoming!', true));
     }
   }
 }
