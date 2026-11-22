@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Hellpods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Chakra+Petch:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0: rgba(9,12,15,.94);
+  --bg1: rgba(19,24,29,.92);
+  --bg2: rgba(30,37,44,.95);
+  --line: rgba(150,172,188,.16);
+  --line2: rgba(150,172,188,.28);
+  --text: #d6dee4;
+  --dim: #7e8c96;
+  --dim2: #56626b;
+  --accent: #e9a23b;
+  --accent-d: rgba(233,162,59,.18);
+  --accent2: #45c6ec;
+  --good: #79d97a;
+  --bad: #ff5b4b;
+  --enemy: #c06bff;
+  --cut: 10px;
+  --font: "Rajdhani", "Chakra Petch", system-ui, sans-serif;
+  --body: "Chakra Petch", "Rajdhani", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#07090b;color:var(--text);font-family:var(--body);
+  user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas#overlay{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hud{position:fixed;pointer-events:auto}
+
+/* ---------- panels: angular cut corners, layered gradient, accent rail ---------- */
+.panel{position:fixed;background:
+    linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 40%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px),
+    var(--bg0);
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+  border:1px solid var(--line)}
+.panel::before{content:"";position:absolute;left:var(--cut);top:0;width:42px;height:2px;background:var(--accent);opacity:.9}
+.panel::after{content:"";position:absolute;right:0;bottom:0;width:calc(var(--cut)*1.42);height:1px;background:var(--line2);transform-origin:right;transform:rotate(-45deg) translate(1px,0)}
+.ptitle{font-family:var(--font);font-weight:700;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:8px}
+.ptitle::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+.small{font-size:11px;color:var(--dim);letter-spacing:.03em}
+
+/* ---------- top bar ---------- */
+#top{top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;padding:0;white-space:nowrap;--cut:8px}
+#top .seg{display:flex;align-items:center;gap:8px;padding:7px 16px;border-right:1px solid var(--line)}
+#top .seg:last-child{border-right:none}
+#top .seg svg{color:var(--accent);width:17px;height:17px}
+#top .v{font-family:var(--font);font-weight:700;font-size:19px;font-variant-numeric:tabular-nums;line-height:1}
+#top .l{font-family:var(--font);font-weight:600;font-size:10px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;line-height:1;margin-bottom:2px}
+#top .stack{display:flex;flex-direction:column}
+#top .sub{font-size:11px;color:var(--good);font-variant-numeric:tabular-nums}
+#hqbarWrap{width:96px;height:6px;background:rgba(255,255,255,.07);margin-top:4px;position:relative}
+#hqbar{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#4fb96a,#8fe27a);width:100%;transition:width .3s}
+#waveBox .v{color:var(--accent)}
+#waveT{color:var(--dim)!important}
+
+/* ---------- buttons ---------- */
+.btn{--c:6px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;
+  background:linear-gradient(180deg,#26303a,#171d23);color:var(--text);font-family:var(--font);font-weight:600;font-size:14px;letter-spacing:.06em;
+  padding:8px 12px;cursor:pointer;position:relative;
+  clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
+  box-shadow:inset 0 0 0 1px var(--line2), inset 0 1px 0 rgba(255,255,255,.06);transition:box-shadow .12s, background .12s, color .12s}
+.btn:hover{box-shadow:inset 0 0 0 1px rgba(233,162,59,.75), inset 0 0 18px rgba(233,162,59,.12)}
+.btn:active{transform:translateY(1px)}
+.btn.dis,.btn:disabled{opacity:.38;cursor:not-allowed;filter:saturate(.3)}
+.btn.warn{box-shadow:inset 0 0 0 1px rgba(255,90,74,.45)}
+.btn.warn b{color:#ffab9e}
+.btn.warn.armed{background:rgba(255,90,74,.28);box-shadow:inset 0 0 0 1px #ff5a4a}
+.btn.active{box-shadow:inset 0 0 0 1px var(--accent), inset 0 0 22px rgba(233,162,59,.25);color:#fff}
+.btn .key{position:absolute;top:3px;right:5px;font-family:var(--body);font-size:9px;font-weight:600;color:var(--dim);border:1px solid var(--line2);padding:0 3px;line-height:12px;border-radius:2px}
+.btn .cost{color:var(--accent);font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:2px}
+.btn .cost svg{width:11px;height:11px}
+.btn.primary{background:linear-gradient(180deg,#9a6420,#5e3a10);box-shadow:inset 0 0 0 1px rgba(255,200,120,.55), inset 0 1px 0 rgba(255,230,180,.35), 0 0 24px rgba(233,162,59,.15);color:#fff3df}
+.btn.primary:hover{background:linear-gradient(180deg,#b5772a,#6c4414)}
+.btn.primary .key{color:#ffdca8;border-color:rgba(255,220,168,.4)}
+/* icon buttons with cooldown sweep */
+.ib{flex-direction:column;gap:3px;width:70px;height:58px;padding:6px 4px 5px;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.ib svg{width:22px;height:22px;color:var(--accent)}
+.ib .cd{position:absolute;inset:0;pointer-events:none;background:conic-gradient(rgba(0,0,0,.62) calc(var(--cd,0)*360deg), transparent 0)}
+.ib .cdt{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:10px;color:#fff;font-weight:700}
+.ib .cost{position:absolute;bottom:2px;right:4px;font-size:10px}
+
+/* ---------- minimap ---------- */
+#minimapWrap{left:10px;bottom:10px;padding:8px 8px 8px}
+#minimapWrap .ptitle{margin:0 0 6px}
+#minimap{display:block;width:206px;height:206px;cursor:pointer;outline:1px solid var(--line)}
+
+/* ---------- command panel ---------- */
+#cmd{left:240px;right:304px;bottom:10px;height:172px;padding:10px 12px;display:flex;gap:14px;overflow:hidden}
+#cmd .hint{color:var(--dim);font-size:13px;line-height:1.65;max-width:720px}
+#cmd .hint b{color:var(--text);font-family:var(--font);font-weight:700;letter-spacing:.04em}
+#cmd .hint .tri{display:inline-flex;gap:14px;margin-top:4px;font-family:var(--font);font-weight:600;letter-spacing:.06em;color:var(--text)}
+#cmd .hint .tri span{color:var(--accent)}
+.col{display:flex;flex-direction:column;gap:7px;min-width:0}
+.row{display:flex;gap:6px;align-items:center}
+.cards{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;flex:1;overflow:auto;touch-action:pan-y}
+.card{--c:5px;width:70px;padding:5px 5px 4px;background:linear-gradient(180deg,#232b33,#161b20);cursor:pointer;position:relative;
+  clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));box-shadow:inset 0 0 0 1px var(--line2)}
+.card:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.card .top{display:flex;align-items:center;gap:4px;font-family:var(--font);font-weight:700;font-size:12px;letter-spacing:.06em;color:var(--text);margin-bottom:4px}
+.card .top svg{width:14px;height:14px;color:var(--accent2)}
+.card .rk{color:var(--accent);font-size:9px;margin-left:auto}
+.pips{display:flex;gap:2px}
+.pips i{flex:1;height:5px;background:#3a2626}
+.pips i.f{background:var(--good)}
+.pips i.h{background:linear-gradient(90deg,var(--good) var(--p),#3a2626 var(--p))}
+.abil{display:grid;grid-template-columns:repeat(4,70px);gap:5px;align-content:start}
+.slots{display:grid;grid-template-columns:repeat(6,54px);gap:5px;align-content:start}
+.slot{--c:6px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-family:var(--font);font-weight:600;font-size:10px;letter-spacing:.05em;cursor:pointer;text-align:center;line-height:1.1;position:relative;overflow:hidden;color:var(--dim);
+  background:rgba(255,255,255,.02);clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));
+  box-shadow:inset 0 0 0 1px var(--line)}
+.slot svg{width:18px;height:18px}
+.slot.built{background:linear-gradient(180deg,#26303a,#171d23);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.slot.built svg{color:var(--accent)}
+.slot.locked{opacity:.3;cursor:not-allowed}
+.slot.sel{box-shadow:inset 0 0 0 1px var(--accent), inset 0 0 16px rgba(233,162,59,.2)}
+.slot .prog{position:absolute;left:0;bottom:0;height:3px;background:var(--accent2);box-shadow:0 0 8px var(--accent2)}
+.opts{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;flex:1;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.opts .btn{flex-direction:column;align-items:flex-start;width:168px;min-height:50px;text-align:left;padding:7px 10px;gap:3px}
+.opts .btn b{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;width:100%}
+.opts .btn b .cost{margin-left:auto}
+.opts .btn .d{font-family:var(--body);font-weight:400;font-size:10.5px;color:var(--dim);line-height:1.3;letter-spacing:0}
+.opts .btn.done{box-shadow:inset 0 0 0 1px rgba(121,217,122,.5)}
+.opts .ptitle{width:100%}
+
+/* ---------- drop bay ---------- */
+#drop{right:10px;bottom:10px;width:284px;padding:10px 12px 12px}
+#drop .hdr{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:6px}
+#chargeTxt{font-family:var(--font);font-weight:700;font-size:22px;line-height:1;color:var(--accent)}
+#chargeTxt small{font-size:13px;color:var(--dim)}
+.pods{display:flex;gap:3px;margin:2px 0 7px}
+.pod{flex:1;height:24px;color:#2c353e;display:flex;justify-content:center}
+.pod svg{width:100%;height:100%;stroke:none;fill:currentColor}
+.pod.on{color:var(--accent);filter:drop-shadow(0 0 4px rgba(233,162,59,.55))}
+.bar{height:4px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#2a8fb5,var(--accent2));width:0;box-shadow:0 0 8px var(--accent2)}
+#reloadTxt{margin:4px 0 9px;font-size:11px;color:var(--dim)}
+#btnDrop{width:100%;padding:12px 10px;font-size:17px;letter-spacing:.14em}
+#btnDrop svg{width:20px;height:20px}
+#drop .row3{display:flex;gap:5px;margin-top:7px}
+#drop .row3 .ib{flex:1;width:auto}
+
+/* ---------- banner / radio / misc ---------- */
+#banner{top:64px;left:50%;transform:translateX(-50%);display:none;pointer-events:none;text-align:center;padding:10px 0;background:none;border:none;clip-path:none}
+#banner .t{font-family:var(--font);font-weight:700;font-size:28px;letter-spacing:.32em;color:#f3e6d0;text-shadow:0 0 18px rgba(233,162,59,.45);
+  display:flex;align-items:center;gap:18px;white-space:nowrap}
+#banner .t::before,#banner .t::after{content:"";width:80px;height:1px;background:linear-gradient(90deg,transparent,var(--accent))}
+#banner .t::after{transform:scaleX(-1)}
+#banner .sub{font-size:12px;color:var(--dim);letter-spacing:.22em;text-transform:uppercase;margin-top:5px}
+#banner.show{animation:bIn .5s ease-out}
+@keyframes bIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+#radio{left:10px;bottom:250px;width:340px;pointer-events:none;display:flex;flex-direction:column;gap:3px}
+#radio div{background:linear-gradient(90deg,rgba(9,12,15,.85),rgba(9,12,15,.4));border-left:2px solid var(--accent2);padding:5px 9px;font-size:12px;line-height:1.35;animation:fade 7s forwards}
+#radio div.warn{border-color:var(--bad)}
+#radio div b{font-family:var(--font);color:var(--accent2);font-weight:700;letter-spacing:.12em;margin-right:7px;font-size:11px}
+#radio div.warn b{color:var(--bad)}
+#radio div em{font-style:normal;color:var(--dim2);font-size:10px;margin-right:6px;font-variant-numeric:tabular-nums}
+@keyframes fade{0%{opacity:0;transform:translateX(-8px)}5%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+#fps{position:fixed;top:12px;right:14px;font-size:10px;color:var(--dim2);pointer-events:none;letter-spacing:.1em}
+#modeTip{position:fixed;top:62px;left:50%;transform:translateX(-50%);font-family:var(--font);font-weight:600;font-size:14px;letter-spacing:.06em;color:var(--accent);
+  padding:6px 16px;display:none;cursor:pointer;z-index:2;--cut:6px}
+#touchbar{top:10px;left:10px;display:flex;gap:5px}
+#touchbar .btn{padding:7px 11px;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+#touchbar .btn svg{width:15px;height:15px;color:var(--accent)}
+
+/* ---------- menu ---------- */
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:flex-start;padding:0 7vw;z-index:10;
+  background:linear-gradient(90deg,rgba(5,7,9,.94) 0%,rgba(5,7,9,.75) 45%,rgba(5,7,9,.15) 100%), radial-gradient(ellipse at 70% 60%, transparent, rgba(0,0,0,.5))}
+#menuMain,#end{width:min(720px,92vw)}
+#menu{overflow-y:auto;align-items:flex-start}
+@media (orientation:landscape) and (max-width:1320px){ #menuMain{width:calc(93vw - 470px)} }
+#menuMain,#end,#staging{margin:auto 0;padding:3vh 0}
+#menu h1{margin:0;font-family:var(--font);font-weight:700;font-size:min(84px,13vw);letter-spacing:.2em;line-height:.95;color:#f1e8da;text-shadow:0 0 40px rgba(233,162,59,.25)}
+#menu .tag{font-family:var(--font);font-weight:600;color:var(--accent);letter-spacing:.42em;font-size:13px;margin:10px 0 26px;display:flex;align-items:center;gap:12px}
+#menu .tag::before{content:"";width:34px;height:2px;background:var(--accent)}
+.modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.mode{--cut:10px;position:relative;padding:16px 16px 14px;cursor:pointer;min-height:150px;display:flex;flex-direction:column;gap:6px;transition:transform .15s}
+.mode:hover{transform:translateY(-2px)}
+.mode h3{margin:0;font-family:var(--font);font-weight:700;font-size:22px;letter-spacing:.14em}
+.mode p{margin:0;font-size:12px;color:var(--dim);line-height:1.5;flex:1}
+.mode .go{align-self:flex-start}
+.mode .diff{display:flex;gap:4px}
+.mode .diff .btn{padding:4px 9px;font-size:11px;letter-spacing:.1em}
+.mode.locked{cursor:default;opacity:.5}
+.mode.locked:hover{transform:none}
+.mode .badge{position:absolute;top:12px;right:12px;font-family:var(--font);font-size:10px;letter-spacing:.18em;color:var(--dim);border:1px solid var(--line2);padding:1px 6px}
+.seg-ctl{display:flex;margin-top:18px;align-items:center;gap:10px;font-family:var(--font);font-weight:600;letter-spacing:.16em;font-size:11px;color:var(--dim);text-transform:uppercase}
+.seg-ctl .opts2{display:flex}
+.seg-ctl label{cursor:pointer}
+.seg-ctl input{display:none}
+.seg-ctl span{display:block;padding:6px 11px;border:1px solid var(--line2);margin-left:-1px;color:var(--dim);letter-spacing:.1em}
+.seg-ctl input:checked+span{background:var(--accent-d);color:var(--accent);border-color:rgba(233,162,59,.6);position:relative}
+.help{margin-top:18px;font-size:11.5px;color:var(--dim);line-height:1.75;columns:2;column-gap:22px}
+.help b{color:var(--text);font-family:var(--font);font-weight:700;letter-spacing:.05em}
+#end{display:none}
+#coop{position:relative;margin-top:14px;padding:11px 14px 12px;--cut:8px;display:flex;flex-direction:column;gap:8px}
+#coop .row{gap:8px;flex-wrap:wrap}
+#coopInput{font:700 16px var(--font);letter-spacing:.3em;text-transform:uppercase;width:120px;padding:7px 10px;background:#0d1114;color:var(--text);border:1px solid var(--line2);outline:none}
+#coopInput:focus{border-color:var(--accent)}
+#coopCodeWrap{display:none;align-items:center;gap:10px}
+#coopCode{font:700 26px var(--font);letter-spacing:.32em;color:var(--accent)}
+#coopStatus{font-size:12px;color:var(--dim)}
+#tbShare{display:none}
+body.coop #tbShare{display:inline-flex}
+#staging{display:none;width:min(760px,92vw)}
+#soCards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+.socard{position:relative;padding:10px 10px 9px;--cut:8px}
+#staging.two{width:min(1120px,96vw);max-height:96vh;overflow:auto}
+#staging.two #soCards{grid-template-columns:repeat(6,1fr);gap:6px}
+#staging.two .socard{padding:8px 7px}
+#staging.two .socard .sow .btn{padding:4px 5px;font-size:10px}
+.sohdr{grid-column:1/-1;font:700 12px var(--font);letter-spacing:.22em;margin-top:4px}
+.socard .sow{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0 5px}
+.socard .sow .btn{padding:4px 7px;font-size:11px;letter-spacing:.04em}
+.socard .sod{min-height:14px}
+#staging .brief{font-size:12.5px;color:var(--dim);line-height:1.6;max-width:640px;margin:0 0 6px}
+#staging .brief b{color:var(--text);font-family:var(--font);letter-spacing:.04em}
+#staging .row{gap:8px}
+#soHud{display:none}
+body.specops #soHud{display:block}
+body.specops #top,body.specops #drop,body.specops #cmd{display:none!important}
+#soObj{top:10px;left:50%;transform:translateX(-50%);padding:7px 18px;display:flex;align-items:center;gap:16px;white-space:nowrap;--cut:8px}
+#soObj .l{font-family:var(--font);font-weight:700;font-size:10px;letter-spacing:.22em;color:var(--accent)}
+#soObjT{font-family:var(--font);font-weight:600;font-size:16px;letter-spacing:.04em}
+#soTimer{font-family:var(--font);font-weight:700;font-size:22px;color:var(--bad);font-variant-numeric:tabular-nums}
+#soObj .cnt{font-size:11px;color:var(--dim);letter-spacing:.08em}
+#soObj .cnt b{color:var(--text);font-size:14px}
+#soRoster{left:240px;right:316px;bottom:10px;padding:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;--cut:8px}
+.opcard{--c:6px;padding:6px 8px 6px;background:linear-gradient(180deg,#232b33,#161b20);cursor:pointer;font-size:11px;
+  clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));box-shadow:inset 0 0 0 1px var(--line2)}
+.opcard.sel{box-shadow:inset 0 0 0 1px var(--good), inset 0 0 14px rgba(121,217,122,.18)}
+.opcard.arm{box-shadow:inset 0 0 0 1px var(--accent), inset 0 0 16px rgba(233,162,59,.25)}
+.opcard.dead{opacity:.55}
+.oph{font-family:var(--font);font-weight:700;font-size:13px;letter-spacing:.05em;display:flex;gap:6px;align-items:baseline}
+.oph b{color:var(--accent)}
+.opw{margin-left:auto;font-size:10px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.ophp{height:4px;background:#3a2626;margin:4px 0}
+.ophp i{display:block;height:100%;background:var(--good)}
+.opam{display:flex;gap:8px;align-items:baseline;font-family:var(--font);font-weight:700;font-size:15px;min-height:18px;font-variant-numeric:tabular-nums}
+.opam small{font-size:10px;color:var(--accent)}
+.opam .low{color:var(--bad)}
+.opam .mags{font-size:12px;color:var(--accent);letter-spacing:1px}
+.opam .mags em{font-style:normal;color:var(--dim2)}
+.opam .pist{font-size:9px;color:var(--bad);letter-spacing:.14em}
+.opst{font-size:10px;color:var(--dim);letter-spacing:.04em;min-height:12px}
+#soSide{right:10px;bottom:10px;width:296px;display:flex;flex-direction:column;gap:6px}
+#soFeed{position:relative;width:296px;height:222px;border:1px solid rgba(160,190,210,.35);box-shadow:0 0 0 1px rgba(0,0,0,.6);overflow:hidden;pointer-events:none}
+#soFeed canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:.07;mix-blend-mode:screen}
+#soFeed::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}
+#soFeed .rec{position:absolute;top:7px;left:9px;font:700 11px var(--font);letter-spacing:.14em;color:#fff;text-shadow:0 0 3px #000;display:flex;align-items:center;gap:6px}
+#soFeed .rec i{width:8px;height:8px;border-radius:50%;background:#ff3a2a;box-shadow:0 0 6px #ff3a2a;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+#soFeedClock{position:absolute;bottom:6px;right:9px;font:600 11px var(--body);color:#e8f0e8;text-shadow:0 0 3px #000;font-variant-numeric:tabular-nums}
+#soFeedName{position:absolute;bottom:6px;left:9px;font:700 11px var(--font);letter-spacing:.12em;color:#e8f0e8;text-shadow:0 0 3px #000}
+#soFeed.nosig{background:#0b0e10}
+#soFeed.nosig canvas{opacity:.5}
+#soBtns{display:flex;gap:5px;padding:7px;--cut:8px}
+#soBtns .btn{flex:1}
+@media (max-width:1250px){ #soRoster{left:188px;right:262px;grid-template-columns:repeat(2,1fr)} #soSide{width:244px} #soFeed{width:244px;height:183px} #soObjT{font-size:14px} }
+#loadout{position:absolute;right:4vw;bottom:5vh;width:min(400px,92vw);padding:14px 16px 12px}
+#loadout .lrow{display:flex;align-items:center;gap:10px;margin-top:9px}
+#loadout .lrow>span{width:66px;font-family:var(--font);font-weight:600;font-size:10px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;flex:none}
+#loadout .sw{display:flex;gap:6px;flex-wrap:wrap}
+#loadout .chip{width:24px;height:24px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+#loadout .chip.on{box-shadow:inset 0 0 0 2px var(--accent), 0 0 0 1px var(--accent)}
+#loadout .tbtn{padding:6px 10px;font-size:12px;letter-spacing:.08em}
+#loadout .lname{font-size:11px;color:var(--text);margin-left:auto;font-family:var(--font);font-weight:600;letter-spacing:.06em;min-width:60px;text-align:right}
+@media (max-height: 760px){ #loadout{bottom:2vh} }
+
+/* ---------- split screen (two players on one tablet) ---------- */
+.view{position:fixed;inset:0;pointer-events:none;transform:translateZ(0);z-index:3}
+.view>*{pointer-events:auto}
+#splitRow{display:none}
+body.touch #splitRow,body.allowSplit #splitRow{display:flex}
+#btnSplit.active{box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+#splitBar{display:none}
+body.split #splitBar{display:block;position:fixed;z-index:4;pointer-events:none;background:#07090b;box-shadow:0 0 0 1px rgba(233,162,59,.35)}
+body.split #splitBar{left:calc(50% - 2px);width:4px;top:0;bottom:0}
+@media (orientation:portrait){ body.split #splitBar{left:0;right:0;width:auto;top:calc(50% - 2px);bottom:auto;height:4px} }
+body.split .view .hud,body.split .view #modeTip{zoom:.7}
+body.split #fps{display:none}
+body.split .view .tag-p{display:block}
+.tag-p{display:none;position:fixed;top:10px;right:10px;font:700 12px var(--font);letter-spacing:.2em;padding:5px 10px;color:#120d08;background:var(--pc,#e9a23b);zoom:.85}
+body.split #banner .t{font-size:22px;letter-spacing:.22em}
+body.split #cmd.idle{display:none}
+body.split #radio{bottom:236px}
+body.split #soRoster{grid-template-columns:repeat(3,1fr)}
+body.staging2 #loadout{display:none}
+#quitBox{display:none;top:50%;left:50%;transform:translate(-50%,-50%);padding:16px 18px;flex-direction:column;gap:10px;width:270px;z-index:6;--cut:8px}
+#quitBox.show{display:flex}
+#quitBox .btn{justify-content:center;padding:11px;font-size:14px;letter-spacing:.12em}
+#hive{right:10px;width:284px;padding:10px 12px 12px;display:none}
+#hive .hdr{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:4px}
+#hiveCost{font-family:var(--font);font-weight:700;font-size:20px;line-height:1;color:#46d3ff}
+#hiveCost small{font-size:12px;color:var(--dim)}
+#btnHive{width:100%;padding:11px 10px;font-size:16px;letter-spacing:.14em;background:linear-gradient(180deg,#2a8fb5,#1d6b88)}
+#drop,#hive{touch-action:none;cursor:grab}
+@keyframes pressFlash{from{filter:brightness(1)}to{filter:brightness(1.7) saturate(1.3)}}
+.pressing,.btn.rapid{animation:pressFlash .32s ease-in-out infinite alternate}
+#dragGhost{position:fixed;z-index:30;pointer-events:none;display:none;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;
+  border:2px solid var(--accent);background:radial-gradient(circle,rgba(233,162,59,.55) 0 18%,rgba(233,162,59,.12) 19% 60%,transparent 61%);animation:ghostPulse .45s ease-in-out infinite alternate}
+#dragGhost.blue{border-color:#46d3ff;background:radial-gradient(circle,rgba(70,211,255,.55) 0 18%,rgba(70,211,255,.12) 19% 60%,transparent 61%)}
+@keyframes ghostPulse{from{transform:scale(.8);opacity:.6}to{transform:scale(1.15);opacity:1}}
+@media (max-width: 1250px){ #hive{width:244px;padding:9px 10px} }
+body.menu .hud{display:none!important}
+body.menu .tag-p{display:none!important}
+#end .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 22px}
+#end .stats div{padding:10px;border:1px solid var(--line);background:var(--bg0)}
+#end .stats b{display:block;font-family:var(--font);font-size:26px;color:var(--text)}
+#end .stats span{font-size:10px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+
+/* tablet / small laptop */
+@media (max-width: 1250px){
+  #minimap{width:158px;height:158px}
+  #cmd{left:188px;right:262px;padding:8px 10px;height:166px}
+  #drop{width:244px;padding:9px 10px}
+  #radio{bottom:198px;width:290px}
+  #top .seg{padding:6px 11px}
+  #top .v{font-size:17px}
+  #hqbarWrap{width:70px}
+  .abil{grid-template-columns:repeat(4,62px)}
+  .ib{width:62px}
+  .slots{grid-template-columns:repeat(6,48px)}
+  .opts .btn{width:146px}
+  #touchbar{top:62px}
+}
+@media (pointer: coarse){
+  .ib{height:60px}
+  .slot{height:54px}
+}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"./vendor/three.module.js",
+  "three/addons/":"./vendor/addons/"
+}}
+</script>
+</head>
+<body class="menu">
+<canvas id="gl"></canvas>
+<canvas id="overlay"></canvas>
+
+<div id="view0" class="view">
+<div id="top" class="hud panel">
+  <div class="seg"><i data-ic="supply"></i><div class="stack"><span class="l">Supply</span><span class="v" id="supply">0</span></div><span class="sub" id="income"></span></div>
+  <div class="seg"><i data-ic="pop"></i><div class="stack"><span class="l">Population</span><span class="v" id="pop">0/15</span></div></div>
+  <div class="seg"><i data-ic="tech"></i><div class="stack"><span class="l">Tech</span><span class="v" id="tech">0</span></div></div>
+  <div class="seg"><i data-ic="base"></i><div class="stack"><span class="l">Firebase <span id="hqhp">100%</span></span><div id="hqbarWrap"><i id="hqbar"></i></div></div></div>
+  <div class="seg" id="waveBox"><i data-ic="wave"></i><div class="stack"><span class="l" id="waveLbl">Wave</span><span class="v" id="wave">0</span></div><span class="sub" id="waveT"></span></div>
+</div>
+<div id="modeTip" class="panel"></div>
+<div id="touchbar" class="hud">
+  <button class="btn" id="tbMenu"><i data-ic="hq"></i>Menu</button>
+  <button class="btn" id="tbArmy"><i data-ic="army"></i>All</button>
+  <button class="btn" id="tbClear"><i data-ic="clear"></i>Clear</button>
+  <button class="btn" id="tbPause"><i data-ic="pause"></i></button>
+  <button class="btn" id="tbShare"><i data-ic="army"></i><span id="tbShareTxt">Share control</span></button>
+  <button class="btn" id="tbCompass" title="Reset view"><span id="compassN" style="display:inline-block;font-weight:700;color:var(--accent)">N</span></button>
+</div>
+<div id="soHud">
+  <div id="soObj" class="hud panel"><span class="l">OBJECTIVE</span><span id="soObjT"></span><span id="soTimer"></span>
+    <span class="cnt">REINF <b id="soReinf">4</b></span><span class="cnt">SUPPLY <b id="soSupply">2</b></span></div>
+  <div id="soRoster" class="hud panel"></div>
+  <div id="soSide" class="hud">
+    <div id="soFeed"><canvas id="soNoise" width="96" height="72"></canvas><div class="rec"><i></i>REC</div><span id="soFeedName">NO SIGNAL</span><span id="soFeedClock"></span></div>
+    <div id="soBtns" class="panel"><button class="btn" id="soSupplyBtn">Supply pod<span class="key">R</span></button><button class="btn" id="soFocusBtn">Focus<span class="key">␣</span></button></div>
+  </div>
+</div>
+<div id="banner" class="hud"></div>
+<div id="quitBox" class="hud panel"><div class="ptitle">Paused</div><button class="btn primary" id="btnResume">Resume</button><button class="btn" id="btnQuit">Quit to main menu</button><div class="small" id="quitNote"></div></div>
+<div id="radio" class="hud"></div>
+
+<div id="minimapWrap" class="hud panel"><div class="ptitle">Tactical</div><canvas id="minimap" width="420" height="420"></canvas></div>
+<div id="cmd" class="hud panel"></div>
+<div id="hive" class="hud panel">
+  <div class="hdr"><span class="ptitle" style="flex:1;margin-right:10px">Hive Bay</span><span id="hiveCost">100<small> per hive</small></span></div>
+  <div class="small" id="hiveSub" style="margin:2px 0 8px">Drone hives drop from orbit: 6 attack drones each</div>
+  <button class="btn primary" id="btnHive"><i data-ic="airpad"></i>DROP HIVE<span class="key">Z</span></button>
+</div>
+<div id="drop" class="hud panel">
+  <div class="hdr"><span class="ptitle" style="flex:1;margin-right:10px">Hellpod Bay</span><span id="chargeTxt">10<small>/10</small></span></div>
+  <div class="pods" id="pods"></div>
+  <div class="bar"><i id="reloadBar"></i></div>
+  <div id="reloadTxt">Racks full</div>
+  <button class="btn primary" id="btnDrop"><i data-ic="pod"></i>DROP ODST<span class="key">Q</span></button>
+  <div class="row3">
+    <button class="btn ib" id="btnLance"><i data-ic="lance"></i>Lance<span class="key">E</span><i class="cd" id="lanceCd"></i></button>
+    <button class="btn ib" id="btnBunker"><i data-ic="bunker"></i>Bunker<span class="key">B</span><span class="cdt" id="bunkerTxt"></span></button>
+    <button class="btn ib" id="btnBase"><i data-ic="hq"></i>Firebase<span class="key">H</span></button>
+  </div>
+  <div class="row3">
+    <button class="btn ib" id="btnDrone" title="Needs an Air Pad"><i data-ic="airpad"></i>Drones<span class="key">Z</span><span class="cost">100</span></button>
+    <button class="btn ib" id="btnTank" title="Needs a Vehicle Bay"><i data-ic="vehbay"></i>Tanks<span class="key">V</span><span class="cost">200</span></button>
+  </div>
+</div>
+</div>
+<div id="splitBar"></div>
+<div id="fps"></div>
+
+<div id="menu">
+  <div id="menuMain">
+    <h1>HELLPODS</h1>
+    <div class="tag">ORBITAL DROP COMMAND</div>
+    <div class="modes">
+      <div class="mode panel" id="btnOnslaught">
+        <h3>ONSLAUGHT</h3>
+        <p>Endless, ever-harder waves. Drop ODST squads anywhere, fortify the firebase, and see how long you can hold.</p>
+        <span class="small" id="bestWave" style="color:var(--accent)"></span>
+        <span class="btn primary go"><i data-ic="pod"></i>DEPLOY</span>
+      </div>
+      <div class="mode panel" id="skirmishCard">
+        <h3>SKIRMISH</h3>
+        <p>Destroy the enemy base while it builds, expands, strikes behind your lines and counter-attacks.</p>
+        <div class="diff" id="facPick"><button class="btn active" data-f="brood">The Brood</button><button class="btn" data-f="ascendancy">Ascendancy</button></div>
+        <div class="diff" id="diffPick"><button class="btn" data-d="easy">Easy</button><button class="btn active" data-d="normal">Normal</button><button class="btn" data-d="hard">Hard</button></div>
+        <span class="btn primary go" id="btnSkirmish"><i data-ic="lance"></i>ATTACK</span>
+      </div>
+      <div class="mode panel" id="specCard">
+        <h3>SPEC OPS</h3>
+        <p>Six operators, one hellpod each. Sabotage a landed warship and get out before it blows.</p>
+        <span class="btn primary go" id="btnSpecOps"><i data-ic="odst"></i>BRIEFING</span>
+      </div>
+    </div>
+    <div id="coop" class="panel">
+      <div class="ptitle">Co-op · play with a friend</div>
+      <div class="row" id="coopHostRow"><button class="btn" id="btnCoopHost">Host a game</button>
+        <span id="coopCodeWrap"><span class="small">Code</span><span id="coopCode"></span><button class="btn primary dis" id="btnCoopStart">START ONSLAUGHT</button></span></div>
+      <div class="row"><input id="coopInput" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="btnCoopJoin">Join</button></div>
+      <div class="row" id="splitRow"><button class="btn" id="btnSplit">Split screen · this device</button><span class="small" id="splitTxt">Two players, one tablet</span></div>
+      <div id="coopStatus">Host a game and send your friend the code, or type theirs to join. Best with the stronger device hosting.</div>
+    </div>
+    <div class="seg-ctl">Graphics
+      <div class="opts2">
+        <label><input type="radio" name="q" value="auto" checked><span>Auto</span></label>
+        <label><input type="radio" name="q" value="3"><span>High</span></label>
+        <label><input type="radio" name="q" value="2"><span>Balanced</span></label>
+        <label><input type="radio" name="q" value="1"><span>Perf</span></label>
+      </div>
+    </div>
+    <div class="help">
+      <b>Q</b> drop ODST squad (Shift: keep dropping)<br>
+      <b>Drag</b> box select · <b>dbl-click</b> select type<br>
+      <b>Right click</b> move / attack / garrison<br>
+      <b>Drag a squad</b> to send it · <b>hold</b> selector ring<br>
+      <b>A</b> attack-move · <b>S</b> stop · <b>G</b> frags<br>
+      <b>R</b> reinforce · <b>E</b> orbital lance<br>
+      <b>B</b> bunker · <b>U</b> unload · <b>H</b> firebase · <b>Z</b> drones · <b>V</b> tanks<br>
+      <b>Ctrl+1-9</b> set group · <b>1-9</b> recall<br>
+      <b>Arrows / edges / middle drag</b> pan · <b>wheel</b> zoom<br>
+      <b>Touch:</b> tap · drag squads · hold to ring-select · pinch zoom · twist rotate · 2-finger drag tilt<br>
+      <b>[ ]</b> rotate · <b>, .</b> tilt · <b>N</b> button resets<br>
+      <b>Space</b> focus · <b>Tab</b> army · <b>P</b> pause
+    </div>
+  </div>
+  <div id="loadout" class="panel">
+    <div class="ptitle">ODST Squad Loadout</div>
+    <div class="lrow"><span>Helmet</span><div class="sw" id="lo-helmet"></div></div>
+    <div class="lrow"><span>Armor</span><div class="sw" id="lo-armor"></div><b class="lname" id="lo-armor-n"></b></div>
+    <div class="lrow"><span>Visor</span><div class="sw" id="lo-visor"></div><b class="lname" id="lo-visor-n"></b></div>
+    <div class="lrow"><span>Markings</span><div class="sw" id="lo-accent"></div><b class="lname" id="lo-accent-n"></b></div>
+    <div class="lrow"><span>Skin</span><div class="sw" id="lo-skin"></div><b class="lname" id="lo-skin-n"></b></div>
+  </div>
+  <div id="staging">
+    <h1 style="font-size:min(52px,9vw)">SPEC OPS</h1>
+    <div class="tag">OPERATION · DEEP SPLINTER</div>
+    <p class="brief">You're boarding an Ascendancy warship. <b>Breach the hull with six hellpods</b>, one operator each, anywhere on deck except the shielded
+      reactor chamber. Work through its corridors and ducts, use the cargo as <b>cover</b>, and plant charges on the <b>reactor core</b>. Every warship is laid out differently: scans mark the reactor in orange on your tactical map.
+      Then you have <b>75 seconds</b> to reach the hangar bay.
+      Every operator carries a loaded magazine plus one in the chamber, three spares and a sidearm. Supply pods restock anyone who reaches them.</p>
+    <div class="ptitle">Operator loadouts</div>
+    <div id="soCards"></div>
+    <div class="row"><button class="btn" id="btnStageBack">Back</button><button class="btn primary" id="btnStageGo" style="padding:10px 22px;font-size:15px;letter-spacing:.14em">BEGIN INSERTION</button></div>
+  </div>
+  <div id="end">
+    <h1 id="endTitle" style="font-size:min(64px,11vw)">VICTORY</h1>
+    <div class="tag" id="endTag">AFTER ACTION REPORT</div>
+    <div class="stats" id="endSub"></div>
+    <button class="btn primary" id="btnAgain" style="padding:12px 26px;font-size:16px;letter-spacing:.16em">REDEPLOY</button>
+  </div>
+</div>
+
+<script type="module">
+/*__JS__*/
+</script>
+</body>
+</html>
