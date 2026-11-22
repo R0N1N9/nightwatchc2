@@ -41,6 +41,14 @@ function applyLook() {
 }
 for (const b of document.querySelectorAll('#lo-look .btn')) b.onclick = () => { LOOK.v = b.dataset.l; try { localStorage.setItem('nwc.look', LOOK.v); } catch (e) {} applyLook(); sfx('click'); };
 applyLook();
+// player models (hero rig / classic avatar): the rigs are baked at start, so a change reloads the menu
+{
+  const cur = (() => { try { return localStorage.getItem('nwc.models') || 'hero'; } catch (e) { return 'hero'; } })();
+  for (const b of document.querySelectorAll('#lo-models .btn')) {
+    b.classList.toggle('active', b.dataset.m === cur);
+    b.onclick = () => { if (b.dataset.m === cur) return; try { localStorage.setItem('nwc.models', b.dataset.m); } catch (e) {} sfx('click'); location.reload(); };
+  }
+}
 function menuCamera(now) {
   const t = now / 1000, a = Math.sin(t * 0.12) * 0.35;
   const c = squadCenter(SHOWCASE), y = heightAt(c.x, c.z);

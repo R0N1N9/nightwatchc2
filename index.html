@@ -542,6 +542,7 @@ body.c2 #cmd{right:10px}
     <div class="lrow"><span>Kit</span><b class="lname" style="flex:1;text-align:left">Multicam Black · FDE carriers · KR-50 / K9 Hush</b></div>
     <div class="lrow"><span>IR marks</span><div class="sw" id="lo-accent"></div><b class="lname" id="lo-accent-n"></b></div>
     <div class="lrow"><span>Graphics</span><div class="sw" id="lo-look"><button class="btn tbtn" data-l="inked">Inked</button><button class="btn tbtn" data-l="og">OG</button></div></div>
+    <div class="lrow"><span>Models</span><div class="sw" id="lo-models"><button class="btn tbtn" data-m="hero">Hero</button><button class="btn tbtn" data-m="classic">Classic</button></div></div>
   </div>
   <div id="staging">
     <h1 style="font-size:min(52px,9vw)">SPEC OPS</h1>
@@ -860,7 +861,12 @@ function mergeG(list) {
 // written into vertex colours. Every part then becomes one InstancedMesh in a Hell Pods-style Rig,
 // drawn with a three-tone cel ramp (the Inked look). Glowing bits (lenses, LEDs, nav lights,
 // energy blades) are baked into a separate unlit part so they still bloom at night.
-import { Avatar as NWAvatar } from './sc/avatar.js';
+import { Avatar as NWAvatar, THEMES as NW_THEMES } from './sc/avatar.js';
+// Hero models (NightWatch bible tools/render, exported by export_hero_to_game.py into hero/)
+import { HeroAvatar } from './hero/hero-avatar.js';
+import { heroStyle, heroVX7 } from './hero/hero.js';
+import { heroK9, heroB12 } from './hero/hero-guns-a.js';
+import { heroNightjar, heroP9 } from './hero/hero-guns-b.js';
 import { buildUnit as nwBuildUnit, buildDrone as nwBuildDrone, buildHeli as nwBuildHeli } from './sc/cell/sentinel.js';
 import { buildUAV as nwBuildUAV } from './sc/cell/isr.js';
 import { buildVan as nwBuildVan } from './sc/cell/van.js';
@@ -1018,9 +1024,41 @@ function nwOperatorLooks() {
     { ...sp, irMark: false, hat: 'helmet', headset: true, vest: 'plate' },
   ];
 }
+// Player models: the hero rig (default) or the classic Sniper Cell avatar. Menu: Graphics › Models.
+const HERO_MODELS = (() => { try { return localStorage.getItem('nwc.models') !== 'classic'; } catch (e) { return true; } })();
+// The hero operators, baked like the classic ones: Ra (hood, cape), Rōnin (cap, runner rig, quad), an Operator
+// (helmet, quad NVGs). Outlines off (the RTS draws its own ink); camo goes into vertex colours like Sniper Cell's.
+function heroOperatorVariants() {
+  heroStyle('soft');
+  const camoOf = (id) => ({ colors: NW_THEMES[id].colors.map(h => new THREE.Color(h)), shade: 1, digital: NW_THEMES[id].pattern === 1 });
+  const KITS = [
+    { hat: 'hood', eyes: 'goggles', vest: 'plate', poncho: true, callsign: 'RA' },
+    { hat: 'cap', eyes: 'goggles', vest: 'runner', drone: true, gun: 'x4', callsign: 'RONIN' },
+    { hat: 'helmet', nods: true, vest: 'plate', callsign: 'WICK' },
+  ];
+  return KITS.map((k) => {
+    const av = new HeroAvatar({ cw: 'nightwatch', outlines: false, ...k });
+    const st = { p: new THREE.Vector3(), yaw: Math.PI, pitch: 0, st: 0, moving: false, lowReady: true };
+    for (let i = 0; i < 30; i++) av.update(0.05, st);
+    for (const m of [av.M.fab, av.M.fabD]) m.userData.camo = camoOf('mcblack');
+    av.root.traverse((o) => { const m = o.material; if (o.isMesh && m && m.map && m.side === THREE.DoubleSide && !m.userData.camo) m.userData.camo = camoOf('urbandark'); }); // Ra's cape
+    av.root.updateMatrixWorld(true);
+    const spec = [{ key: 'torso', node: av.body, pivot: pivotOf(av.hips) }], lim = {};
+    for (const L of av.legs) {
+      const side = pivotOf(L.thigh).x < 0 ? 'L' : 'R';
+      const hp = pivotOf(L.thigh), kp = pivotOf(L.knee);
+      spec.push({ key: 'thigh' + side, node: L.thigh, pivot: hp }, { key: 'shin' + side, node: L.knee, pivot: kp });
+      lim['thigh' + side] = kp.clone().sub(hp).normalize();
+      lim['shin' + side] = new THREE.Vector3(0, -1, 0);
+    }
+    // gun and arms are drawn live by the rig; the strobe is its own blinking part
+    const skip = [av.aim]; for (const A of av.arms) skip.push(A.del, A.up, A.fo, A.band, A.cuff); if (av.strobe) skip.push(av.strobe);
+    return { b: bakeModel(av.root, spec, { skip, tint: 0xc8283a }), lim };
+  });
+}
 function buildNWOperatorRig() {
   const looks = nwOperatorLooks();
-  const V = looks.map((look, vi) => {
+  const V = HERO_MODELS ? heroOperatorVariants() : looks.map((look, vi) => {
     const av = new NWAvatar('#ff00ff', 7 + vi * 4);
     av.setLook(look);
     av.update(0, { p: new THREE.Vector3(), yaw: Math.PI, pitch: 0, st: 0, moving: false });
@@ -1072,10 +1110,16 @@ function buildNWOperatorRig() {
     const smg = nwBuildSMG(); smg.scale.setScalar(1.15);
     weap('smg', smg, smg.userData.gripR);
   }
+  if (HERO_MODELS) {
+    // hero arsenal: gripped at the trigger hand, as above
+    const hw = (key, g, s = 1) => { g.scale.setScalar(s); const grip = new THREE.Object3D(); grip.position.copy(g.userData.gripR || new THREE.Vector3()); g.add(grip); weap(key, g, grip); };
+    hw('sniper', heroNightjar()); hw('rifle', heroVX7()); hw('smg', heroK9(), 1.1); hw('pistol', heroP9(), 1.1);
+  }
   // Hell Pods kit with no NightWatch counterpart, painted in NightWatch's gunmetal
   const gm = (geo, hex = 0x26292e) => bakeGeo(geo, new THREE.Matrix4(), new THREE.Color(hex));
   W.shotgun = { solid: mergeGeometries([gm(rbox(0.085, 0.12, 0.6, 0.025).translate(0, 0.02, 0.1)), gm(new THREE.CylinderGeometry(0.035, 0.035, 0.3, 8).rotateX(Math.PI / 2).translate(0, -0.03, 0.42), 0x17181b),
     gm(rbox(0.07, 0.11, 0.22, 0.02).translate(0, -0.02, -0.24), 0x1d1e21), gm(rbox(0.05, 0.05, 0.14, 0.01).translate(0, 0.1, 0.08), 0x17181b)]) };
+  if (HERO_MODELS) { const g = heroB12(), grip = new THREE.Object3D(); grip.position.copy(g.userData.gripR); g.add(grip); weap('shotgun', g, grip); }
   W.rocket = { solid: mergeGeometries([gm(new THREE.CylinderGeometry(0.1, 0.1, 1.05, 12, 1, true).rotateX(Math.PI / 2).translate(0, 0.16, 0.12), 0x3a3d36), gm(rbox(0.16, 0.18, 0.3, 0.03).translate(0, 0.08, -0.05)),
     gm(new THREE.TorusGeometry(0.1, 0.025, 6, 14).translate(0, 0.16, 0.64), 0x17181b)]), glow: bakeGeo(new THREE.BoxGeometry(0.03, 0.03, 0.05).translate(-0.1, 0.24, 0.3), new THREE.Matrix4(), new THREE.Color(0xff3040).multiplyScalar(2)) };
   W.aa = { solid: mergeGeometries([gm(rbox(0.2, 0.2, 1.0, 0.04).translate(0, 0.16, 0.12), 0x34372f), gm(rbox(0.08, 0.12, 0.12, 0.02).translate(0, -0.02, 0.05)), gm(rbox(0.05, 0.06, 0.18, 0.01).translate(-0.12, 0.2, 0.2))]),
@@ -8181,6 +8225,14 @@ function applyLook() {
 }
 for (const b of document.querySelectorAll('#lo-look .btn')) b.onclick = () => { LOOK.v = b.dataset.l; try { localStorage.setItem('nwc.look', LOOK.v); } catch (e) {} applyLook(); sfx('click'); };
 applyLook();
+// player models (hero rig / classic avatar): the rigs are baked at start, so a change reloads the menu
+{
+  const cur = (() => { try { return localStorage.getItem('nwc.models') || 'hero'; } catch (e) { return 'hero'; } })();
+  for (const b of document.querySelectorAll('#lo-models .btn')) {
+    b.classList.toggle('active', b.dataset.m === cur);
+    b.onclick = () => { if (b.dataset.m === cur) return; try { localStorage.setItem('nwc.models', b.dataset.m); } catch (e) {} sfx('click'); location.reload(); };
+  }
+}
 function menuCamera(now) {
   const t = now / 1000, a = Math.sin(t * 0.12) * 0.35;
   const c = squadCenter(SHOWCASE), y = heightAt(c.x, c.z);
